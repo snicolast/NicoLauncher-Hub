@@ -178,12 +178,17 @@ impl Store {
     }
 
     pub fn log(&self, line: &str) {
-        use std::io::Write;
-        let line = format!("{} {line}\n", crate::now());
-        eprint!("{line}");
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(self.dir.join("inbox.log")) {
-            let _ = f.write_all(line.as_bytes());
-        }
+        log_to(&self.dir, line);
+    }
+}
+
+/// A line in data/inbox.log (and on the console).
+pub fn log_to(dir: &Path, line: &str) {
+    use std::io::Write;
+    let line = format!("{} {line}\n", crate::now());
+    eprint!("{line}");
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("inbox.log")) {
+        let _ = f.write_all(line.as_bytes());
     }
 }
 

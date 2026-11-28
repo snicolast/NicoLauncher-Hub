@@ -5,6 +5,7 @@
 //! (Tailscale serve, not funnel). Every change needs the token the page was
 //! made with, so another website cannot press its buttons for you.
 
+use crate::github::{Book, Issue, Tracker};
 use crate::notify::{about_name, kind_name};
 use crate::store::{Blocked, Stored};
 
@@ -89,19 +90,28 @@ pub struct Query {
     pub q: String,
     pub kind: String,
     pub about: String,
+    /// GitHub views: only this repository (owner/name).
+    pub repo: String,
 }
 
 impl Query {
     pub fn parse(pairs: &[(String, String)]) -> Query {
         let get = |k: &str| pairs.iter().find(|(n, _)| n == k).map(|(_, v)| v.trim().to_string()).unwrap_or_default();
-        Query { view: get("view"), id: get("id"), q: get("q"), kind: get("kind"), about: get("about") }
+        Query { view: get("view"), id: get("id"), q: get("q"), kind: get("kind"), about: get("about"), repo: get("repo") }
     }
     fn view(&self) -> View {
         View::parse(&self.view)
     }
     /// This query with some parts changed, as a link.
     fn link(&self, change: &[(&str, &str)]) -> String {
-        let mut parts = [("view", self.view.as_str()), ("q", self.q.as_str()), ("kind", self.kind.as_str()), ("about", self.about.as_str()), ("id", self.id.as_str())];
+        let mut parts = [
+            ("view", self.view.as_str()),
+            ("q", self.q.as_str()),
+            ("kind", self.kind.as_str()),
+            ("about", self.about.as_str()),
+            ("repo", self.repo.as_str()),
+            ("id", self.id.as_str()),
+        ];
         for (k, v) in change {
             if let Some(p) = parts.iter_mut().find(|(n, _)| n == k) {
                 p.1 = v;
@@ -322,7 +332,182 @@ fn detail(m: &Stored, token: &str, query: &Query, blocked: &Blocked) -> String {
     )
 }
 
-pub fn page(all: &[Stored], blocked: &Blocked, query: &Query, token: &str) -> String {
+/// The GitHub folders: whose turn it is, everything open, and closed.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum GhView {
+    Turn,
+    Open,
+    Theirs,
+    Closed,
+}
+
+const GH_VIEWS: [GhView; 4] = [GhView::Turn, GhView::Open, GhView::Theirs, GhView::Closed];
+
+impl GhView {
+    pub fn parse(q: &str) -> Option<GhView> {
+        GH_VIEWS.into_iter().find(|v| v.key() == q)
+    }
+    fn key(self) -> &'static str {
+        match self {
+            GhView::Turn => "gh-turn",
+            GhView::Open => "gh-open",
+            GhView::Theirs => "gh-theirs",
+            GhView::Closed => "gh-closed",
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            GhView::Turn => "Your turn",
+            GhView::Open => "All open",
+            GhView::Theirs => "Their turn",
+            GhView::Closed => "Closed",
+        }
+    }
+    fn icon(self) -> &'static str {
+        match self {
+            GhView::Turn => ICON_REPLY,
+            GhView::Open => ICON_ISSUE,
+            GhView::Theirs => ICON_CLOCK,
+            GhView::Closed => ICON_DONE,
+        }
+    }
+    pub fn shows(self, i: &Issue, me: &str) -> bool {
+        match self {
+            GhView::Turn => i.your_turn(me),
+            GhView::Open => i.open,
+            GhView::Theirs => i.open && !i.your_turn(me),
+            GhView::Closed => !i.open,
+        }
+    }
+}
+
+impl Query {
+    fn matches_issue(&self, i: &Issue, name: &str) -> bool {
+        if !self.repo.is_empty() && i.repo != self.repo {
+            return false;
+        }
+        if self.q.is_empty() {
+            return true;
+        }
+        let hay = format!("{name} #{} {} {} {} {} {}", i.number, i.title, i.author, i.last_word().0, i.last_text(), i.labels.join(" ")).to_lowercase();
+        self.q.to_lowercase().split_whitespace().all(|w| hay.contains(w))
+    }
+}
+
+/// The issue's state as an icon, a colour and words.
+fn issue_state(i: &Issue) -> (&'static str, &'static str, &'static str) {
+    match (i.pr, i.open, i.reason.as_deref()) {
+        (false, true, _) => (ICON_ISSUE, "open", "Open issue"),
+        (true, true, _) => (ICON_PR, "open", "Open pull request"),
+        (false, false, Some("not_planned")) => (ICON_SKIP, "skip", "Closed as not planned"),
+        (false, false, _) => (ICON_DONE, "done", "Closed as completed"),
+        (true, false, Some("merged")) => (ICON_MERGED, "done", "Merged"),
+        (true, false, _) => (ICON_PR, "bad", "Closed pull request"),
+    }
+}
+
+fn gh_link(i: &Issue, token: &str) -> String {
+    format!("/gh?id={}&t={token}", enc(&i.key()))
+}
+
+/// One issue in the list. Clicking it opens it on GitHub.
+fn gh_row(i: &Issue, t: &Tracker, token: &str) -> String {
+    let (who, at) = i.last_word();
+    let who = if who.eq_ignore_ascii_case(&t.me) { "You".to_string() } else { who.to_string() };
+    let (icon, class, words) = issue_state(i);
+    let turn = if i.your_turn(&t.me) {
+        "<span class=turn>Your turn</span>"
+    } else if i.open {
+        "<span class=\"turn theirs\">Their turn</span>"
+    } else {
+        ""
+    };
+    let labels: String = i.labels.iter().take(3).map(|l| format!("<span class=label>{}</span>", esc(l))).collect();
+    let comments = if i.comments > 0 { format!("<span class=cc title=Comments>{ICON_COMMENT}{}</span>", i.comments) } else { String::new() };
+    format!(
+        "<a href=\"{href}\" target=_blank rel=noopener class=\"row gh{unread}\" style=\"--tone:{tone}\">\
+           <span class=dot></span>\
+           <span class=rmain>\
+             <span class=rtop><span class=\"pill repo\">{name}</span><span class=\"st {class}\" title=\"{words}\">{icon}</span><span class=num>#{n}</span>{turn}<time data-t={at} data-short></time></span>\
+             <span class=gtitle>{title}</span>\
+             <span class=rlast><b>{who}</b><span>{text}</span></span>\
+             <span class=rfoot>{labels}{comments}</span>\
+           </span>\
+           <span class=ext title=\"Open on GitHub\">{ICON_EXT}</span>\
+         </a>",
+        href = esc(&gh_link(i, token)),
+        unread = if i.unread(&t.me) { " unread" } else { "" },
+        tone = t.tone(&i.repo),
+        name = esc(&t.name(&i.repo)),
+        n = i.number,
+        title = esc(&i.title),
+        who = esc(&who),
+        text = esc(i.last_text()),
+    )
+}
+
+/// The right side in the GitHub folders: each repository at a glance, and
+/// when GitHub was last asked.
+fn gh_overview(t: &Tracker, book: &Book, query: &Query, token: &str) -> String {
+    let back = query.link(&[]);
+    let status = if t.busy.load(std::sync::atomic::Ordering::Relaxed) {
+        "<span class=spin></span>Checking GitHub…".to_string()
+    } else if book.checked == 0 {
+        "Not checked yet".to_string()
+    } else {
+        format!("<span>Checked <time data-t={} data-ago></time></span>", book.checked)
+    };
+    let check = button(token, &back, "", "ghcheck", "Check now", ICON_REFRESH, "");
+    let error = book.error.as_deref().map(|e| format!("<p class=gherr>{ICON_FLAG}<span>{}</span></p>", esc(e))).unwrap_or_default();
+    let cards: String = t
+        .cfg
+        .repos
+        .iter()
+        .map(|r| {
+            let mine: Vec<&Issue> = book.issues.values().filter(|i| i.repo.eq_ignore_ascii_case(&r.repo)).collect();
+            let turn = mine.iter().filter(|i| i.your_turn(&t.me)).count();
+            let open = mine.iter().filter(|i| i.open).count();
+            let closed = mine.iter().filter(|i| !i.open).count();
+            let repo = mine.first().map(|i| i.repo.clone()).unwrap_or_else(|| r.repo.clone());
+            let num = |view: GhView, n: usize, label: &str| {
+                format!(
+                    "<a href=\"{}\" class=\"{}\"><b>{n}</b><span>{label}</span></a>",
+                    esc(&Query { view: view.key().into(), repo: repo.clone(), ..Default::default() }.link(&[])),
+                    if view == GhView::Turn && n > 0 { "hot" } else { "" }
+                )
+            };
+            let latest = mine.iter().filter(|i| i.open).max_by_key(|i| i.last_word().1).map(|i| {
+                format!(
+                    "<a class=clast href=\"{}\" target=_blank rel=noopener><span class=num>#{}</span><span class=ct>{}</span><time data-t={} data-short></time></a>",
+                    esc(&gh_link(i, token)),
+                    i.number,
+                    esc(&i.title),
+                    i.last_word().1
+                )
+            });
+            format!(
+                "<div class=card style=\"--tone:{tone}\"><div class=ctop><span class=\"pill repo\">{name}</span>\
+                 <a class=ghlink href=\"https://github.com/{repo_e}/issues\" target=_blank rel=noopener>Issues{ICON_EXT}</a></div>\
+                 <div class=nums>{a}{b}{c}</div>{latest}</div>",
+                tone = t.tone(&r.repo),
+                name = esc(&t.name(&r.repo)),
+                repo_e = esc(&repo),
+                a = num(GhView::Turn, turn, "Your turn"),
+                b = num(GhView::Open, open, "Open"),
+                c = num(GhView::Closed, closed, "Closed"),
+                latest = latest.unwrap_or_else(|| "<p class=\"clast none\">Nothing open</p>".into()),
+            )
+        })
+        .collect();
+    format!(
+        "<div class=ghover><header class=ghhead><div><h1>GitHub</h1><div class=sync>{status}</div></div>{check}</header>{error}\
+         <div class=cards>{cards}</div>\
+         <p class=hint>Clicking an issue opens it on GitHub and marks it seen. \"Your turn\": open, and the last word is not yours.</p></div>"
+    )
+}
+
+pub fn page(all: &[Stored], blocked: &Blocked, gh: Option<(&Tracker, &Book)>, query: &Query, token: &str) -> String {
+    let gh_view = gh.and(GhView::parse(&query.view));
     let view = query.view();
     let count = |v: View| all.iter().filter(|m| v.shows(m)).count();
     let folders: String = VIEWS
@@ -333,85 +518,177 @@ pub fn page(all: &[Stored], blocked: &Blocked, query: &Query, token: &str) -> St
             format!(
                 "<a href=\"{href}\" class=\"folder{on}\">{icon}<span>{label}</span><span class=\"n{strong}\">{n}</span></a>",
                 href = esc(&Query { view: v.key().into(), ..Default::default() }.link(&[])),
-                on = if v == view { " on" } else { "" },
+                on = if v == view && gh_view.is_none() { " on" } else { "" },
                 icon = v.icon(),
                 label = v.label(),
                 strong = if strong { " strong" } else { "" },
             )
         })
         .collect();
-    // Kinds and games to narrow the list, from the messages there are
-    let mut abouts: Vec<(String, String)> = Vec::new();
-    for m in all {
-        let k = about_key(m);
-        if !abouts.iter().any(|(a, _)| *a == k) {
-            abouts.push((k, about_label(m)));
-        }
-    }
-    abouts.sort_by(|a, b| a.1.cmp(&b.1));
-    let chip = |param: &str, value: &str, label: &str, on: bool| {
-        format!(
-            "<a href=\"{}\" class=\"chip{}\">{}</a>",
-            esc(&query.link(&[(param, if on { "" } else { value }), ("id", "")])),
-            if on { " on" } else { "" },
-            esc(label)
-        )
-    };
-    let kinds: String = [("idea", "Ideas"), ("recomp", "Recomps"), ("talk", "Messages")]
-        .iter()
-        .map(|(k, l)| chip("kind", k, l, query.kind == *k))
-        .collect();
-    let games: String = abouts.iter().map(|(k, l)| chip("about", k, l, query.about == *k)).collect();
-
-    let open = all.iter().find(|m| m.id == query.id);
-    let (list, right) = if view == View::Blocked {
-        let rows: String = if blocked.keys.is_empty() {
-            "<p class=empty>Nobody is blocked.</p>".into()
-        } else {
-            blocked.keys.iter().map(|k| format!(
-                "<div class=blockrow><code>{}</code>{}</div>", esc(k), button(token, &query.link(&[]), k, "unblock", "Unblock", ICON_BAN, ""))).collect()
-        };
-        (rows, "<div class=placeholder>Blocked senders are told their messages were sent, and the messages are dropped.</div>".to_string())
-    } else {
-        let shown: Vec<&Stored> = all.iter().filter(|m| view.shows(m) && query.matches(m)).collect();
-        let rows: String = if shown.is_empty() {
-            "<p class=empty>Nothing here.</p>".into()
-        } else {
-            shown.iter().map(|m| row(m, query, open.is_some_and(|o| o.id == m.id))).collect()
-        };
-        let bar = if view == View::Unread && !shown.is_empty() {
-            format!("<div class=listbar>{}</div>", button(token, &query.link(&[]), "", "allread", "Mark all read", ICON_CHECK, ""))
-        } else {
-            String::new()
-        };
-        let right = match open {
-            Some(m) => detail(m, token, query, blocked),
-            None => format!("<div class=placeholder>{ICON_INBOX}<p>Choose a message to read it.</p></div>"),
-        };
-        (format!("{bar}{rows}"), right)
-    };
     let unread = count(View::Unread);
+    let (gh_folders, gh_turn, gh_unread) = match gh {
+        Some((t, book)) => {
+            let n = |v: GhView| book.issues.values().filter(|i| v.shows(i, &t.me)).count();
+            let html: String = GH_VIEWS
+                .iter()
+                .map(|&v| {
+                    let c = n(v);
+                    format!(
+                        "<a href=\"{href}\" class=\"folder{on}\">{icon}<span>{label}</span><span class=\"n{strong}\">{c}</span></a>",
+                        href = esc(&Query { view: v.key().into(), ..Default::default() }.link(&[])),
+                        on = if Some(v) == gh_view { " on" } else { "" },
+                        icon = v.icon(),
+                        label = v.label(),
+                        strong = if v == GhView::Turn && c > 0 { " strong" } else { "" },
+                    )
+                })
+                .collect();
+            (html, n(GhView::Turn), book.issues.values().filter(|i| i.unread(&t.me)).count())
+        }
+        None => (String::new(), 0, 0),
+    };
+    let sections = if gh.is_some() {
+        let tab = |href: &str, on: bool, icon: &str, label: &str, n: usize| {
+            format!(
+                "<a href=\"{href}\" class=\"{}\">{icon}<span>{label}</span>{}</a>",
+                if on { "on" } else { "" },
+                if n > 0 { format!("<span class=n>{n}</span>") } else { String::new() }
+            )
+        };
+        format!(
+            "<div class=switch>{}{}</div>\
+             <div class=\"sect{mail_on}\"><h4 class=sh>Mail</h4><nav>{folders}</nav></div>\
+             <div class=\"sect{gh_on}\"><h4 class=sh>GitHub</h4><nav>{gh_folders}</nav></div>",
+            tab("/?view=inbox", gh_view.is_none(), ICON_INBOX, "Mail", unread),
+            tab("/?view=gh-turn", gh_view.is_some(), ICON_ISSUE, "GitHub", gh_turn),
+            mail_on = if gh_view.is_none() { " cur" } else { "" },
+            gh_on = if gh_view.is_some() { " cur" } else { "" },
+        )
+    } else {
+        format!("<div class=\"sect cur\"><nav>{folders}</nav></div>")
+    };
+
+    let (list, right, head, headtool, shown_n, search) = match (gh, gh_view) {
+        (Some((t, book)), Some(v)) => {
+            let mut shown: Vec<&Issue> = book.issues.values().filter(|i| v.shows(i, &t.me) && query.matches_issue(i, &t.name(&i.repo))).collect();
+            if v == GhView::Closed {
+                shown.sort_by_key(|i| std::cmp::Reverse(i.updated));
+            } else {
+                shown.sort_by_key(|i| std::cmp::Reverse(i.last_word().1));
+            }
+            // A chip per repository, with how many of this folder are in it
+            let in_view = |repo: &str| book.issues.values().filter(|i| v.shows(i, &t.me) && i.repo.eq_ignore_ascii_case(repo)).count();
+            let all_n = book.issues.values().filter(|i| v.shows(i, &t.me)).count();
+            let mut chips = format!(
+                "<a href=\"{}\" class=\"chip{}\">All <span>{all_n}</span></a>",
+                esc(&query.link(&[("repo", "")])),
+                if query.repo.is_empty() { " on" } else { "" }
+            );
+            for r in &t.cfg.repos {
+                let repo = book.issues.values().find(|i| i.repo.eq_ignore_ascii_case(&r.repo)).map(|i| i.repo.clone()).unwrap_or_else(|| r.repo.clone());
+                let on = query.repo == repo;
+                chips += &format!(
+                    "<a href=\"{}\" class=\"chip repo{}\" style=\"--tone:{}\"><i></i>{} <span>{}</span></a>",
+                    esc(&query.link(&[("repo", if on { "" } else { &repo })])),
+                    if on { " on" } else { "" },
+                    t.tone(&r.repo),
+                    esc(&t.name(&r.repo)),
+                    in_view(&repo)
+                );
+            }
+            let rows: String = if shown.is_empty() {
+                format!("<p class=empty>{}</p>", if v == GhView::Turn { "Nothing waits for you." } else { "Nothing here." })
+            } else {
+                shown.iter().map(|i| gh_row(i, t, token)).collect()
+            };
+            let bar = if shown.iter().any(|i| i.unread(&t.me)) {
+                format!("<span class=headtool>{}</span>", button(token, &query.link(&[]), &query.repo, "ghseen", "Mark all seen", ICON_CHECK, ""))
+            } else {
+                String::new()
+            };
+            (
+                format!("<div class=repochips>{chips}</div>{rows}"),
+                gh_overview(t, book, query, token),
+                v.label(),
+                bar,
+                shown.len(),
+                "Search issues",
+            )
+        }
+        _ => {
+            let open = all.iter().find(|m| m.id == query.id);
+            if view == View::Blocked {
+                let rows: String = if blocked.keys.is_empty() {
+                    "<p class=empty>Nobody is blocked.</p>".into()
+                } else {
+                    blocked.keys.iter().map(|k| format!("<div class=blockrow><code>{}</code>{}</div>", esc(k), button(token, &query.link(&[]), k, "unblock", "Unblock", ICON_BAN, ""))).collect()
+                };
+                (rows, "<div class=placeholder>Blocked senders are told their messages were sent, and the messages are dropped.</div>".to_string(), view.label(), String::new(), blocked.keys.len(), "Search messages and answers")
+            } else {
+                let shown: Vec<&Stored> = all.iter().filter(|m| view.shows(m) && query.matches(m)).collect();
+                let rows: String = if shown.is_empty() {
+                    "<p class=empty>Nothing here.</p>".into()
+                } else {
+                    shown.iter().map(|m| row(m, query, open.is_some_and(|o| o.id == m.id))).collect()
+                };
+                let bar = if view == View::Unread && !shown.is_empty() {
+                    format!("<div class=listbar>{}</div>", button(token, &query.link(&[]), "", "allread", "Mark all read", ICON_CHECK, ""))
+                } else {
+                    String::new()
+                };
+                let right = match open {
+                    Some(m) => detail(m, token, query, blocked),
+                    None => format!("<div class=placeholder>{ICON_INBOX}<p>Choose a message to read it.</p></div>"),
+                };
+                (format!("{bar}{rows}"), right, view.label(), String::new(), shown.len(), "Search messages and answers")
+            }
+        }
+    };
+    // Kinds and games to narrow the mail, from the messages there are
+    let filters = if gh_view.is_some() {
+        String::new()
+    } else {
+        let mut abouts: Vec<(String, String)> = Vec::new();
+        for m in all {
+            let k = about_key(m);
+            if !abouts.iter().any(|(a, _)| *a == k) {
+                abouts.push((k, about_label(m)));
+            }
+        }
+        abouts.sort_by(|a, b| a.1.cmp(&b.1));
+        let chip = |param: &str, value: &str, label: &str, on: bool| {
+            format!(
+                "<a href=\"{}\" class=\"chip{}\">{}</a>",
+                esc(&query.link(&[(param, if on { "" } else { value }), ("id", "")])),
+                if on { " on" } else { "" },
+                esc(label)
+            )
+        };
+        let kinds: String = [("idea", "Ideas"), ("recomp", "Recomps"), ("talk", "Messages")].iter().map(|(k, l)| chip("kind", k, l, query.kind == *k)).collect();
+        let games: String = abouts.iter().map(|(k, l)| chip("about", k, l, query.about == *k)).collect();
+        format!("<div class=filters><h4>Kind</h4><div class=chips>{kinds}</div><h4>About</h4><div class=chips>{games}</div></div>")
+    };
+    let reading = gh_view.is_none() && all.iter().any(|m| m.id == query.id);
+    let badge = unread + gh_unread;
     format!(
         "<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\">\
          <title>{title}</title><style>{STYLE}</style></head><body class=\"{state}\">\
          <aside class=side><div class=brand><span class=logo>{ICON_INBOX}</span><b>Nico inbox</b></div>\
-           <nav>{folders}</nav>\
-           <div class=filters><h4>Kind</h4><div class=chips>{kinds}</div><h4>About</h4><div class=chips>{games}</div></div></aside>\
+           {sections}{filters}</aside>\
          <section class=list><form class=search method=get action=/>\
-           <input type=hidden name=view value=\"{viewkey}\"><input type=hidden name=kind value=\"{kind}\"><input type=hidden name=about value=\"{about}\">\
-           {ICON_SEARCH}<input type=search name=q value=\"{q}\" placeholder=\"Search messages and answers\"></form>\
-           <div class=listhead><h2>{vlabel}</h2><span class=dim>{shown_n}</span></div>\
+           <input type=hidden name=view value=\"{viewkey}\"><input type=hidden name=kind value=\"{kind}\"><input type=hidden name=about value=\"{about}\"><input type=hidden name=repo value=\"{repo}\">\
+           {ICON_SEARCH}<input type=search name=q value=\"{q}\" placeholder=\"{search}\"></form>\
+           <div class=listhead><h2>{head}</h2><span class=dim>{shown_n}</span>{headtool}</div>\
            <div class=rows>{list}</div></section>\
          <main class=pane>{right}</main>\
          <script>{SCRIPT}</script></body></html>",
-        title = if unread > 0 { format!("({unread}) Nico inbox") } else { "Nico inbox".into() },
-        state = if open.is_some() { "reading" } else { "" },
-        viewkey = view.key(),
+        title = if badge > 0 { format!("({badge}) Nico inbox") } else { "Nico inbox".into() },
+        state = if gh_view.is_some() { "gh" } else if reading { "reading" } else { "" },
+        viewkey = gh_view.map(|v| v.key()).unwrap_or(view.key()),
         kind = esc(&query.kind),
         about = esc(&query.about),
+        repo = esc(&query.repo),
         q = esc(&query.q),
-        vlabel = view.label(),
-        shown_n = if view == View::Blocked { blocked.keys.len() } else { all.iter().filter(|m| view.shows(m) && query.matches(m)).count() },
     )
 }
 
@@ -420,10 +697,17 @@ const fmt=(t,short)=>{const d=new Date(t*1000),now=new Date();
  if(short){if(d.toDateString()===now.toDateString())return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
   return d.toLocaleDateString([],d.getFullYear()===now.getFullYear()?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'});}
  return d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'});};
-for(const t of document.querySelectorAll('time[data-t]'))t.textContent=fmt(+t.dataset.t,t.hasAttribute('data-short'));
+const ago=t=>{const s=Math.max(0,Date.now()/1000-t);if(s<60)return'just now';if(s<3600)return Math.round(s/60)+' min ago';return fmt(t,true);};
+for(const t of document.querySelectorAll('time[data-t]'))t.textContent=t.hasAttribute('data-ago')?ago(+t.dataset.t):fmt(+t.dataset.t,t.hasAttribute('data-short'));
 document.querySelector('.row.on')?.scrollIntoView({block:'nearest'});
+// An issue opens on GitHub in another tab: seen here at once, and the page
+// catches up when you come back to it
+let away=false;
+for(const a of document.querySelectorAll('a[href^="/gh?"]'))a.addEventListener('click',()=>{a.classList.remove('unread');away=true;});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&away)location.reload();});
+if(document.querySelector('.spin'))setTimeout(()=>location.reload(),4000);
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
- const rows=[...document.querySelectorAll('.row')],i=rows.findIndex(r=>r.classList.contains('on'));
+ const rows=[...document.querySelectorAll('.row:not(.gh)')],i=rows.findIndex(r=>r.classList.contains('on'));
  if(e.key==='j'&&rows[i+1])location=rows[i+1].href;if(e.key==='k'&&i>0)location=rows[i-1].href;
  if(e.key==='/'){e.preventDefault();document.querySelector('.search input[type=search]').focus();}});
 "#;
@@ -439,6 +723,15 @@ const ICON_BAN: &str = r#"<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.
 const ICON_TRASH: &str = r#"<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>"#;
 const ICON_SEND: &str = r#"<svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>"#;
 const ICON_SEARCH: &str = r#"<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>"#;
+const ICON_ISSUE: &str = r#"<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="1.600" fill="currentColor"/></svg>"#;
+const ICON_DONE: &str = r#"<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.500 2.500 5-5"/></svg>"#;
+const ICON_SKIP: &str = r#"<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M6.200 17.800L17.800 6.200"/></svg>"#;
+const ICON_PR: &str = r#"<svg viewBox="0 0 24 24"><circle cx="6" cy="5.500" r="2.200"/><circle cx="6" cy="18.500" r="2.200"/><circle cx="18" cy="18.500" r="2.200"/><path d="M6 7.700v8.600M18 16.300V9a3 3 0 0 0-3-3h-4M13 3.500L10.500 6 13 8.500"/></svg>"#;
+const ICON_MERGED: &str = r#"<svg viewBox="0 0 24 24"><circle cx="6" cy="5.500" r="2.200"/><circle cx="6" cy="18.500" r="2.200"/><circle cx="18" cy="12" r="2.200"/><path d="M6 7.700v8.600M6 7.700c0 3 2.500 4.300 9.800 4.300"/></svg>"#;
+const ICON_CLOCK: &str = r#"<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>"#;
+const ICON_COMMENT: &str = r#"<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>"#;
+const ICON_EXT: &str = r#"<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>"#;
+const ICON_REFRESH: &str = r#"<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4.500M4 5v4h4M4 13a8 8 0 0 0 14.500 4.500M20 19v-4h-4"/></svg>"#;
 const ICON_BACK: &str = r#"<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>"#;
 
 const STYLE: &str = r#"
@@ -503,7 +796,43 @@ form{margin:0}
 .answer details{margin-top:14px}.answer summary{cursor:pointer;color:var(--accent);font-size:13px}.answer details .compose{margin-top:10px}
 .aend{display:flex;justify-content:flex-end;margin-top:10px}
 .blockrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 6px 8px}
+.headtool{margin-left:auto}.headtool .tool{padding:4px 10px;font-size:12.5px}
+.switch{display:none}.sh{margin:18px 10px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}.sect:first-of-type .sh{margin-top:0}
+.row.gh{position:relative;align-items:flex-start;padding:12px 10px}.row.gh .rmain{gap:4px}
+.pill.repo{--tone:inherit;color:rgb(var(--tone));background:rgba(var(--tone),.13);border-color:rgba(var(--tone),.32);white-space:nowrap}
+.st{display:inline-flex}.st svg{width:15px;height:15px}.st.open{color:var(--good)}.st.done{color:#a780ff}.st.skip{color:var(--dim)}.st.bad{color:var(--bad)}
+.num{font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.turn{font-size:11px;font-weight:600;color:var(--accent);background:rgba(79,140,255,.13);border-radius:6px;padding:0 7px;white-space:nowrap}.turn.theirs{color:var(--dim);background:rgba(255,255,255,.05);font-weight:500}
+.gtitle{color:var(--dim);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.row.unread .gtitle{color:var(--text);font-weight:600}
+.rlast{font-size:12.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rlast b{font-weight:600;color:var(--text);opacity:.85;margin-right:5px}.rlast span{opacity:.85}
+.rfoot{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.rfoot:empty{display:none}
+.label{font-size:11px;padding:0 7px;border-radius:999px;border:1px solid var(--line2);color:var(--dim)}
+.cc{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--dim);margin-left:auto}.cc svg{width:13px;height:13px}
+.ext{color:var(--dim);opacity:0;margin-top:2px;transition:opacity .15s}.row.gh:hover .ext{opacity:1}.row.gh:hover{border-color:var(--line)}
+.repochips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 14px 10px}.repochips .chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.repochips .chip span{opacity:.7;font-size:11.5px}
+.chip.repo i{width:8px;height:8px;border-radius:50%;background:rgb(var(--tone))}.chip.repo.on{background:rgba(var(--tone),.2);border-color:rgb(var(--tone));color:var(--text)}
+.ghover{max-width:880px;margin:0 auto;padding:22px 34px 60px}
+.ghhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}.ghhead h1{margin:0;font-size:24px}
+.sync{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:13px;margin-top:2px}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--accent);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.gherr{display:flex;gap:8px;align-items:flex-start;color:var(--warn);background:rgba(255,184,77,.08);border:1px solid rgba(255,184,77,.35);border-radius:10px;padding:9px 12px;margin:14px 0 0;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-top:3px solid rgba(var(--tone),.75);border-radius:13px;padding:13px 14px;display:grid;gap:12px;align-content:start}
+.ctop{display:flex;align-items:center;justify-content:space-between;gap:8px}.ghlink{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--dim)}.ghlink:hover{color:var(--text)}.ghlink svg{width:13px;height:13px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nums a{display:grid;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid transparent}.nums a:hover{border-color:var(--line2)}
+.nums b{font-size:20px;font-weight:600;line-height:1.2}.nums span{font-size:11.5px;color:var(--dim)}.nums a.hot{background:rgba(79,140,255,.13)}.nums a.hot b{color:var(--accent)}
+.clast{display:flex;align-items:baseline;gap:6px;font-size:12.5px;color:var(--dim);min-width:0}.clast .ct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);opacity:.85}.clast time{white-space:nowrap}.clast.none{margin:0}
+.ghover .hint{color:var(--dim);margin-top:18px}
+@media (max-width:1100px){.sh{display:none}.sect+.sect{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.ghover{padding:18px 22px 50px}}
+@media (max-width:760px){.switch{display:flex;gap:6px;margin-bottom:8px}.switch a{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px;border-radius:10px;border:1px solid var(--line);color:var(--dim);font-weight:600}
+ .switch a.on{background:rgba(79,140,255,.15);border-color:rgba(79,140,255,.45);color:#fff}.switch .n{font-size:11px;background:var(--accent);color:#fff;border-radius:999px;padding:0 6px}
+ .sect:not(.cur){display:none}.sect+.sect{border:0;margin:0;padding:0}
+ .repochips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 12px 10px}.repochips::-webkit-scrollbar{display:none}
+ body.gh:not(.reading) .pane{display:block;border-top:1px solid var(--line)}.ghover{padding:16px 14px 40px}.ghhead h1{font-size:20px}.cards{grid-template-columns:1fr}
+ .headtool .tool span{display:inline}.row.gh{padding:12px 8px}.ext{display:none}.rtop time{font-size:11.5px}}
 @media (max-width:1100px){body{grid-template-columns:64px minmax(280px,360px) 1fr}.side{padding:14px 8px}.brand b,.folder span:not(.n),.filters{display:none}.folder{justify-content:center;position:relative}.folder .n{position:absolute;top:2px;right:2px;font-size:10px}.folder .n:not(.strong){display:none}.brand{justify-content:center;padding:0 0 14px}}
 @media (max-width:760px){body{display:block;overflow:auto}.side{position:sticky;top:0;z-index:5;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand{display:none}nav{display:flex;overflow-x:auto;gap:4px}.folder{flex:none}
  .list{border-right:0}.rows{overflow:visible}body.reading .list{display:none}body:not(.reading) .pane{display:none}.detail{padding:14px 16px 50px}.back{display:inline-flex}.tool span{display:none}.tool{padding:7px 9px}.detail h1{font-size:20px}}
+@media (max-width:760px){.folder{padding:6px 12px;border-radius:999px;gap:7px;border:1px solid var(--line)}.folder.on{border-color:rgba(79,140,255,.45)}.folder span:not(.n){display:inline;white-space:nowrap}.folder .n{position:static;font-size:11px}.folder .n:not(.strong){display:none}
+ .card{padding:11px 12px;gap:9px}.nums b{font-size:17px}.nums a{padding:5px 8px}}
 "#;

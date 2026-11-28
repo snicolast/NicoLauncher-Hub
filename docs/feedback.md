@@ -139,6 +139,54 @@ It is at `https://<machine>.<tailnet>.ts.net:8443/` from any machine of the
 tailnet: another PC only needs Tailscale installed and signed in with the
 same account.
 
+## GitHub issues in the panel
+
+With a `[github]` part in `config.toml`, the panel also follows the issues of
+your repositories (and pull requests opened by others), each one marked with
+its project, in a GitHub section under the mail folders:
+
+- **Your turn**: open, and the last word (the issue or its last comment) is
+  someone else's. Bots do not count, so the "waiting for reply" workflow's
+  comments do not move an issue.
+- **All open**, **Their turn** (you spoke last) and **Closed** (from the last
+  60 days when it was set up, and everything closed since).
+
+Each row shows the project, the state, the number, the title, who spoke last
+and the start of what they said, its labels and comments. Clicking it opens
+the issue on GitHub in another tab and marks it seen; new words from others
+bring the blue dot back. Chips above the list narrow it to one project, and
+the search looks in titles, names, labels and the last words. On the right,
+a card per project with its counts and the latest open issue, when GitHub was
+last asked, and **Check now**. On a phone, Mail and GitHub are two tabs at the
+top, and the cards come under the list.
+
+The mailbox asks GitHub what changed every few minutes (unchanged answers
+cost nothing against GitHub's limit) and keeps what it learns in
+`data\github.json`. GitHub never calls in: nothing new is published through
+Tailscale. A new issue or pull request from someone else, and new comments
+from others, send an ntfy notice that opens the issue on GitHub.
+
+```toml
+[github]
+# Read-only token: github.com > Settings > Developer settings > Fine-grained
+# tokens > Generate. Repository access: "Public repositories". No
+# permissions to add. It stays in this file, on this machine.
+token = "github_pat_..."
+# every = 5      # minutes between checks (at least 2; 10 without a token)
+# pulls = true   # also pull requests opened by others
+# notify = true  # ntfy notices for new issues and comments
+repos = [
+  { repo = "snicolast/NicoLauncher-Hub", name = "Launcher" },
+  { repo = "snicolast/SegaRally2Native", name = "Nico SR2" },
+]
+```
+
+Your own GitHub name (whose words are never "your turn") is the owner of the
+first repository; `login = "..."` changes it. A private repository needs a
+token that may read its issues (fine-grained, that repository, Issues: read).
+The first check of a repository sends no notices: only issues waiting for you
+show as new.
+
 ## Setting up the mailbox (Windows, behind Tailscale)
 
 The machine needs to be on and in your tailnet. No port is opened on the
@@ -149,7 +197,8 @@ router: Tailscale Funnel carries the requests in.
 2. **Settings.** Copy `crates/nico-inbox/config.example.toml` there as
    `config.toml`. Set `[ntfy] url` to `https://ntfy.sh/<a long random name>`
    and subscribe to that topic in the ntfy app on your phone. Keep the name
-   private: anyone who knows it reads the notices.
+   private: anyone who knows it reads the notices. For the GitHub issues, add
+   the `[github]` part (see above).
 3. **Start with Windows**, as the built-in LOCAL SERVICE account (almost no
    rights on the machine: it may read the folder and write only in `data`),
    restarted if it stops. In PowerShell as administrator (not

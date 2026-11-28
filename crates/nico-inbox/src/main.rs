@@ -11,6 +11,7 @@
 //! down. See docs/feedback.md.
 
 mod config;
+mod github;
 mod limits;
 mod notify;
 mod panel;
@@ -44,6 +45,8 @@ struct App {
     limiter: Mutex<Limiter>,
     /// Put in the panel's forms; changes without it are refused.
     token: String,
+    /// The repositories' issues, when config.toml has [github].
+    issues: Option<Arc<github::Tracker>>,
 }
 
 fn header(name: &str, value: &str) -> Header {
@@ -325,7 +328,19 @@ fn panel(app: Arc<App>, server: Server) {
                     m.read = true;
                     let _ = app.store.save(&m);
                 }
-                html(panel::page(&app.store.all(), &app.store.blocked(), &q, &app.token))
+                let book = app.issues.as_ref().map(|t| t.book.lock().unwrap().clone());
+                let gh = app.issues.as_deref().zip(book.as_ref());
+                html(panel::page(&app.store.all(), &app.store.blocked(), gh, &q, &app.token))
+            }
+            // An issue from the list: marked seen (with the page's token) and
+            // opened on GitHub. Only addresses GitHub gave go out of here.
+            (Method::Get, "/gh") => {
+                let f = form(query);
+                let get = |k: &str| f.iter().find(|(n, _)| n == k).map(|(_, v)| v.as_str()).unwrap_or("");
+                match app.issues.as_ref().and_then(|t| t.visit(get("id"), get("t") == app.token)) {
+                    Some(url) => Response::from_data(Vec::new()).with_status_code(303).with_header(header("Location", &url)),
+                    None => Response::from_data(Vec::new()).with_status_code(303).with_header(header("Location", "/?view=gh-turn")),
+                }
             }
             (Method::Post, "/act") => {
                 let mut body = String::new();
@@ -413,6 +428,16 @@ fn act(app: &App, what: &str, id: &str, text: &str) {
                 store.log(&format!("blocked {} {}", m.message.sender, m.address));
             }
         }
+        "ghseen" => {
+            if let Some(t) = &app.issues {
+                t.all_seen(id);
+            }
+        }
+        "ghcheck" => {
+            if let Some(t) = &app.issues {
+                t.check_now();
+            }
+        }
         "unblock" => {
             let mut b = store.blocked();
             b.keys.retain(|k| k != id);
@@ -458,7 +483,16 @@ fn main() {
         std::process::exit(1);
     });
     store.log(&format!("nico-inbox {} listening: messages on {}, panel on {}", env!("CARGO_PKG_VERSION"), config.public, config.panel));
-    let app = Arc::new(App { config, store, limiter: Mutex::new(Limiter::default()), token: random_hex(16) });
+    let issues = config.github.clone().map(|g| {
+        let (tracker, wake) = github::Tracker::open(g, &config.data);
+        let (t, ntfy, dir) = (tracker.clone(), config.ntfy.clone(), config.data.clone());
+        std::thread::spawn(move || github::run(t, wake, ntfy, move |line| store::log_to(&dir, &line)));
+        tracker
+    });
+    if let Some(t) = &issues {
+        store.log(&format!("following the issues of {} repositories on GitHub", t.cfg.repos.len()));
+    }
+    let app = Arc::new(App { config, store, limiter: Mutex::new(Limiter::default()), token: random_hex(16), issues });
     let a = app.clone();
     let messages = std::thread::spawn(move || public(a, public_server));
     panel(app, panel_server);
@@ -484,7 +518,7 @@ mod tests {
         let mut config: Config = toml::from_str("").unwrap();
         config.data = dir;
         let store = Store::open(&config.data).unwrap();
-        Arc::new(App { config, store, limiter: Mutex::new(Limiter::default()), token: "tok".into() })
+        Arc::new(App { config, store, limiter: Mutex::new(Limiter::default()), token: "tok".into(), issues: None })
     }
 
     fn stored(id: &str, sender: &str, title: &str) -> Stored {
@@ -551,7 +585,7 @@ mod tests {
         let r = app.store.get("1-a").unwrap().reply.unwrap();
         assert_eq!((r.read, r.reaction.as_deref()), (Some(first), Some("❤️")), "a new emoji keeps the first time it was read");
         let q = panel::Query::parse(&[("view".into(), "replied".into()), ("id".into(), "1-a".into())]);
-        let page = panel::page(&app.store.all(), &app.store.blocked(), &q, "tok");
+        let page = panel::page(&app.store.all(), &app.store.blocked(), None, &q, "tok");
         assert!(page.contains("you can archive or delete") && page.contains("class=reaction") && page.contains("❤️"));
         // A changed answer is new: not read yet
         act(&app, "reply", "1-a", "Done, and more");

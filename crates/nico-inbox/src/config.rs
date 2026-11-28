@@ -30,6 +30,44 @@ pub struct Config {
     pub limits: Limits,
     #[serde(default)]
     pub ntfy: Option<Ntfy>,
+    /// The issues of your repositories in the panel (github.rs).
+    #[serde(default)]
+    pub github: Option<Github>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Github {
+    /// A read-only token (fine-grained, "Public repositories"): 5000
+    /// questions an hour instead of 60. It stays in this file.
+    #[serde(default)]
+    pub token: Option<String>,
+    /// Your GitHub name. By default, the owner of the first repository.
+    #[serde(default)]
+    pub login: Option<String>,
+    /// Minutes between checks (at least 2; 10 without a token).
+    #[serde(default = "default_every")]
+    pub every: u64,
+    /// Also pull requests opened by others.
+    #[serde(default = "yes")]
+    pub pulls: bool,
+    /// A notice on the phone (ntfy) for new issues and comments by others.
+    #[serde(default = "yes")]
+    pub notify: bool,
+    /// GitHub's API. Only changed to test against a stand-in.
+    #[serde(default = "default_api")]
+    pub api: String,
+    pub repos: Vec<Repo>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Repo {
+    /// owner/name
+    pub repo: String,
+    /// How the panel calls it, e.g. "Nico SR2".
+    #[serde(default)]
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -78,6 +116,12 @@ fn default_data() -> PathBuf {
 fn default_bits() -> u32 {
     20
 }
+fn default_every() -> u64 {
+    5
+}
+fn default_api() -> String {
+    "https://api.github.com".into()
+}
 fn yes() -> bool {
     true
 }
@@ -89,6 +133,25 @@ impl Config {
         if config.data.is_relative() {
             config.data = path.parent().unwrap_or(Path::new(".")).join(&config.data);
         }
+        if let Some(g) = &config.github {
+            if let Some(r) = g.repos.iter().find(|r| r.repo.split('/').count() != 2 || r.repo.chars().any(|c| !(c.is_ascii_alphanumeric() || "-_./".contains(c)))) {
+                return Err(format!("{}: [github] repos: \"{}\" is not owner/name", path.display(), r.repo));
+            }
+        }
         Ok(config)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_example_is_valid() {
+        let c: Config = toml::from_str(include_str!("../config.example.toml")).unwrap();
+        let g = c.github.unwrap();
+        assert_eq!(g.repos.len(), 5);
+        assert_eq!(g.every, 5);
+        assert!(g.pulls && g.notify);
     }
 }
