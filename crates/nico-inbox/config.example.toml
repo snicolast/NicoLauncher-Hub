@@ -24,3 +24,19 @@ url = "https://ntfy.sh/CHANGE-ME-to-a-long-random-name"
 full_text = false
 # Opened when you tap the notice: the panel's address in your tailnet.
 click = "https://yoda.example.ts.net:8443/"
+
+# The issues of your repositories in the panel (docs/feedback.md). Leave this
+# part out to not follow GitHub.
+[github]
+# Read-only fine-grained token, "Public repositories", no permissions to add.
+token = ""
+# every = 5      # minutes between checks (at least 2; 10 without a token)
+# pulls = true   # also pull requests opened by others
+# notify = true  # ntfy notices for new issues and comments
+repos = [
+  { repo = "snicolast/NicoLauncher-Hub", name = "Launcher" },
+  { repo = "snicolast/StarWarsTrilogyNative", name = "Nico SWT" },
+  { repo = "snicolast/LostWorldNative", name = "Nico TLW" },
+  { repo = "snicolast/SegaRally2Native", name = "Nico SR2" },
+  { repo = "snicolast/nicovc2", name = "Nico VC2" },
+]
