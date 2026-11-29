@@ -116,7 +116,7 @@ const STR = {
     ph_configure: 'Preparing the build', ph_compile: 'Building the game. This is the long part: it takes a few minutes',
     ph_place: 'Putting the game in its place', ph_tests: 'Checking that everything came out right',
     ph_check_update: 'Looking for the new version', ph_pc_tools: 'Installing what this PC needs to build the game',
-    nav_home: 'Home', home_news: 'Latest news', side_games: 'Games', details: 'Details',
+    nav_home: 'Home', home_news: 'Latest news', side_games: 'Games', details: 'Details', cat_all: 'All', cat_arcade: 'Arcade', cat_pc: 'PC',
     home_more: 'Show earlier news', home_library: 'Your library', home_open_library: 'Open Library', home_video: 'Latest video on snicolast', home_video_watch: 'Watch on YouTube', home_video_play: 'Play here',
     video_blocked: 'This video can\'t be played inside the launcher.',
     count_ready: '{n} ready to play', count_updates: '{n} with something new', count_todo: '{n} still to set up', count_missing: '{n} not installed',
@@ -301,7 +301,7 @@ const STR = {
     ph_configure: 'Preparando el montaje', ph_compile: 'Montando el juego. Es la parte larga: tarda unos minutos',
     ph_place: 'Colocando el juego en su sitio', ph_tests: 'Comprobando que todo ha salido bien',
     ph_check_update: 'Buscando la versión nueva', ph_pc_tools: 'Instalando lo que este PC necesita para montar el juego',
-    nav_home: 'Inicio', home_news: 'Últimas noticias', side_games: 'Juegos', details: 'Ver detalles',
+    nav_home: 'Inicio', home_news: 'Últimas noticias', side_games: 'Juegos', details: 'Ver detalles', cat_all: 'Todos', cat_arcade: 'Arcade', cat_pc: 'PC',
     home_more: 'Ver noticias anteriores', home_library: 'Tu biblioteca', home_open_library: 'Abrir la Biblioteca', home_video: 'Último vídeo en snicolast', home_video_watch: 'Ver en YouTube', home_video_play: 'Reproducir aquí',
     video_blocked: 'Este vídeo no se puede ver dentro del launcher.',
     count_ready: '{n} listos para jugar', count_updates: '{n} con novedades', count_todo: '{n} a medio preparar', count_missing: '{n} sin instalar',
@@ -1316,6 +1316,22 @@ const isSoon = (p) => teasers().includes(p);
 const soonText = (s) => (s.when ? t('soon_when', { when: s.when }) : t('soon'));
 const soonBadge = (s, cls = '') => el('span', { class: 'soon-badge ' + cls }, icon('lock'), soonText(s));
 
+// What kind of game each one is (the registry's `category`; arcade when it
+// says nothing). The Library filters by it and the sidebar groups by it, but
+// only once there is more than one kind; the game's page names it with the
+// year ("PC · 1998") as its first chip
+const CATS = ['arcade', 'pc'];
+const catOf = (p) => (CATS.includes(p.category) ? p.category : 'arcade');
+const isYear = (tag) => /^(19|20)\d\d$/.test(tag);
+const catLabel = (p) => [t('cat_' + catOf(p)), (p.tags || []).find(isYear)].filter(Boolean).join(' · ');
+const catsInUse = () => CATS.filter((c) => [...snap.projects, ...teasers()].some((p) => catOf(p) === c));
+let libCat = 'all';
+const inCat = (p) => libCat === 'all' || catOf(p) === libCat;
+function catTags(p) {
+  return [el('span', { class: 'chip cat-chip ' + catOf(p) }, catLabel(p)),
+    ...p.tags.filter((tag) => !isYear(tag)).map((tag) => el('span', { class: 'chip' }, tag))];
+}
+
 function renderHome() {
   const games = listed();
   const items = [];
@@ -1447,7 +1463,7 @@ function renderHome() {
 
   // The sidebar's shortcuts, and the picture far behind everything
   // Each with a "..." that shows on hover: a quick rename
-  $('side-games').replaceChildren(...games.map((p) => {
+  const sideGame = (p) => {
     const more = el('button', { class: 'side-more', title: t('m_rename'), 'aria-label': t('m_rename') }, el('span'), el('span'), el('span'));
     more.addEventListener('click', (e) => { e.stopPropagation(); quickRename(p, more); });
     return el('div', { class: 'side-row' + (renaming === p.id ? ' renaming' : '') },
@@ -1457,11 +1473,19 @@ function renderHome() {
         el('span', { class: 'side-name' }, p.name.replace(/ Native$/, '')),
         el('span', { class: 'dot ' + (snap.busy === p.id ? 'busy' : p.running ? 'playing' : hasUpdate(p) ? 'fresh' : p.state) })),
       more);
-  }), ...teasers().map((s) => el('div', { class: 'side-row soon' },
+  };
+  const sideSoon = (s) => el('div', { class: 'side-row soon' },
     el('button', { class: 'side-game soon' + (view === 'project' && current === s.id ? ' on' : ''), title: `${s.name} · ${soonText(s)}`, onclick: () => openProject(s.id) },
       el('span', { class: 'side-art side-icon', style: `background-image:${gradient(s)}` }, iconPicture(s)),
       el('span', { class: 'side-name' }, s.name),
-      el('span', { class: 'side-soon' }, t('soon_short'))))));
+      el('span', { class: 'side-soon' }, t('soon_short'))));
+  // One kind of game: the list as it always was. More: a small heading each
+  const cats = catsInUse();
+  $('side-games').replaceChildren(...(cats.length < 2 ? [...games.map(sideGame), ...teasers().map(sideSoon)]
+    : cats.flatMap((c) => {
+      const rows = [...games.filter((p) => catOf(p) === c).map(sideGame), ...teasers().filter((s) => catOf(s) === c).map(sideSoon)];
+      return rows.length ? [el('div', { class: 'side-cat' }, t('cat_' + c)), ...rows] : [];
+    })));
   const behind = view === 'project' ? snap.projects.find((p) => p.id === current) || findTeaser(current) : lead;
   backdrop($('ambient'), behind && artSrc(behind, 'background'), behind && artFocus(behind, 'background'));
   $('ambient').classList.toggle('soon', !!behind && isSoon(behind));
@@ -1475,10 +1499,12 @@ function renderLibrary() {
   $('first-run-text').textContent = snap.missing_root ? t('root_gone', { path: snap.missing_root }) : t('first_run');
   const hidden = snap.projects.filter((p) => p.hidden).length;
   if (!hidden) showHidden = false;
-  const games = showHidden ? snap.projects : listed();
+  const cats = catsInUse();
+  if (cats.length < 2 || (libCat !== 'all' && !cats.includes(libCat))) libCat = 'all';
+  const games = (showHidden ? snap.projects : listed()).filter(inCat);
   const ready = snap.projects.filter((p) => p.state === 'ready').length;
   // The user's own order is changed by dragging: said once, under the title
-  const movable = snap.sort === 'custom' && games.length > 1 && !!snap.install_root;
+  const movable = snap.sort === 'custom' && libCat === 'all' && games.length > 1 && !!snap.install_root;
   $('lib-sub').textContent = t('lib_sub', { n: snap.projects.length, ready }) + (movable ? ' · ' + t('lib_drag') : '');
 
   // How they are listed, and the way back to the hidden ones
@@ -1489,9 +1515,16 @@ function renderLibrary() {
       el('button', { type: 'button', role: 'radio', 'aria-checked': String(snap.sort === sort), class: snap.sort === sort ? 'on' : '',
         onclick: () => { if (snap.sort !== sort) update('set_library_sort', { sort }); } }, t('sort_' + sort)))));
 
+  // The kinds of game, as tabs over the cards (only once there are two)
+  const shown = (c) => [...(showHidden ? snap.projects : listed()), ...teasers()].filter((p) => c === 'all' || catOf(p) === c).length;
+  $('lib-cats').hidden = cats.length < 2;
+  $('lib-cats').replaceChildren(...(cats.length < 2 ? [] : ['all', ...cats].map((c) =>
+    el('button', { type: 'button', role: 'tab', 'aria-selected': String(libCat === c), class: 'cat-tab' + (libCat === c ? ' on' : ''),
+      onclick: () => { libCat = c; render(); } }, t('cat_' + c), el('span', { class: 'cat-n' }, String(shown(c)))))));
+
   const cards = $('cards');
   cards.classList.toggle('movable', movable);
-  if (!games.length) {
+  if (!games.length && !teasers().some(inCat)) {
     cards.replaceChildren(el('div', { class: 'empty-lib' }, el('p', { class: 'dim' }, t('all_hidden')),
       el('button', { class: 'btn ghost', onclick: () => { showHidden = true; render(); } }, icon('eye'), t('show_hidden', { n: hidden }))));
     return;
@@ -1523,7 +1556,7 @@ function renderLibrary() {
     const node = el('div', card,
       art, top,
       el('div', { class: 'card-foot' },
-        el('div', {}, el('h3', {}, p.name), el('div', { class: 'state' }, ...stateLine(p)),
+        el('div', {}, cats.length > 1 ? el('div', { class: 'card-cat' }, catLabel(p)) : null, el('h3', {}, p.name), el('div', { class: 'state' }, ...stateLine(p)),
           snap.sort === 'recent' ? el('div', { class: 'played dim small' }, playedText(p)) : null),
         achBadge(p)));
     node.dataset.id = p.id;
@@ -1532,7 +1565,7 @@ function renderLibrary() {
     cards.append(node);
   }
   // Then the ones to come: their page only, nothing to move or hide
-  for (const s of teasers()) {
+  for (const s of teasers().filter(inCat)) {
     const art = el('div', { class: 'art', style: `background-image:${gradient(s)}` });
     const cover = artPicture(s, 'cover');
     if (cover) art.append(cover);
@@ -1540,7 +1573,7 @@ function renderLibrary() {
       art,
       el('div', { class: 'card-top' }, gameMark(s, 'card-logo', 'card-title'), el('div', { class: 'card-flags' }, soonBadge(s))),
       el('div', { class: 'card-foot' },
-        el('div', {}, el('h3', {}, s.name), el('div', { class: 'state' }, el('span', { class: 'dot' }), t('soon_state')))));
+        el('div', {}, cats.length > 1 ? el('div', { class: 'card-cat' }, catLabel(s)) : null, el('h3', {}, s.name), el('div', { class: 'state' }, el('span', { class: 'dot' }), t('soon_state')))));
     node.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProject(s.id); });
     cards.append(node);
   }
@@ -1704,7 +1737,7 @@ function renderProject() {
   $('p-name').hidden = !!$('p-logo').children.length;
   $('p-tagline').textContent = p.tagline;
   $('p-desc').textContent = p.description;
-  $('p-tags').replaceChildren(...p.tags.map((tag) => el('span', { class: 'chip' }, tag)),
+  $('p-tags').replaceChildren(...catTags(p),
     p.hidden ? el('button', { class: 'chip hidden-chip', title: t('m_unhide'), onclick: () => setHidden(p, false) }, icon('eyeoff'), t('chip_hidden')) : '');
   // Beside the state, the number only; the date and commit are in Details
   const vn = p.version?.number;
@@ -1798,7 +1831,7 @@ function renderTeaser(s) {
   $('p-name').hidden = !!$('p-logo').children.length;
   $('p-tagline').textContent = s.tagline;
   $('p-desc').textContent = s.description;
-  $('p-tags').replaceChildren(...s.tags.map((tag) => el('span', { class: 'chip' }, tag)));
+  $('p-tags').replaceChildren(...catTags(s));
   $('p-actions').replaceChildren(soonBadge(s, 'lg'));
   $('p-status').replaceChildren();
   $('p-note').hidden = true;
