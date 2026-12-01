@@ -38,6 +38,10 @@ pub struct Config {
     /// (all of them, until the user moves one) follow in the registry's order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub order: Vec<String>,
+    /// The games the user follows on the roadmap, with the stage each was at
+    /// when they last saw it: a newer stage is announced once.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub follow: BTreeMap<String, String>,
     /// The folder relative paths start from: the one the file is in.
     #[serde(skip)]
     pub base: PathBuf,
