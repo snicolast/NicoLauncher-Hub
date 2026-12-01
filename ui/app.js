@@ -199,10 +199,10 @@ const STR = {
     stat_titles: 'titles in the collection', stat_playable: 'playable today', stat_boards: 'hardware platforms', stat_bytes: 'of game data shipped', stat_bytes_n: '0 bytes',
     feat_latest: 'Latest update', home_all_news: 'All news', home_collection: 'The collection · by original hardware',
     home_updates: 'Updates ready', more_changes: '+{n} more changes', more_change: '+1 more change',
-    stage_radar: 'On the radar', stage_research: 'Research', stage_recompiling: 'Recompiling', stage_preview: 'Early preview', stage_playable: 'Playable', stage_polished: 'Polished',
+    stage_radar: 'On the radar', stage_research: 'Research', stage_recompiling: 'Recompiling', stage_preview: 'Preview', stage_playable: 'Playable', stage_polished: 'Polished',
     hw_years: 'Years', hw_cpu: 'CPU', hw_graphics: 'Graphics',
     news_sub: 'Every update of every game and of the launcher, newest first.', news_all: 'All', news_launcher: 'Launcher',
-    rm_sub: 'Where every game is on its way from the original hardware to your PC. Follow one to hear when it moves.',
+    rm_sub: 'The games on their way from the original hardware to your PC. Once one plays well, it moves to the Library. Follow one to hear when it moves.',
     rm_radar: 'Games being looked at next. Nothing started yet.', rm_research: 'Studying the original hardware and code.',
     rm_recompiling: 'Code being recompiled and brought up.', rm_preview: 'Plays from start to end. Rough edges.', rm_playable: 'Plays like the original, with modern extras.',
     rm_empty: 'Nothing here right now.', follow: 'Follow', following: 'Following', follow_moved: '{name} moved to {stage}',
@@ -433,10 +433,10 @@ const STR = {
     stat_titles: 'títulos en la colección', stat_playable: 'jugables hoy', stat_boards: 'plataformas de hardware', stat_bytes: 'de datos del juego enviados', stat_bytes_n: '0 bytes',
     feat_latest: 'Última actualización', home_all_news: 'Todas las noticias', home_collection: 'La colección · por hardware original',
     home_updates: 'Actualizaciones listas', more_changes: '+{n} cambios más', more_change: '+1 cambio más',
-    stage_radar: 'En el radar', stage_research: 'Investigación', stage_recompiling: 'Recompilando', stage_preview: 'Versión preliminar', stage_playable: 'Jugable', stage_polished: 'Pulido',
+    stage_radar: 'En el radar', stage_research: 'Investigación', stage_recompiling: 'Recompilando', stage_preview: 'Preview', stage_playable: 'Jugable', stage_polished: 'Pulido',
     hw_years: 'Años', hw_cpu: 'CPU', hw_graphics: 'Gráficos',
     news_sub: 'Todas las novedades de cada juego y del launcher, de la más nueva a la más antigua.', news_all: 'Todo', news_launcher: 'Launcher',
-    rm_sub: 'Dónde está cada juego en su camino del hardware original a tu PC. Sigue uno para enterarte cuando avance.',
+    rm_sub: 'Los juegos en camino del hardware original a tu PC. Cuando uno ya se juega bien, pasa a la Biblioteca. Sigue uno para enterarte cuando avance.',
     rm_radar: 'Juegos que se mirarán después. Aún sin empezar.', rm_research: 'Estudiando el hardware y el código originales.',
     rm_recompiling: 'Recompilando el código y poniéndolo en marcha.', rm_preview: 'Se juega de principio a fin. Con detalles por pulir.', rm_playable: 'Se juega como el original, con extras modernos.',
     rm_empty: 'Nada por ahora.', follow: 'Seguir', following: 'Siguiendo', follow_moved: '{name} ha pasado a {stage}',
@@ -1678,11 +1678,11 @@ function renderAbout() {
 // ------------------------------------------------------------ the Roadmap
 // Every game by stage, from the ones being looked at to the ones to play. A
 // game still to come can be followed: the launcher says when it moves
-const RM_COLS = ['radar', 'research', 'recompiling', 'preview', 'playable'];
+const RM_COLS = ['radar', 'research', 'recompiling', 'preview'];
 function renderRoadmap() {
   const all = [...snap.projects, ...comingSoon()];
   $('rm-cols').replaceChildren(...RM_COLS.map((col) => {
-    const games = all.filter((p) => (stageOf(p) === 'polished' ? 'playable' : stageOf(p)) === col);
+    const games = all.filter((p) => stageOf(p) === col);
     return el('div', { class: 'rm-col' },
       el('h3', {}, stageTag(col), el('small', {}, String(games.length))),
       el('p', {}, t('rm_' + col)),
