@@ -46,7 +46,7 @@ body { display: flex; flex-direction: column; }
   width: 220px; flex: none; display: flex; flex-direction: column; padding: 18px 12px 16px;
   background: var(--chrome);
 }
-.brand { padding: 6px 10px 24px; }
+.brand:not(.btn) { padding: 6px 10px 24px; }
 .brand-logo { display: block; width: 138px; height: auto; }
 /* The launcher's own mark: the "o" of its logo */
 .mark { width: 30px; height: 30px; border-radius: 9px; flex: none; background: url(img/mark.png) center / cover; box-shadow: 0 6px 18px rgba(79, 140, 255, .25); }
@@ -521,7 +521,7 @@ main { isolation: isolate; }
 .ach-tip em.on { color: #e8c463; }
 .ach-row .ach-tile:first-child .ach-tip { left: 0; transform: translate(0, 4px); }
 .ach-row .ach-tile:first-child:hover .ach-tip { transform: none; }
-.ach-box { width: min(900px, calc(100vw - 48px)); max-height: calc(100vh - 80px); display: flex; flex-direction: column; }
+.ach-box { width: min(900px, calc(100vw - 120px)); max-height: min(780px, calc(100vh - 200px)); margin-top: 34px; display: flex; flex-direction: column; }
 .ach-box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .ach-box-head h2 { margin-bottom: 2px; }
 .ach-box .ach-grid { overflow-y: auto; padding-right: 4px; }
@@ -963,7 +963,7 @@ main { isolation: isolate; }
    A plate with the logo and what the project is, the pages, the collection
    by machine, and at the bottom the coffee, the author and the version */
 .side { width: 252px; padding: 0 14px 16px; background: linear-gradient(180deg, #0f1428 0%, var(--chrome) 220px); }
-.brand { margin: 0 -14px 14px; padding: 24px 14px 16px; text-align: center; border-bottom: 1px solid var(--line);
+.brand:not(.btn) { margin: 0 -14px 14px; padding: 24px 14px 16px; text-align: center; border-bottom: 1px solid var(--line);
   background: radial-gradient(220px 120px at 50% 10%, rgba(79, 140, 255, .18), transparent 70%); }
 .brand-logo { width: 150px; margin: 0 auto; }
 .brand-tag { margin-top: 13px; white-space: nowrap; font: 600 9.2px/1 "Segoe UI", Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #93a0bd; }
