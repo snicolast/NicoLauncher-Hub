@@ -59,6 +59,36 @@
         { "github": "vojenfr", "role": "port", "os": "linux" },
         { "github": "BrianGilbert", "role": "OGS-TS telemetry" }
       ],
+      "about": {
+        "original": "Star Wars Trilogy Arcade",
+        "released": "1998 · Arcade",
+        "genre": "Rail shooter",
+        "hook": "Fly the trench run, bring down the walkers on Hoth and race through the forest of Endor: the original films as one arcade ride, now in true widescreen.",
+        "story": [
+          "Star Wars Trilogy Arcade came out in 1998 on Sega's Model 3 board, made by Sega AM Annex, the team that also made Sega Rally 2. It turns the original trilogy into three missions you can play in any order: A New Hope, The Empire Strikes Back and Return of the Jedi.",
+          "Each mission is three stages long: the battle of Yavin, from the dogfight over the Death Star to the trench run; the battle of Hoth, from the snowfields to the hangar of Echo Base; and the speeder bike chase on Endor. Then Luke's lightsaber comes out, to deflect Boba Fett's shots over the Sarlacc pit and to face Darth Vader himself.",
+          "Clear all three and one more flight opens: Wedge's run into the reactor of the second Death Star. The cabinet is built around a force-feedback flight stick with two triggers and the EVENT button, which lights up when the scene has something special for you to do."
+        ],
+        "plays": [
+          { "title": "Three films, any order", "text": "A New Hope, The Empire Strikes Back or Return of the Jedi, three stages each." },
+          { "title": "In the air and on foot", "text": "X-wing and snowspeeder flights, a speeder bike chase and blaster fights through Echo Base." },
+          { "title": "Lightsaber duels", "text": "Bonus duels with Boba Fett and Darth Vader, blocking and striking with the stick." },
+          { "title": "The EVENT button", "text": "When it lights up, press it to set off a moment straight from the films." }
+        ],
+        "adds": [
+          { "title": "True widescreen", "text": "16:9 up to 48:9 across three monitors, or AUTO to fill any window. Never stretched." },
+          { "title": "Ray-traced light", "text": "Sun shadows, ambient occlusion, haze, bloom, light shafts and HDR." },
+          { "title": "New space and explosions", "text": "A deep star field, a Death Star lit by thousands of lights, and TIE fighters that break into real pieces." },
+          { "title": "Sharp and smooth", "text": "DLAA, DLSS, MSAA or FXAA, and extra frames drawn at 120 / 144 Hz and above." },
+          { "title": "Any controller", "text": "Mouse, gamepad with gyro, light gun or flight stick, with rumble and light-gun recoil." },
+          { "title": "Arcade Original", "text": "The cabinet as it was, from the SEGA logo and the attract, in 4:3 or widescreen." }
+        ],
+        "facts": [
+          { "label": "Developer", "value": "Sega AM Annex" },
+          { "label": "Missions", "value": "Yavin, Hoth, Endor" },
+          { "label": "Controls", "value": "Mouse, gamepad, light gun, flight stick" }
+        ]
+      },
       "art": {
         "hero": "docs/img/death_star.jpg",
         "hub_logo": "art/logos/swtrilogy.png",
@@ -88,6 +118,36 @@
       },
       "requires": { "python": "3.10", "cmake": "3.27", "msvc": true },
       "update_state": "save/update",
+      "about": {
+        "original": "The Lost World: Jurassic Park",
+        "released": "1997 · Arcade",
+        "genre": "Light-gun shooter",
+        "hook": "Two rangers, two guns and an island full of dinosaurs: Sega's 1997 Model 3 shooter, rebuilt for today's screens with ray-traced light and new weather.",
+        "story": [
+          "Sega AM3's The Lost World: Jurassic Park reached arcades in 1997. It was the first shooting game on the Model 3 board, in a sit-down theater cabinet with a 50-inch screen, two light guns and surround sound.",
+          "Ian Malcolm and Sarah Harding have gone missing on Isla Sorna, and you are the rescue team. Armed with tranquilizer guns, one or two players ride through five stages, from the jungle to a workers' village and a laboratory, with raptors waiting at every turn.",
+          "Four of the stages end in a boss: the female T. rex, the Deinosuchus, the Carnotaurus and the final T. rex. Save the people in trouble along the way for extra health or a stronger gun. The better you play, the harder the game pushes back."
+        ],
+        "plays": [
+          { "title": "Two players", "text": "Two guns on one screen, each player with a crosshair of their own." },
+          { "title": "Five stages, four bosses", "text": "From the jungle to the lab, with a boss fight closing four of them." },
+          { "title": "Rescue the survivors", "text": "Save someone under attack for a better gun or extra health." },
+          { "title": "Difficulty that adapts", "text": "Tougher while you do well, easier when you lose lives." }
+        ],
+        "adds": [
+          { "title": "True widescreen", "text": "16:9, 21:9, 32:9 or AUTO, and the guns aim over the whole picture, sides included." },
+          { "title": "Ray-traced sun shadows", "text": "With ambient occlusion, distance haze and bloom." },
+          { "title": "New weather and a flashlight", "text": "Dense rain, wet ground and lightning in the T. rex storm, and a modern flashlight at night." },
+          { "title": "New modes", "text": "Random Spawns, Boss Fight and Survival, with achievements and stats." },
+          { "title": "Light guns and two mice", "text": "Sinden, GUN4IR and any gun seen as a mouse, with recoil; a second mouse is player 2." },
+          { "title": "Arcade Original", "text": "The cabinet as it was: attract mode, START and 4:3, with its own settings." }
+        ],
+        "facts": [
+          { "label": "Developer", "value": "Sega AM3" },
+          { "label": "Players", "value": "1 or 2" },
+          { "label": "Bosses", "value": "Female T. rex, Deinosuchus, Carnotaurus, T. rex" }
+        ]
+      },
       "art": {
         "hero": "docs/img/hero.jpg",
         "hub_logo": "art/logos/lostworld.png",
@@ -120,6 +180,36 @@
       "credits": [
         { "github": "BrianGilbert", "role": "OGS-TS telemetry" }
       ],
+      "about": {
+        "original": "Sega Rally 2",
+        "released": "1998 · Arcade",
+        "genre": "Rally racing",
+        "hook": "Four stages, a handful of rally legends and the clock always running: Sega's 1998 rally sequel, now in true widescreen with ray tracing and real dust.",
+        "story": [
+          "Sega Rally 2 followed Sega Rally Championship into arcades in 1998, on the Model 3 board. Produced by Tetsuya Mizuguchi and tuned with real drivers on dirt tracks, it is all about reading the road: grip changes with every surface under the wheels.",
+          "Pick one of six rally cars, from the Peugeot 306 Maxi, the Toyota Corolla WRC and the Subaru Impreza WRC to the Ford Escort WRC, the Mitsubishi Lancer and the Lancia Stratos, and drive the championship: Desert, Mountain, Snowy and Riviera, one after the other, against a field of rivals and the clock.",
+          "Each car has its own drive, four-wheel, front-wheel or mid-engined rear-wheel, and its own feel on gravel, tarmac and snow. The hand brake, new to the series, swings the tail round the tightest hairpins, and every checkpoint buys a few more seconds."
+        ],
+        "plays": [
+          { "title": "Championship", "text": "Desert, Mountain, Snowy and Riviera in a row, against the field." },
+          { "title": "Practice", "text": "One course on its own, chasing your best lap." },
+          { "title": "Beat the clock", "text": "Reach each checkpoint before time runs out to keep racing." },
+          { "title": "Every surface counts", "text": "Gravel, tarmac and snow each grip differently; the hand brake swings you round." }
+        ],
+        "adds": [
+          { "title": "True widescreen", "text": "Not stretched, with the HUD at the corners and the cabinet's proportions kept." },
+          { "title": "Ray tracing", "text": "Shadows, global illumination and reflections on the cars." },
+          { "title": "Real dust", "text": "Billowing clouds and flying stones instead of flat polygon trails." },
+          { "title": "HD liveries and HUD", "text": "Every livery, plate and gauge redrawn in high resolution for this port." },
+          { "title": "Hidden extras", "text": "FOREST, the unfinished fifth stage found in the ROM, with a co-driver, and the hidden Celica and Delta in SELECT CAR." },
+          { "title": "Wheels and pads", "text": "Steering wheels with force feedback, rumble from the car, and keys and buttons of your own." }
+        ],
+        "facts": [
+          { "label": "Developer", "value": "Sega AM Annex" },
+          { "label": "Cars", "value": "Six, plus two hidden" },
+          { "label": "Stages", "value": "Desert, Mountain, Snowy, Riviera" }
+        ]
+      },
       "art": {
         "hero": "docs/img/village.jpg",
         "hub_logo": "art/logos/segarally2.png",
@@ -149,6 +239,36 @@
       },
       "requires": { "python": "3.10", "cmake": "3.20", "msvc": true },
       "update_state": "out/update",
+      "about": {
+        "original": "Virtua Cop 2",
+        "released": "1995 · Arcade",
+        "genre": "Light-gun shooter",
+        "hook": "Rage and Smarty are back on the beat: Sega AM2's 1995 light-gun classic, with car chases, branching routes and justice shots, now in true widescreen.",
+        "story": [
+          "Virtua Cop 2 came from Sega AM2 in 1995, on the Model 2 board, and was the top-earning dedicated arcade game in Japan the year after. Detectives Michael “Rage” Hardy and James “Smarty” Cools are back, now with Janet Marshall on the team, to finish off the crime syndicate E.V.I.L. Inc.",
+          "Three cases take them from a jewelry store robbery and a car chase through downtown to a mayor held hostage on a ship and a subway under construction. Here and there the route splits in two, and one last fight waits when all three are closed.",
+          "Shoot fast and shoot clean: hit the criminals before they fire, never the civilians, and knock the gun out of a hand for a justice shot and extra points."
+        ],
+        "plays": [
+          { "title": "Lock-on sights", "text": "Each gunman shows a sight that closes in before they fire." },
+          { "title": "Justice shots", "text": "Shoot the gun out of a hand for extra points." },
+          { "title": "Branching routes", "text": "Choose your way where the road splits; each case plays differently." },
+          { "title": "Two players", "text": "Two guns side by side, as on the cabinet." }
+        ],
+        "adds": [
+          { "title": "True widescreen", "text": "16:9, 21:9 and 32:9: more of each street at the sides, the HUD at the corners." },
+          { "title": "Smooth motion", "text": "Extra frames drawn between the game's own, at 120 / 144 Hz and above." },
+          { "title": "Sun light and HDR", "text": "Sun shadows, HDR lighting and bloom on explosions, lights and glass." },
+          { "title": "HD HUD", "text": "Redrawn for this port, with smooth edges on trees, fences and signs." },
+          { "title": "Light guns", "text": "Sinden and any gun seen as a mouse, over the whole picture, with recoil outputs." },
+          { "title": "Arcade Original", "text": "The cabinet as it was, from the SEGA logo and the attract." }
+        ],
+        "facts": [
+          { "label": "Developer", "value": "Sega AM2" },
+          { "label": "Players", "value": "1 or 2" },
+          { "label": "Cases", "value": "Three, with branching routes" }
+        ]
+      },
       "art": {
         "hero": "docs/img/stage1_street_aim.jpg",
         "hub_logo": "art/logos/virtuacop2.png",
@@ -166,6 +286,29 @@
       "tags": ["PC", "1998", "Racing"],
       "hardware": "pc",
       "stage": "recompiling",
+      "about": {
+        "original": "Speed Busters: American Highways",
+        "released": "1998 · PC",
+        "genre": "Arcade racing",
+        "hook": "Floor it past the radar: Ubi Soft's 1998 road racer, where every speed trap you bust helps pay for a faster car.",
+        "story": [
+          "Speed Busters: American Highways came out for Windows PCs in 1998, made by Ubi Soft's Montreal studio for the 3dfx Voodoo cards of the time. Its stars are its roads, each one full of traps, shortcuts and radars.",
+          "Six tracks cross North America, from a movie studio back lot and the streets of San Francisco to Mexican temples, Louisiana bayous, Colorado avalanches, the Nevada desert and the sawmills of Canada, plus a hidden seventh. Radar traps wait along the way, as police cars, motorbikes and helicopters: pass them above their speed to bust them, finish high to take the prize money, and spend it in the shop on new cars, nitro, spoilers, tuning and repairs.",
+          "Its Dreamcast version, Speed Devils, followed in 1999. Nico SB is still being recompiled: this page will fill in as it comes together."
+        ],
+        "plays": [
+          { "title": "Bust the radars", "text": "Pass each speed trap above its limit for cash and ranking." },
+          { "title": "Championship", "text": "Two blocks of tracks: finish in the top three to open the next." },
+          { "title": "Shop and garage", "text": "Cars, nitro, spoilers, tuning and repairs, paid with your winnings." },
+          { "title": "Shortcuts and traps", "text": "Every track hides both, and runs reversed or mirrored too." }
+        ],
+        "facts": [
+          { "label": "Developer", "value": "Ubi Soft Montreal" },
+          { "label": "Tracks", "value": "Six, plus a hidden one" },
+          { "label": "Cars", "value": "Eight, one of them a mystery car" },
+          { "label": "Original graphics", "value": "3dfx Glide, Direct3D" }
+        ]
+      },
       "art": {
         "hero": "art/soon/speedbusters.jpg"
       }
