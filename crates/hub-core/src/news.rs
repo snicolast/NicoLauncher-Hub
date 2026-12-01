@@ -36,7 +36,7 @@ pub fn parse(text: &str) -> Vec<Entry> {
             entry.lines.push(text.strip_prefix("- ").unwrap_or(text).to_string());
         }
     }
-    entries.sort_by(|a, b| b.number.cmp(&a.number));
+    entries.sort_by_key(|e| std::cmp::Reverse(e.number));
     entries
 }
 

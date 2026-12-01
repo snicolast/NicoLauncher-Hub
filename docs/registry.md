@@ -8,7 +8,9 @@ optional; launchers older than 0.4.0 skip them.
 ## Machines
 
 The top-level `hardware` list is the machines games first ran on. Home has a
-shelf for each, in this order, and the sidebar groups the games the same way.
+tile for each, in this order, which opens a window with the machine's facts
+(`years`, `cpu`, `graphics`, `blurb`) and its games. The sidebar groups the
+games the same way. With no machines named at all, Home lists the games.
 
 ```json
 "hardware": [
@@ -24,7 +26,7 @@ shelf for each, in this order, and the sidebar groups the games the same way.
 ```
 
 A project names its machine with `"hardware": "model3"`. One whose id is not
-in the list still gets a shelf of its own, named by the id.
+in the list still gets a tile of its own, named by the id.
 
 ## The roadmap
 

@@ -11,7 +11,7 @@ const STR = {
     nav_library: 'Library', nav_settings: 'Settings', nav_credits: 'Credits',
     by_author: 'by', refresh: 'Refresh', lib_sub: '{n} projects · {ready} ready to play',
     first_run_title: 'Welcome', about: 'About', screenshots: 'Screenshots', language_help: 'The language of the launcher.',
-    credits_projects: 'Projects and credits', show_log: 'Show log', hide_log: 'Hide log', installed_version: 'Installed news',
+    credits_projects: 'Projects and credits', show_log: 'Show log', hide_log: 'Hide log',
     first_run: 'Choose the folder where projects will be installed. Each one gets a folder of its own inside it.',
     root_gone_title: 'The install folder is not there', root_gone: '{path} was not found: it was deleted or moved, or its drive is not connected. Choose the folder where projects will be installed.',
     choose_folder: 'Choose folder',
@@ -119,7 +119,6 @@ const STR = {
     nav_home: 'Home', home_news: 'Latest news', side_games: 'Collection', details: 'Details',
     home_more: 'Show earlier news', home_video_watch: 'Watch on YouTube', home_video_play: 'Play here',
     video_blocked: 'This video can\'t be played inside the launcher.',
-    count_ready: '{n} ready to play', count_updates: '{n} with something new', count_todo: '{n} still to set up', count_missing: '{n} not installed',
     home_empty: 'No news could be loaded. Check your connection and press Refresh.',
     today: 'Today', yesterday: 'Yesterday',
     sort_label: 'Order of the games', sort_custom: 'My order', sort_name: 'A–Z', sort_recent: 'Recently played',
@@ -155,8 +154,8 @@ const STR = {
     fb_rule_one: 'One problem or idea per message, so each one can be followed and closed.',
     fb_rule_account: 'Reporting a problem needs a free GitHub account. Ideas and messages are sent from here, with no account.',
     ann_title: 'Announcements', ann_new: 'New announcement', ann_new_many: '{n} new announcements', ann_label: 'Announcement',
-    ann_important: 'Important', ann_from: 'from snicolast', ann_of: '{i} of {n}', ann_prev: 'Previous', ann_next: 'Next',
-    cl_badge: 'Updated', cl_title: 'What is new in {name}', cl_from: 'From version {a} to version {b}', cl_one: '1 update', cl_many: '{n} updates',
+    ann_important: 'Important', ann_of: '{i} of {n}', ann_prev: 'Previous', ann_next: 'Next',
+    cl_badge: 'Updated', cl_title: 'What is new in {name}', cl_one: '1 update', cl_many: '{n} updates',
     cl_latest: 'Latest', cl_all: 'All the news', cl_title_launcher: 'What is new in NicoLauncher',
     cl_ready: 'Update available', cl_go: 'Update now', cl_later: 'Not now', updated_toast: '{name} is up to date.',
     fb_report_this: 'Report this problem', fb_report_game: 'Report a problem',
@@ -167,7 +166,7 @@ const STR = {
     fb_where: 'Where is it?', fb_title_label: 'Title', fb_title_ph: 'In a few words, what goes wrong',
     fb_what: 'What happened?', fb_what_ph: 'What you did, what you expected, and what happened instead.',
     fb_idea_ph: 'In a few words, your idea', fb_idea_what: 'Your idea', fb_idea_what_ph: 'What it would do, and how you would use it.',
-    fb_attach: 'Added for you', fb_attach_log: 'Log of the last {action}, failed {when}', fb_attach_shot: 'Add a screenshot (you can paste it on GitHub)',
+    fb_attach: 'Added for you', fb_attach_log: 'Log of the last {action}, failed {when}',
     fb_go: 'Continue on GitHub',
     fb_go_note: 'GitHub opens in your browser with all of this filled in. Nothing is sent until you press Submit there.',
     fb_recomp_name: 'Game', fb_recomp_name_ph: 'Name of the game', fb_recomp_system: 'Original system', fb_recomp_system_ph: 'Arcade board or console, e.g. Sega Model 2',
@@ -182,14 +181,14 @@ const STR = {
     fb_failed: 'It could not be sent: {err}',
     fb_outbox_one: '1 message is waiting to be sent.', fb_outbox_many: '{n} messages are waiting to be sent.',
     fb_unavailable: 'Private messages are not available right now.',
-    fb_launcher_name: 'The launcher', fb_not_installed: 'not installed', fb_general: 'General',
+    fb_launcher_name: 'The launcher', fb_not_installed: 'not installed',
     fbr_title: 'Your messages', fbr_text: 'What you sent from here. When snicolast answers, the answer appears here, and only you can see it.',
-    fbr_replied: 'snicolast replied', fbr_sent: 'Sent', fbr_waiting: 'Waiting to send', fbr_new: 'New',
+    fbr_replied: 'snicolast replied', fbr_sent: 'Sent', fbr_waiting: 'Waiting to send',
     fbr_head: 'snicolast replied', fbr_about: 'About your message',
     fbr_private: 'Only you can see this answer. Closing it lets snicolast know it reached you, plus your emoji if you pick one.',
     fbr_react: 'Send an emoji back (optional)',
-    fbr_toast: 'snicolast replied to "{title}"', fbr_toast_many: 'snicolast replied to {n} of your messages', fbr_read: 'Read',
-    fbr_ann_label: 'Reply from snicolast', fbr_more: 'Show {n} more', fbr_empty: 'Nothing sent yet.',
+    fbr_toast_many: 'snicolast replied to {n} of your messages', fbr_read: 'Read',
+    fbr_more: 'Show {n} more',
     fbr_days: '{n} days ago',
     // The launcher's mission, the collection, News, About and the roadmap
     brand_tag: 'A game preservation project', self_update_sub: "See what's new and update",
@@ -202,7 +201,7 @@ const STR = {
     hw_years: 'Years', hw_cpu: 'CPU', hw_graphics: 'Graphics',
         rm_sub: 'The games on their way from the original hardware to your PC. Once one plays well, it moves to the Library. Follow one to hear when it moves.',
     rm_radar: 'Games being looked at next. Nothing started yet.', rm_research: 'Studying the original hardware and code.',
-    rm_recompiling: 'Code being recompiled and brought up.', rm_preview: 'Plays from start to end. Rough edges.', rm_playable: 'Plays like the original, with modern extras.',
+    rm_recompiling: 'Code being recompiled and brought up.', rm_preview: 'Plays from start to end. Rough edges.',
     rm_empty: 'Nothing here right now.', follow: 'Follow', following: 'Following', follow_moved: '{name} moved to {stage}',
     follow_hint: 'Hear when it moves to another stage', following_hint: 'Stop following',
     tab_overview: 'Overview', tab_news: "What's new", tab_record: 'Preservation',
@@ -244,7 +243,7 @@ const STR = {
     nav_library: 'Biblioteca', nav_settings: 'Ajustes', nav_credits: 'Créditos',
     by_author: 'por', refresh: 'Actualizar lista', lib_sub: '{n} proyectos · {ready} listos para jugar',
     first_run_title: 'Bienvenido', about: 'Acerca de', screenshots: 'Capturas', language_help: 'El idioma del launcher.',
-    credits_projects: 'Proyectos y créditos', show_log: 'Ver log', hide_log: 'Ocultar log', installed_version: 'Novedades instaladas',
+    credits_projects: 'Proyectos y créditos', show_log: 'Ver log', hide_log: 'Ocultar log',
     first_run: 'Elige la carpeta donde se instalarán los proyectos. Cada uno tendrá su propia carpeta dentro.',
     root_gone_title: 'La carpeta de instalación no está', root_gone: 'No se encontró {path}: se borró o se movió, o su unidad no está conectada. Elige la carpeta donde se instalarán los proyectos.',
     choose_folder: 'Elegir carpeta',
@@ -352,7 +351,6 @@ const STR = {
     nav_home: 'Inicio', home_news: 'Últimas noticias', side_games: 'Colección', details: 'Ver detalles',
     home_more: 'Ver noticias anteriores', home_video_watch: 'Ver en YouTube', home_video_play: 'Reproducir aquí',
     video_blocked: 'Este vídeo no se puede ver dentro del launcher.',
-    count_ready: '{n} listos para jugar', count_updates: '{n} con novedades', count_todo: '{n} a medio preparar', count_missing: '{n} sin instalar',
     home_empty: 'No se han podido cargar las noticias. Comprueba la conexión y pulsa Actualizar lista.',
     today: 'Hoy', yesterday: 'Ayer',
     sort_label: 'Orden de los juegos', sort_custom: 'Mi orden', sort_name: 'A–Z', sort_recent: 'Jugados hace poco',
@@ -388,8 +386,8 @@ const STR = {
     fb_rule_one: 'Un fallo o una idea por mensaje, para poder seguir y cerrar cada uno.',
     fb_rule_account: 'Para informar de un fallo hace falta una cuenta gratuita de GitHub. Las ideas y los mensajes se envían desde aquí, sin cuenta.',
     ann_title: 'Avisos', ann_new: 'Aviso nuevo', ann_new_many: '{n} avisos nuevos', ann_label: 'Aviso',
-    ann_important: 'Importante', ann_from: 'de snicolast', ann_of: '{i} de {n}', ann_prev: 'Anterior', ann_next: 'Siguiente',
-    cl_badge: 'Actualizado', cl_title: 'Novedades de {name}', cl_from: 'De la versión {a} a la versión {b}', cl_one: '1 actualización', cl_many: '{n} actualizaciones',
+    ann_important: 'Importante', ann_of: '{i} de {n}', ann_prev: 'Anterior', ann_next: 'Siguiente',
+    cl_badge: 'Actualizado', cl_title: 'Novedades de {name}', cl_one: '1 actualización', cl_many: '{n} actualizaciones',
     cl_latest: 'Última', cl_all: 'Todas las novedades', cl_title_launcher: 'Novedades de NicoLauncher',
     cl_ready: 'Actualización disponible', cl_go: 'Actualizar ahora', cl_later: 'Ahora no', updated_toast: '{name} está al día.',
     fb_report_this: 'Informar de este fallo', fb_report_game: 'Informar de un fallo',
@@ -400,7 +398,7 @@ const STR = {
     fb_where: '¿Dónde está?', fb_title_label: 'Título', fb_title_ph: 'En pocas palabras, qué falla',
     fb_what: '¿Qué pasó?', fb_what_ph: 'Qué hiciste, qué esperabas y qué pasó en cambio.',
     fb_idea_ph: 'En pocas palabras, tu idea', fb_idea_what: 'Tu idea', fb_idea_what_ph: 'Qué haría y cómo la usarías.',
-    fb_attach: 'Se añade solo', fb_attach_log: 'Registro de la última {action}, falló {when}', fb_attach_shot: 'Añadir una captura (puedes pegarla en GitHub)',
+    fb_attach: 'Se añade solo', fb_attach_log: 'Registro de la última {action}, falló {when}',
     fb_go: 'Seguir en GitHub',
     fb_go_note: 'GitHub se abre en tu navegador con todo esto rellenado. No se envía nada hasta que pulses Submit allí.',
     fb_recomp_name: 'Juego', fb_recomp_name_ph: 'Nombre del juego', fb_recomp_system: 'Sistema original', fb_recomp_system_ph: 'Placa de recreativa o consola, p. ej. Sega Model 2',
@@ -415,14 +413,14 @@ const STR = {
     fb_failed: 'No se ha podido enviar: {err}',
     fb_outbox_one: 'Hay 1 mensaje esperando para enviarse.', fb_outbox_many: 'Hay {n} mensajes esperando para enviarse.',
     fb_unavailable: 'Los mensajes privados no están disponibles ahora mismo.',
-    fb_launcher_name: 'El launcher', fb_not_installed: 'sin instalar', fb_general: 'General',
+    fb_launcher_name: 'El launcher', fb_not_installed: 'sin instalar',
     fbr_title: 'Tus mensajes', fbr_text: 'Lo que has enviado desde aquí. Cuando snicolast responda, la respuesta sale aquí y solo la ves tú.',
-    fbr_replied: 'snicolast ha respondido', fbr_sent: 'Enviado', fbr_waiting: 'Esperando para enviarse', fbr_new: 'Nuevo',
+    fbr_replied: 'snicolast ha respondido', fbr_sent: 'Enviado', fbr_waiting: 'Esperando para enviarse',
     fbr_head: 'snicolast te ha respondido', fbr_about: 'Sobre tu mensaje',
     fbr_private: 'Esta respuesta solo la ves tú. Al cerrarla, snicolast sabrá que te ha llegado, y verá tu emoticono si eliges uno.',
     fbr_react: 'Envía un emoticono (opcional)',
-    fbr_toast: 'snicolast ha respondido a «{title}»', fbr_toast_many: 'snicolast ha respondido a {n} de tus mensajes', fbr_read: 'Leer',
-    fbr_ann_label: 'Respuesta de snicolast', fbr_more: 'Ver {n} más', fbr_empty: 'Aún no has enviado nada.',
+    fbr_toast_many: 'snicolast ha respondido a {n} de tus mensajes', fbr_read: 'Leer',
+    fbr_more: 'Ver {n} más',
     fbr_days: 'hace {n} días',
     brand_tag: 'Un proyecto de preservación', self_update_sub: 'Ver las novedades y actualizar',
     nav_about: 'Sobre Nico', nav_roadmap: 'Hoja de ruta', hw_other: 'Otros',
@@ -434,7 +432,7 @@ const STR = {
     hw_years: 'Años', hw_cpu: 'CPU', hw_graphics: 'Gráficos',
         rm_sub: 'Los juegos en camino del hardware original a tu PC. Cuando uno ya se juega bien, pasa a la Biblioteca. Sigue uno para enterarte cuando avance.',
     rm_radar: 'Juegos que se mirarán después. Aún sin empezar.', rm_research: 'Estudiando el hardware y el código originales.',
-    rm_recompiling: 'Recompilando el código y poniéndolo en marcha.', rm_preview: 'Se juega de principio a fin. Con detalles por pulir.', rm_playable: 'Se juega como el original, con extras modernos.',
+    rm_recompiling: 'Recompilando el código y poniéndolo en marcha.', rm_preview: 'Se juega de principio a fin. Con detalles por pulir.',
     rm_empty: 'Nada por ahora.', follow: 'Seguir', following: 'Siguiendo', follow_moved: '{name} ha pasado a {stage}',
     follow_hint: 'Entérate cuando pase a otra fase', following_hint: 'Dejar de seguir',
     tab_overview: 'Resumen', tab_news: 'Novedades', tab_record: 'Preservación',
@@ -1491,8 +1489,12 @@ function renderHome() {
     el('button', { class: 'btn small attn', disabled: !!snap.busy || p.running, title: p.running ? t('playing_hint', { name: p.name }) : null, onclick: () => askUpdate(p) }, icon('up'), t('do_update')))));
 
   // The collection: a tile for each machine, its games in a window of their own
+  // (Without any machine named in the registry: the games themselves)
   const groups = byHardware([...games, ...teasers()]);
-  $('home-machines').replaceChildren(...groups.map(machineTile));
+  const bare = groups.length === 1 && !groups[0].key;
+  $('home-machines').classList.toggle('bare', bare);
+  document.querySelector('.home-hint').hidden = bare;
+  $('home-machines').replaceChildren(...(bare ? groups[0].items.map(gameCard) : groups.map(machineTile)));
   renderNews();
 
   // The picture far behind everything: the game with the newest news
@@ -1559,7 +1561,7 @@ function openMachine(g) {
   machineClose = close;
 }
 
-// A game on a shelf of Home: its picture, year, kind and stage
+// A game card, in a machine's window on Home: its picture, year, kind and stage
 function gameCard(p) {
   const stage = stageOf(p);
   const soon = isSoon(p);
@@ -1692,11 +1694,11 @@ function roadCard(p) {
   const following = soon && snap.follow && snap.follow[p.id] != null;
   const when = soon ? p.updated : p.latest_news && p.latest_news[0] && p.latest_news[0].title;
   const follow = soon ? el('button', { class: 'follow' + (following ? ' on' : ''), title: t(following ? 'following_hint' : 'follow_hint'),
-    onclick: (e) => { e.stopPropagation(); update('set_follow', { id: p.id, stage: following ? null : stage }); } },
+    onclick: (e) => { e.stopPropagation(); update('set_follow', { id: p.id, follow: !following }); } },
     icon(following ? 'check' : 'bell'), t(following ? 'following' : 'follow')) : null;
   const line = [yearOf(p), genreOf(p)].filter(Boolean).join(' · ');
   const art = el('div', { class: 'rm-art', style: `background-image:${gradient(p)}` }, artPicture(p, 'cover'), hwChip(p));
-  return el('div', { class: 'rm-card' + (soon ? ' soon' : ''), tabindex: '0', onclick: () => openGame(p) },
+  const node = el('div', { class: 'rm-card' + (soon ? ' soon' : ''), tabindex: '0', onclick: () => openGame(p) },
     art,
     el('div', { class: 'rm-in' },
       el('b', {}, p.name),
@@ -1705,6 +1707,8 @@ function roadCard(p) {
       soon && p.note ? el('div', { class: 'note' }, p.note) : null,
       soon && p.progress != null ? el('div', { class: 'rm-bar' }, el('i', { style: `width:${p.progress}%` })) : null,
       when || follow ? el('div', { class: 'foot' }, el('span', {}, when ? dayLabel(when) : ''), follow) : null));
+  node.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === node) openGame(p); });
+  return node;
 }
 
 // A followed game that moved to another stage since it was last seen: said
@@ -1719,7 +1723,7 @@ function noticeFollow() {
     followSaid.add(id + now);
     toast(t('follow_moved', { name: p.name, stage: t('stage_' + now) }), true);
     // Out of the way of the stage it reached: a released game is not followed
-    update('set_follow', { id, stage: isSoon(p) ? now : null });
+    update('set_follow', { id, follow: isSoon(p) });
   }
 }
 

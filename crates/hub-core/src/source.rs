@@ -29,12 +29,9 @@ pub fn install(project: &Project, dest: &Path, cancel: &Cancel, log: &mut dyn Fn
         let _ = fs::remove_dir_all(&staging);
         let zip = File::open(&zip_path).map_err(err("Could not open the download"))?;
         let (files, commit) = unpack(zip, &staging)?;
-        match (&commit, &project.update_state) {
-            (Some(sha), Some(state)) => {
-                log(&format!("Version {}", &sha[..7]));
-                write_update_state(&staging.join(state), sha, &files)?;
-            }
-            _ => {}
+        if let (Some(sha), Some(state)) = (&commit, &project.update_state) {
+            log(&format!("Version {}", &sha[..7]));
+            write_update_state(&staging.join(state), sha, &files)?;
         }
         if dest.exists() {
             fs::remove_dir(dest).map_err(err("Could not replace the install folder"))?;
@@ -133,10 +130,13 @@ pub(crate) fn download(url: &str, to: &Path, cancel: &Cancel, log: &mut dyn FnMu
     Ok(())
 }
 
+/// Each unpacked file's path and SHA256, and the commit the zip was made from.
+pub type Unpacked = (Vec<(String, String)>, Option<String>);
+
 /// Unpacks a GitHub source zip into `out`, without the top folder GitHub wraps
 /// everything in. Returns each file's path (relative, `/` separated) and SHA256,
 /// and the commit the zip was made from (GitHub writes it as the zip's comment).
-pub fn unpack<R: Read + Seek>(zip: R, out: &Path) -> Result<(Vec<(String, String)>, Option<String>)> {
+pub fn unpack<R: Read + Seek>(zip: R, out: &Path) -> Result<Unpacked> {
     let mut archive = zip::ZipArchive::new(zip).map_err(err("The download is not a zip"))?;
     let commit = std::str::from_utf8(archive.comment())
         .ok()

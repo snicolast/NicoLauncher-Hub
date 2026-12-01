@@ -13,7 +13,6 @@ use hub_core::news::{self, Entry};
 use hub_core::portable::{self, Places};
 use hub_core::project::{self, Script, State};
 use hub_core::registry::{self, About, Hardware, Project, Registry};
-use hub_core::requirements::{self, Check, Requires};
 use hub_core::runner::{self, Cancel};
 use hub_core::source;
 use hub_core::system::{self, SystemInfo};
@@ -308,7 +307,7 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                     _ => config.last_played(&p.id),
                 },
                 hardware: p.hardware.clone(),
-                stage: p.stage.clone().filter(|s| ["preview", "playable", "polished"].contains(&s.as_str())).unwrap_or_else(|| "playable".into()),
+                stage: p.stage().to_string(),
                 nico_engine: p.nico_engine,
                 about: p.about.clone(),
                 dir,
@@ -364,7 +363,7 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                 hub_icon: t.icon_url(),
                 screens: t.screen_urls(),
                 hardware: t.hardware.clone(),
-                stage: t.stage.clone().filter(|s| ["radar", "research", "recompiling"].contains(&s.as_str())).unwrap_or_else(|| "research".into()),
+                stage: t.stage().to_string(),
                 note: t.note.clone().filter(|n| !n.trim().is_empty()),
                 progress: t.progress,
                 updated: t.updated.clone(),
@@ -565,15 +564,6 @@ fn save_cache(hub: &Hub) {
     cache::save(&cache::file_next_to(&hub.places.config), &cache);
 }
 
-/// Looks on this PC for what the listed projects need to be built. It starts
-/// a few programs to ask their version, so it runs off the main thread.
-#[tauri::command(async)]
-fn check_requirements(hub: tauri::State<Hub>) -> Vec<Check> {
-    let projects = hub.registry.lock().unwrap().projects.clone();
-    let all = projects.iter().fold(Requires::default(), |all, p| all.merge(&p.requires));
-    requirements::check(&all)
-}
-
 #[derive(Serialize)]
 struct LauncherUpdate {
     version: String,
@@ -752,10 +742,11 @@ fn set_project_hidden(hub: tauri::State<Hub>, id: String, hidden: bool) -> Resul
 }
 
 /// Follows a game on the roadmap at the stage it is at now, or stops
-/// following it (no stage).
+/// following it (`follow` false). The stage is the registry's, not the page's.
 #[tauri::command]
-fn set_follow(hub: tauri::State<Hub>, id: String, stage: Option<String>) -> Result<Snapshot, String> {
-    change_config(&hub, |c| match stage {
+fn set_follow(hub: tauri::State<Hub>, id: String, follow: bool) -> Result<Snapshot, String> {
+    let stage = hub.registry.lock().unwrap().stage_of(&id).map(str::to_string);
+    change_config(&hub, |c| match stage.filter(|_| follow) {
         Some(s) => {
             c.follow.insert(id, s);
         }
@@ -973,7 +964,7 @@ fn uninstall(hub: tauri::State<Hub>, id: String) -> Result<Snapshot, String> {
     }
     let result = project::uninstall(&p, &dir);
     // Also after a failure halfway: what is left is shown as it is
-    if !matches!(result, Err(_) if dir.is_dir()) {
+    if !(result.is_err() && dir.is_dir()) {
         change_config(&hub, |c| {
             let file_gone = !c.input(&id).is_some_and(|file| file.is_file());
             if let Some(pc) = c.projects.get_mut(&id) {
@@ -1223,7 +1214,6 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             snapshot,
             refresh,
-            check_requirements,
             check_launcher_update,
             install_launcher_update,
             set_install_root,

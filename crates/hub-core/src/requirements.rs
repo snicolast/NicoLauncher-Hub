@@ -36,9 +36,7 @@ impl Requires {
     pub fn is_empty(&self) -> bool {
         *self == Requires::default()
     }
-}
 
-impl Requires {
     pub fn validate(&self) -> Result<(), String> {
         for v in [&self.python, &self.cmake].into_iter().flatten() {
             if parse_version(v).is_none() {
@@ -46,24 +44,6 @@ impl Requires {
             }
         }
         Ok(())
-    }
-
-    /// The most demanding of two: for one report that covers several projects.
-    pub fn merge(&self, other: &Requires) -> Requires {
-        let newer = |a: &Option<String>, b: &Option<String>| match (a, b) {
-            (Some(a), Some(b)) => Some(if parse_version(a) >= parse_version(b) { a.clone() } else { b.clone() }),
-            (a, b) => a.clone().or_else(|| b.clone()),
-        };
-        Requires {
-            python: newer(&self.python, &other.python),
-            cmake: newer(&self.cmake, &other.cmake),
-            msvc: self.msvc || other.msvc,
-            kit: {
-                let mut kit = self.kit.clone();
-                kit.extend(other.kit.iter().filter(|t| !self.kit.contains(t)).cloned());
-                kit
-            },
-        }
     }
 }
 
@@ -342,12 +322,8 @@ mod tests {
     }
 
     #[test]
-    fn merges_to_the_most_demanding() {
-        let a = Requires { python: Some("3.10".into()), kit: vec!["ninja".into()], ..Default::default() };
-        let b = Requires { python: Some("3.9".into()), cmake: Some("3.27".into()), msvc: true, kit: vec!["cmake".into(), "ninja".into()] };
-        let m = a.merge(&b);
-        assert_eq!(m, Requires { python: Some("3.10".into()), cmake: Some("3.27".into()), msvc: true, kit: vec!["ninja".into(), "cmake".into()] });
-        assert!(m.validate().is_ok());
+    fn validates_versions() {
+        assert!(Requires { python: Some("3.10".into()), cmake: Some("3.27".into()), ..Default::default() }.validate().is_ok());
         assert!(Requires { python: Some("new".into()), ..Default::default() }.validate().is_err());
     }
 

@@ -274,7 +274,6 @@ dd .source:hover .ico { color: var(--text); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 20px; }
 .row + .row { border-top: 1px solid var(--line); }
 .row.top { align-items: flex-start; }
-.row .grow { flex: 1; min-width: 0; }
 .row h2, .author h2 { text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--text); margin-bottom: 3px; }
 .seg { display: inline-flex; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); border-radius: 10px; padding: 3px; flex: none; }
 .seg button { background: none; border: 0; border-radius: 7px; padding: 6px 14px; cursor: pointer; color: var(--dim); }
@@ -398,8 +397,6 @@ html.idle *, html.idle *::before, html.idle *::after { animation-play-state: pau
 
 /* Home */
 @keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.1) translateX(-1.5%); } }
-.btn.glass { background: rgba(10, 13, 22, .45); border-color: var(--line-2); backdrop-filter: blur(10px); min-width: 0; }
-.btn.glass:hover:not(:disabled) { background: rgba(10, 13, 22, .7); }
 
 
 #home-feed { max-width: 860px; }
@@ -905,9 +902,6 @@ main { isolation: isolate; }
 .fb-done-badge .ico { width: 30px; height: 30px; }
 
 /* Your messages, and snicolast's answers */
-.nav-dot { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: rgb(61, 220, 151); box-shadow: 0 0 0 3px rgba(61, 220, 151, .18); font-size: 11px; font-weight: 700; line-height: 18px; color: #06281a; text-align: center; }
-.nav-dot:not(:empty) { min-width: 18px; height: 18px; padding: 0 5px; }
-.nav-dot[hidden] { display: none; }
 .fb-sent { margin-top: 18px; max-width: 1040px; padding: 18px 20px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
 .fb-sent > h2 { margin-bottom: 6px; }
 .fbr-list { display: grid; gap: 6px; margin-top: 12px; }
@@ -1208,8 +1202,7 @@ main { isolation: isolate; }
 @media (max-width: 1250px) {
   .mission-grid { grid-template-columns: minmax(0, 1fr); }
   .mission-title { font-size: 50px; }
-  .news-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shelf { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .social { max-width: 460px; }
   .points.adds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* The page of a game has more on top now: its machine, stage and origin */
@@ -1260,6 +1253,7 @@ main { isolation: isolate; }
 .home-news #home-more:hover { border-color: var(--line-2); color: var(--text); }
 /* A tile for each machine of the collection */
 .machines { display: grid; gap: 14px; }
+.machines.bare { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
 :is(.machine, .machine-box) { --hc: 158, 192, 255; }
 :is(.machine, .machine-box).hw1 { --hc: 255, 195, 122; }
 :is(.machine, .machine-box).hw2 { --hc: 185, 240, 201; }
@@ -1300,13 +1294,11 @@ main { isolation: isolate; }
 .machine-head dl { grid-template-columns: auto auto; gap: 5px 14px; font-size: 12.5px; }
 .machine-head dt { color: #6f7a95; text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; padding-top: 2px; }
 .machine-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
-.machine-box .stage-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+.machine-box .stage-legend { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
 @keyframes fade-out { to { opacity: 0; } }
 @media (max-width: 1100px) {
   .home-split { grid-template-columns: minmax(0, 1fr); }
   .home-news { border-left: 0; border-top: 1px solid var(--line); padding-left: 40px; }
-  .mission-grid { grid-template-columns: minmax(0, 1fr); }
-  .social { max-width: 460px; }
   .machine { grid-template-columns: minmax(0, 1fr) 22px; }
   .machine-art { display: none; }
 }

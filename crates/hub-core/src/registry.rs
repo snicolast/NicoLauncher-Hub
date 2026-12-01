@@ -31,7 +31,7 @@ pub struct Registry {
     /// those cards are greyed out. Launchers older than 0.3.21 skip it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub feedback_inbox: Option<String>,
-    /// The boards and systems the games first ran on: the shelves of the
+    /// The boards and systems the games first ran on: the tiles of the
     /// collection on Home, in this order. Launchers older than 0.4.0 skip it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hardware: Vec<Hardware>,
@@ -294,7 +294,22 @@ pub struct Scripts {
     pub update: Option<String>,
 }
 
+/// The roadmap stages of a project that is out, and of one on the way, in
+/// order. A stage this launcher does not know (from a newer registry) reads
+/// as the first default below rather than failing.
+pub const RELEASED_STAGES: [&str; 3] = ["preview", "playable", "polished"];
+pub const COMING_STAGES: [&str; 3] = ["radar", "research", "recompiling"];
+
+fn stage_in<'a>(stage: &'a Option<String>, known: &[&'static str], default: &'static str) -> &'a str {
+    stage.as_deref().filter(|s| known.contains(s)).unwrap_or(default)
+}
+
 impl Project {
+    /// Where it is on the roadmap: playable when unset or unknown.
+    pub fn stage(&self) -> &str {
+        stage_in(&self.stage, &RELEASED_STAGES, "playable")
+    }
+
     pub fn url(&self) -> String {
         format!("https://github.com/{}", self.repo)
     }
@@ -369,12 +384,9 @@ impl Registry {
             }
         }
         // A `hardware` id that is not listed is not an error: the game goes
-        // on a shelf of its own (a local list may name one the public has)
+        // on a tile of its own (a local list may name one the public has)
         for t in &reg.coming_soon {
-            if t.progress.is_some_and(|n| n > 100) {
-                return Err(format!("Bad project entry in the registry: {:?}", t.id));
-            }
-            if !id_ok(&t.id) {
+            if !id_ok(&t.id) || t.progress.is_some_and(|n| n > 100) {
                 return Err(format!("Bad project entry in the registry: {:?}", t.id));
             }
             let a = &t.art;
@@ -433,6 +445,14 @@ impl Registry {
     pub fn teasers(&self) -> impl Iterator<Item = &Teaser> {
         self.coming_soon.iter().filter(|t| self.find(&t.id).is_none())
     }
+
+    /// The stage a listed game is at now: what the roadmap's Follow keeps.
+    pub fn stage_of(&self, id: &str) -> Option<&str> {
+        match self.find(id) {
+            Some(p) => Some(p.stage()),
+            None => self.teasers().find(|t| t.id == id).map(Teaser::stage),
+        }
+    }
 }
 
 /// Where the local list goes: next to the config.
@@ -465,6 +485,11 @@ fn id_ok(id: &str) -> bool {
 }
 
 impl Teaser {
+    /// Where it is on the roadmap: research when unset or unknown.
+    pub fn stage(&self) -> &str {
+        stage_in(&self.stage, &COMING_STAGES, "research")
+    }
+
     pub fn hero_url(&self) -> Option<String> {
         self.art.hero.as_deref().map(hub_raw_url)
     }
@@ -670,9 +695,14 @@ mod tests {
         let about = a.about.as_ref().unwrap();
         assert_eq!((about.story.len(), about.plays[0].title.as_str(), about.facts[0].value.as_str()), (2, "Four stages", "4"));
         assert!(about.adds.is_empty() && about.original.is_empty());
-        // A board that is not listed is kept: the game gets a shelf of its own
+        // A board that is not listed is kept: the game gets a tile of its own
         assert_eq!(reg.coming_soon[0].progress, Some(40));
         assert!(Registry::parse(r#"{"schema":1,"projects":[],"coming_soon":[{"id":"b","name":"B","progress":101}]}"#).is_err());
+        assert_eq!((a.stage(), reg.coming_soon[0].stage()), ("polished", "recompiling"));
+        assert_eq!((reg.stage_of("a"), reg.stage_of("b"), reg.stage_of("x")), (Some("polished"), Some("recompiling"), None));
+        // A stage from a newer registry, or none: the default
+        let odd = Registry::parse(r#"{"schema":1,"projects":[{"id":"a","name":"A","repo":"o/a","branch":"main","stage":"remastered"}],"coming_soon":[{"id":"b","name":"B"}]}"#).unwrap();
+        assert_eq!((odd.projects[0].stage(), odd.coming_soon[0].stage()), ("playable", "research"));
         // Without any of it, as before
         let old = Registry::parse(r#"{"schema":1,"projects":[{"id":"a","name":"A","repo":"o/a","branch":"main"}]}"#).unwrap();
         assert!(old.hardware.is_empty() && old.projects[0].about.is_none() && old.projects[0].stage.is_none());
