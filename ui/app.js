@@ -2641,6 +2641,10 @@ function renderSent() {
   const dot = $('nav-fb-dot');
   dot.hidden = !unseen;
   dot.textContent = unseen || '';
+  // Feedback in the title bar: green, with what happened, while an answer
+  // waits to be read
+  $('tb-feedback').classList.toggle('replied', unseen > 0);
+  $('tb-fb-label').textContent = unseen ? t('fbr_head') : t('nav_feedback');
   $('fb-sent').hidden = !all.length;
   if (!all.length) return;
   // Answers not read first, then the newest
@@ -3135,7 +3139,7 @@ function render() {
   lang = STR[snap.language] ? snap.language : lang;
   document.documentElement.lang = lang;
   for (const n of document.querySelectorAll('[data-i18n]')) n.textContent = t(n.dataset.i18n);
-  for (const n of document.querySelectorAll('.nav')) n.classList.toggle('on', n.dataset.view === view || (view === 'project' && n.dataset.view === cameFrom));
+  for (const n of document.querySelectorAll('.nav, .tb-btn')) n.classList.toggle('on', n.dataset.view === view || (view === 'project' && n.dataset.view === cameFrom));
   // The highlight of the sidebar slides to the page that is open
   const on = document.querySelector('.nav.on');
   $('nav-pill').hidden = !on;
@@ -3200,7 +3204,7 @@ function openProject(id, tab) {
 function goBack() { show(cameFrom); }
 
 for (const n of document.querySelectorAll('[data-icon]')) n.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[n.dataset.icon]}</svg>`;
-for (const n of document.querySelectorAll('.nav')) n.addEventListener('click', () => show(n.dataset.view));
+for (const n of document.querySelectorAll('.nav, .tb-btn')) n.addEventListener('click', () => show(n.dataset.view));
 for (const n of document.querySelectorAll('[data-url]')) n.addEventListener('click', () => openLink(n.dataset.url));
 $('back').addEventListener('click', goBack);
 $('first-run-pick').addEventListener('click', pickInstallRoot);
