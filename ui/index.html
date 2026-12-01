@@ -31,7 +31,6 @@
     <nav id="nav">
       <span class="nav-pill" id="nav-pill" hidden></span>
       <button class="nav" data-view="home"><span class="ico" data-icon="home"></span><span data-i18n="nav_home"></span></button>
-      <button class="nav" data-view="news"><span class="ico" data-icon="book"></span><span data-i18n="nav_news"></span></button>
       <button class="nav" data-view="about"><span class="ico" data-icon="info"></span><span data-i18n="nav_about"></span></button>
       <button class="nav" data-view="library"><span class="ico" data-icon="grid"></span><span data-i18n="nav_library"></span></button>
       <button class="nav" data-view="roadmap"><span class="ico" data-icon="map"></span><span data-i18n="nav_roadmap"></span></button>
@@ -61,40 +60,30 @@
               <p class="mission-sub" data-i18n="mission_sub"></p>
               <div class="mission-stats" id="mission-stats"></div>
             </div>
-            <div class="feat" id="home-feat"></div>
+            <aside class="social" id="home-social">
+              <div class="social-head">
+                <span class="social-badge"><span class="ico" data-icon="youtube"></span></span>
+                <div class="social-who"><b>snicolast</b><span data-i18n="social_on"></span></div>
+                <button class="btn ghost small" id="home-channel" data-url="https://www.youtube.com/@snicolast"><span class="ico" data-icon="external"></span><span data-i18n="social_channel"></span></button>
+              </div>
+              <button class="video social-video" id="home-video"></button>
+            </aside>
           </div>
         </div>
-        <div class="home">
-          <div class="home-updates" id="home-updates" hidden></div>
-          <section class="home-sec" id="home-news-sec">
-            <div class="sec-head"><h2 data-i18n="home_news"></h2><button class="link-btn" id="home-all-news"><span data-i18n="home_all_news"></span> →</button></div>
-            <div class="news-row" id="home-news"></div>
-          </section>
-          <section class="home-sec">
-            <div class="sec-head"><h2 data-i18n="home_collection"></h2><div class="stage-legend" id="home-legend"></div></div>
-            <div id="home-shelves"></div>
-          </section>
-        </div>
-      </section>
-
-      <section id="view-news" class="view" hidden>
-        <header class="page-head">
-          <div>
-            <h1 data-i18n="nav_news"></h1>
-            <p class="dim" data-i18n="news_sub"></p>
+        <div class="home-split">
+          <div class="home-main">
+            <div class="home-updates" id="home-updates" hidden></div>
+            <section class="home-sec">
+              <div class="sec-head"><h2 data-i18n="home_collection"></h2></div>
+              <p class="home-hint" data-i18n="home_collection_sub"></p>
+              <div class="machines" id="home-machines"></div>
+            </section>
           </div>
-          <div class="seg" id="news-filter"></div>
-        </header>
-        <div class="news-page">
-          <div class="news-main">
+          <aside class="home-news">
+            <div class="sec-head"><h2 data-i18n="home_news"></h2></div>
+            <div class="chips" id="news-filter" role="radiogroup"></div>
             <div id="home-feed"></div>
             <button class="btn ghost small" id="home-more" data-i18n="home_more" hidden></button>
-          </div>
-          <aside class="news-side">
-            <section class="panel" id="home-video-panel" hidden>
-              <h2 data-i18n="home_video"></h2>
-              <button class="video" id="home-video"></button>
-            </section>
           </aside>
         </div>
       </section>

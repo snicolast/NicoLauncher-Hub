@@ -117,7 +117,7 @@ const STR = {
     ph_place: 'Putting the game in its place', ph_tests: 'Checking that everything came out right',
     ph_check_update: 'Looking for the new version', ph_pc_tools: 'Installing what this PC needs to build the game',
     nav_home: 'Home', home_news: 'Latest news', side_games: 'Collection', details: 'Details',
-    home_more: 'Show earlier news', home_library: 'Your library', home_open_library: 'Open Library', home_video: 'Latest video on snicolast', home_video_watch: 'Watch on YouTube', home_video_play: 'Play here',
+    home_more: 'Show earlier news', home_video_watch: 'Watch on YouTube', home_video_play: 'Play here',
     video_blocked: 'This video can\'t be played inside the launcher.',
     count_ready: '{n} ready to play', count_updates: '{n} with something new', count_todo: '{n} still to set up', count_missing: '{n} not installed',
     home_empty: 'No news could be loaded. Check your connection and press Refresh.',
@@ -193,15 +193,14 @@ const STR = {
     fbr_days: '{n} days ago',
     // The launcher's mission, the collection, News, About and the roadmap
     brand_tag: 'A game preservation project', self_update_sub: "See what's new and update",
-    nav_news: 'News', nav_about: 'About Nico', nav_roadmap: 'Roadmap', hw_other: 'Other',
+    nav_about: 'About Nico', nav_roadmap: 'Roadmap', hw_other: 'Other',
     mission_over: 'Nico · Game preservation project', mission_title: 'Classic 3D games,\nkept alive.',
     mission_sub: "Arcade and PC 3D classics: the original code, recompiled into native programs and rebuilt for today's screens and controllers. You bring your own copy; the launcher builds the game on your PC.",
     stat_titles: 'titles in the collection', stat_playable: 'playable today', stat_boards: 'hardware platforms', stat_bytes: 'of game data shipped', stat_bytes_n: '0 bytes',
-    feat_latest: 'Latest update', home_all_news: 'All news', home_collection: 'The collection · by original hardware',
-    home_updates: 'Updates ready', more_changes: '+{n} more changes', more_change: '+1 more change',
-    stage_radar: 'On the radar', stage_research: 'Research', stage_recompiling: 'Recompiling', stage_preview: 'Preview', stage_playable: 'Playable', stage_polished: 'Polished',
+    home_collection: 'The collection', home_collection_sub: 'Grouped by the machine each game first ran on. Pick one to see its games.', hw_count: '{n} games', hw_count1: '1 game', hw_original: 'Original hardware', social_on: 'on YouTube', social_channel: 'Visit channel', social_latest: 'Latest video',
+    home_updates: 'Updates ready',     stage_radar: 'On the radar', stage_research: 'Research', stage_recompiling: 'Recompiling', stage_preview: 'Preview', stage_playable: 'Playable', stage_polished: 'Polished',
     hw_years: 'Years', hw_cpu: 'CPU', hw_graphics: 'Graphics',
-    news_sub: 'Every update of every game and of the launcher, newest first.', news_all: 'All', news_launcher: 'Launcher',
+    news_all: 'All', news_launcher: 'Launcher',
     rm_sub: 'The games on their way from the original hardware to your PC. Once one plays well, it moves to the Library. Follow one to hear when it moves.',
     rm_radar: 'Games being looked at next. Nothing started yet.', rm_research: 'Studying the original hardware and code.',
     rm_recompiling: 'Code being recompiled and brought up.', rm_preview: 'Plays from start to end. Rough edges.', rm_playable: 'Plays like the original, with modern extras.',
@@ -352,7 +351,7 @@ const STR = {
     ph_place: 'Colocando el juego en su sitio', ph_tests: 'Comprobando que todo ha salido bien',
     ph_check_update: 'Buscando la versión nueva', ph_pc_tools: 'Instalando lo que este PC necesita para montar el juego',
     nav_home: 'Inicio', home_news: 'Últimas noticias', side_games: 'Colección', details: 'Ver detalles',
-    home_more: 'Ver noticias anteriores', home_library: 'Tu biblioteca', home_open_library: 'Abrir la Biblioteca', home_video: 'Último vídeo en snicolast', home_video_watch: 'Ver en YouTube', home_video_play: 'Reproducir aquí',
+    home_more: 'Ver noticias anteriores', home_video_watch: 'Ver en YouTube', home_video_play: 'Reproducir aquí',
     video_blocked: 'Este vídeo no se puede ver dentro del launcher.',
     count_ready: '{n} listos para jugar', count_updates: '{n} con novedades', count_todo: '{n} a medio preparar', count_missing: '{n} sin instalar',
     home_empty: 'No se han podido cargar las noticias. Comprueba la conexión y pulsa Actualizar lista.',
@@ -427,15 +426,14 @@ const STR = {
     fbr_ann_label: 'Respuesta de snicolast', fbr_more: 'Ver {n} más', fbr_empty: 'Aún no has enviado nada.',
     fbr_days: 'hace {n} días',
     brand_tag: 'Un proyecto de preservación', self_update_sub: 'Ver las novedades y actualizar',
-    nav_news: 'Noticias', nav_about: 'Sobre Nico', nav_roadmap: 'Hoja de ruta', hw_other: 'Otros',
+    nav_about: 'Sobre Nico', nav_roadmap: 'Hoja de ruta', hw_other: 'Otros',
     mission_over: 'Nico · Proyecto de preservación de juegos', mission_title: 'Clásicos 3D,\nvivos.',
     mission_sub: 'Clásicos 3D de arcade y de PC: el código original, recompilado a programas nativos y rehecho para las pantallas y mandos de hoy. Tú pones tu copia; el launcher compila el juego en tu PC.',
     stat_titles: 'títulos en la colección', stat_playable: 'jugables hoy', stat_boards: 'plataformas de hardware', stat_bytes: 'de datos del juego enviados', stat_bytes_n: '0 bytes',
-    feat_latest: 'Última actualización', home_all_news: 'Todas las noticias', home_collection: 'La colección · por hardware original',
-    home_updates: 'Actualizaciones listas', more_changes: '+{n} cambios más', more_change: '+1 cambio más',
-    stage_radar: 'En el radar', stage_research: 'Investigación', stage_recompiling: 'Recompilando', stage_preview: 'Preview', stage_playable: 'Jugable', stage_polished: 'Pulido',
+    home_collection: 'La colección', home_collection_sub: 'Agrupados por la máquina en la que salió cada juego. Elige una para ver sus juegos.', hw_count: '{n} juegos', hw_count1: '1 juego', hw_original: 'Hardware original', social_on: 'en YouTube', social_channel: 'Ver el canal', social_latest: 'Último vídeo',
+    home_updates: 'Actualizaciones listas',     stage_radar: 'En el radar', stage_research: 'Investigación', stage_recompiling: 'Recompilando', stage_preview: 'Preview', stage_playable: 'Jugable', stage_polished: 'Pulido',
     hw_years: 'Años', hw_cpu: 'CPU', hw_graphics: 'Gráficos',
-    news_sub: 'Todas las novedades de cada juego y del launcher, de la más nueva a la más antigua.', news_all: 'Todo', news_launcher: 'Launcher',
+    news_all: 'Todo', news_launcher: 'Launcher',
     rm_sub: 'Los juegos en camino del hardware original a tu PC. Cuando uno ya se juega bien, pasa a la Biblioteca. Sigue uno para enterarte cuando avance.',
     rm_radar: 'Juegos que se mirarán después. Aún sin empezar.', rm_research: 'Estudiando el hardware y el código originales.',
     rm_recompiling: 'Recompilando el código y poniéndolo en marcha.', rm_preview: 'Se juega de principio a fin. Con detalles por pulir.', rm_playable: 'Se juega como el original, con extras modernos.',
@@ -1457,8 +1455,9 @@ function newsItems() {
   return items;
 }
 
-// Home: what the project is, the newest of each game, and the collection by
-// the machine each game first ran on
+// Home: what the project is and the author's newest video at the top; under
+// it, the collection (one tile for each machine the games first ran on) and,
+// beside it, everything that is new
 function renderHome() {
   const games = listed();
   const items = newsItems();
@@ -1472,27 +1471,18 @@ function renderHome() {
     boards ? stat(boards, 'stat_boards') : null,
     el('div', { class: 'stat' }, el('b', {}, t('stat_bytes_n')), el('span', {}, t('stat_bytes')))].filter(Boolean));
 
-  // Beside it, the game with the newest news, and the one thing to do with it
-  const newest = items.find((e) => e.from);
-  const feat = (newest && newest.from) || games[0];
-  if (feat) {
-    const box = $('home-feat');
-    if (box.dataset.id !== feat.id) {
-      box.dataset.id = feat.id;
-      box.replaceChildren(el('div', { class: 'feat-bg', style: `background-image:${gradient(feat)}` }), el('div', { class: 'feat-in' }));
-    }
-    backdrop(box.firstChild, artSrc(feat, 'background'), artFocus(feat, 'background'));
-    box.onclick = () => openGame(feat);
-    const line = [yearOf(feat), genreOf(feat)].filter(Boolean).join(' · ');
-    box.lastChild.replaceChildren(
-      el('div', { class: 'feat-tags' }, hwChip(feat), newest ? el('span', { class: 'hw fresh' }, t('feat_latest')) : null),
-      el('div', { class: 'feat-row' },
-        el('div', { class: 'feat-name' }, gameMark(feat, 'feat-logo', 'feat-title'), line ? el('p', {}, line) : null),
-        !snap.install_root && !feat.dir
-          ? el('button', { class: 'btn primary', onclick: (e) => { e.stopPropagation(); show('library'); } }, icon('download'), t('do_install'))
-          : primaryButton(feat, false)));
+  // The author's newest video: rebuilt only when it is another one. Without
+  // one (no connection) the card keeps only the link to the channel
+  const video = snap.latest_video;
+  $('home-video').hidden = !video;
+  if (video && $('home-video').dataset.url !== video.url) {
+    $('home-video').dataset.url = video.url;
+    $('home-video').title = t('home_video_play');
+    $('home-video').replaceChildren(
+      el('span', { class: 'video-art' }, videoPicture(video), el('span', { class: 'video-play' }, icon('play')),
+        el('span', { class: 'video-text' }, el('span', { class: 'video-over' }, t('social_latest')), el('strong', {}, video.title),
+          el('span', { class: 'small' }, [video.date && dayLabel(video.date), 'YouTube'].filter(Boolean).join(' · ')))));
   }
-  $('home-feat').hidden = !feat;
 
   // Updates waiting, one button each
   const fresh = games.filter(hasUpdate);
@@ -1502,49 +1492,73 @@ function renderHome() {
     el('strong', {}, p.name), updateChip(p),
     el('button', { class: 'btn small attn', disabled: !!snap.busy || p.running, title: p.running ? t('playing_hint', { name: p.name }) : null, onclick: () => askUpdate(p) }, icon('up'), t('do_update')))));
 
-  // The newest news of each game (and of the launcher), four at most
-  const latest = [];
-  for (const e of items) {
-    if (latest.length === 4) break;
-    if (!e.day || latest.some((x) => x.from === e.from)) continue;
-    // What else that game (or the launcher) brought the same day
-    const more = items.filter((x) => x !== e && x.from === e.from && x.day === e.day).reduce((n, x) => n + x.lines.length, 0) + e.lines.length - 1;
-    latest.push({ ...e, more });
-  }
-  $('home-news-sec').hidden = !latest.length;
-  $('home-news').replaceChildren(...latest.map((e) => {
-    const p = e.from;
-    const art = el('div', { class: 'nc-art', style: p ? `background-image:${gradient(p)}` : '' }, p ? artPicture(p, 'cover') : null,
-      p ? el('span', { class: 'nc-icon' + (iconClear(p) ? ' clear' : '') }, iconPicture(p)) : el('span', { class: 'mark nc-mark' }));
-    return el('button', { class: 'news-card' + (p ? '' : ' launcher'), onclick: () => (p ? openGame(p, 'news') : (newsFilter = 'launcher', show('news'))) },
-      art,
-      el('div', { class: 'nc-in' },
-        el('div', { class: 'nc-top' }, el('b', {}, p ? p.name : 'NicoLauncher'), el('span', {}, dayLabel(e.title))),
-        el('p', {}, e.lines[0] || ''),
-        el('div', { class: 'nc-more' }, e.isNew ? el('span', { class: 'chip new' }, t('update_available')) : null,
-          e.more > 0 ? (e.more === 1 ? t('more_change') : t('more_changes', { n: e.more })) : '')));
-  }));
-
-  // The collection, a shelf for each machine
-  $('home-legend').replaceChildren(...['research', 'recompiling', 'preview', 'playable', 'polished'].map((s) => stageTag(s)));
+  // The collection: a tile for each machine, its games in a window of their own
   const groups = byHardware([...games, ...teasers()]);
-  const bare = groups.length === 1 && !groups[0].key;
-  $('home-shelves').replaceChildren(...groups.map((g) => {
-    const h = g.hw;
-    const facts = h ? [['hw_years', h.years], ['hw_cpu', h.cpu], ['hw_graphics', h.graphics]].filter((f) => f[1]) : [];
-    return el('div', { class: 'shelf' + (bare ? ' bare' : '') },
-      bare ? null : el('div', { class: 'hw-card' },
-        g.key ? el('span', { class: 'hw ' + hwClass(g.key) }, groupName(g)) : null,
-        el('h3', {}, groupName(g)),
-        h && h.blurb ? el('p', {}, h.blurb) : null,
-        facts.length ? el('dl', {}, ...facts.flatMap(([k, v]) => [el('dt', {}, t(k)), el('dd', {}, v)])) : null),
-      el('div', { class: 'shelf-row' }, ...g.items.map(gameCard)));
-  }));
+  $('home-machines').replaceChildren(...groups.map(machineTile));
+  renderNews();
 
-  // The picture far behind everything
+  // The picture far behind everything: the game with the newest news
+  const newest = items.find((e) => e.from);
+  const feat = (newest && newest.from) || games[0];
   const behind = view === 'project' ? snap.projects.find((p) => p.id === current) || findTeaser(current) : feat;
   backdrop($('ambient'), behind && artSrc(behind, 'background'), behind && artFocus(behind, 'background'));
   $('ambient').classList.toggle('soon', !!behind && isSoon(behind));
+}
+
+// One machine of the collection: its name, years and games, their pictures
+// fanned out on the right. Only games on the way: "Soon"
+function machineTile(g) {
+  const h = g.hw;
+  const soon = g.items.every(isSoon);
+  const counts = {};
+  for (const p of g.items) { const s = stageOf(p); counts[s] = (counts[s] || 0) + 1; }
+  const n = g.items.length;
+  const node = el('button', { class: `machine ${g.key ? hwClass(g.key) : 'hwx'}` + (soon ? ' soon' : ''), onclick: () => openMachine(g) },
+    el('div', { class: 'machine-text' },
+      el('div', { class: 'machine-top' },
+        el('span', { class: 'hw ' + (g.key ? hwClass(g.key) : 'hwx') }, h && h.years ? h.years : groupName(g)),
+        soon ? soonBadge({}, 'small') : null),
+      el('h3', {}, groupName(g)),
+      h && h.cpu ? el('p', {}, [h.cpu, h.graphics].filter(Boolean).join(' · ')) : null,
+      el('div', { class: 'machine-foot' },
+        el('b', {}, n === 1 ? t('hw_count1') : t('hw_count', { n })),
+        ...Object.keys(STAGES).filter((s) => counts[s]).reverse().map((s) => stageTag(s, 'small')))),
+    el('div', { class: 'machine-art' }, ...g.items.slice(0, 3).map((p, i) =>
+      el('span', { class: 'fan f' + i + (isSoon(p) ? ' soon' : ''), style: `background-image:${gradient(p)}` }, artPicture(p, 'cover')))),
+    el('span', { class: 'machine-go' }, icon('chevr')));
+  return node;
+}
+
+// A machine's window: what it was, and its games as cards. Opening a game
+// closes it
+let machineClose = null;
+function openMachine(g) {
+  if (machineClose) machineClose();
+  const h = g.hw;
+  const facts = h ? [['hw_years', h.years], ['hw_cpu', h.cpu], ['hw_graphics', h.graphics]].filter((f) => f[1]) : [];
+  const close = () => {
+    node.classList.add('leaving');
+    setTimeout(() => node.remove(), 180);
+    machineClose = null;
+  };
+  const cards = g.items.map(gameCard);
+  const node = el('div', { class: 'modal machine-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': groupName(g) },
+    // As wide as its cards need, so one game does not sit in an empty window
+    el('div', { class: `modal-box machine-box ${g.key ? hwClass(g.key) : 'hwx'}`, style: `--w:${Math.min(1040, Math.max(680, cards.length * 246 + 64))}px` },
+      el('button', { class: 'machine-x', 'aria-label': t('close'), onclick: close }, icon('close')),
+      el('div', { class: 'machine-head' },
+        el('div', {},
+          el('span', { class: 'hw ' + (g.key ? hwClass(g.key) : 'hwx') }, t('hw_original')),
+          el('h2', {}, groupName(g)),
+          h && h.blurb ? el('p', {}, h.blurb) : null),
+        facts.length ? el('dl', {}, ...facts.flatMap(([k, v]) => [el('dt', {}, t(k)), el('dd', {}, v)])) : null),
+      el('div', { class: 'machine-games' }, ...cards),
+      el('div', { class: 'stage-legend' }, ...['research', 'recompiling', 'preview', 'playable', 'polished'].map((s) => stageTag(s)))));
+  // A click on a game: the window goes and the game's page opens
+  for (const c of cards) c.addEventListener('click', close);
+  node.addEventListener('click', (e) => { if (e.target === node) close(); });
+  document.body.append(node);
+  machineClose = close;
 }
 
 // A game on a shelf of Home: its picture, year, kind and stage
@@ -1587,9 +1601,11 @@ function renderSide() {
   $('side-games').replaceChildren(...groups.flatMap((g) => [plain ? null : el('div', { class: 'side-hw' }, groupName(g)), ...g.items.map(row)].filter(Boolean)));
 }
 
-// ------------------------------------------------------------ the News page
+// ------------------------------------------------------------ news on Home
 // Every update of every game and of the launcher, by day, with a filter
-const HOME_DAYS = 3, HOME_DAYS_ALL = 10;
+// Only the newest day with news (today, or else the last one before it); each
+// "Show earlier news" adds a few days more
+const HOME_DAYS = 1, HOME_DAYS_MORE = 3;
 let homeDays = HOME_DAYS;
 let newsFilter = 'all';
 function renderNews() {
@@ -1597,7 +1613,11 @@ function renderNews() {
   if (newsFilter !== 'all' && newsFilter !== 'launcher' && !games.some((p) => p.id === newsFilter)) newsFilter = 'all';
   const pick = (id, label) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(newsFilter === id), class: newsFilter === id ? 'on' : '',
     onclick: () => { newsFilter = id; homeDays = HOME_DAYS; renderNews(); } }, label);
-  $('news-filter').replaceChildren(pick('all', t('news_all')), ...games.map((p) => pick(p.id, p.name.replace(/ Native$/, ''))), pick('launcher', t('news_launcher')));
+  // Each game by its icon and name, the launcher by its mark
+  const chip = (id, label, art) => { const b = pick(id, label); if (art) b.prepend(art); return b; };
+  $('news-filter').replaceChildren(pick('all', t('news_all')),
+    ...games.map((p) => chip(p.id, p.name.replace(/ Native$/, ''), el('span', { class: 'chip-art' + (iconClear(p) ? ' clear' : ''), style: `background-image:${gradient(p)}` }, iconPicture(p)))),
+    chip('launcher', t('news_launcher'), el('span', { class: 'mark chip-art' })));
   const items = newsItems().filter((e) => newsFilter === 'all' || (newsFilter === 'launcher' ? !e.from : e.from && e.from.id === newsFilter));
   const days = [];
   for (const e of items) {
@@ -1618,7 +1638,7 @@ function renderNews() {
   // One day more than shown was gathered, to know whether there are earlier ones
   const earlier = days.length > homeDays;
   if (earlier) days.pop();
-  $('home-more').hidden = !earlier || homeDays >= HOME_DAYS_ALL;
+  $('home-more').hidden = !earlier;
   const block = (b) => el('div', { class: 'feed-block' + (b.from ? ' link' : ''), onclick: b.from ? () => openGame(b.from, 'news') : null },
     el('div', { class: 'feed-from' },
       !b.from ? el('span', { class: 'mark', 'aria-hidden': 'true' }) : showsLogo(b.from) ? picture(logoSrc(b.from), 'feed-logo') : null,
@@ -1632,17 +1652,6 @@ function renderNews() {
     : [el('p', { class: 'dim' }, t('home_empty'))]));
   $('home-feed').classList.toggle('timeline', days.length > 0);
 
-  // The author's newest video: rebuilt only when it is another one
-  const video = snap.latest_video;
-  $('home-video-panel').hidden = !video;
-  if (video && $('home-video').dataset.url !== video.url) {
-    $('home-video').dataset.url = video.url;
-    $('home-video').title = t('home_video_play');
-    $('home-video').replaceChildren(
-      el('span', { class: 'video-art' }, videoPicture(video), el('span', { class: 'video-play' }, icon('play'))),
-      el('span', { class: 'video-text' }, el('strong', {}, video.title),
-        el('span', { class: 'dim small' }, [video.date && dayLabel(video.date), 'YouTube'].filter(Boolean).join(' · '))));
-  }
 }
 
 // ------------------------------------------------------------ About Nico
@@ -2063,7 +2072,7 @@ function renderProject() {
       e.had.length ? el('ul', { class: 'had' }, ...e.had.map((l) => el('li', {}, l))) : null));
   // Entries with the same title (several on one date) show as one day. On a
   // day that mixes both, what the waiting update brings goes first and what
-  // is already installed below it, dimmed (as on the News page)
+  // is already installed below it, dimmed (as in the news on Home)
   const groups = [];
   for (const e of [...p.new_entries.map((n) => ({ ...n, isNew: true })), ...p.news.slice(0, 10).map((n) => ({ ...n, isNew: false }))]) {
     let g = groups.find((x) => x.title === e.title);
@@ -3093,7 +3102,7 @@ function askLauncherUpdate() {
     from: v(snap.version), to: v(up.version),
     entries: up.changes.map((e) => ({ ...e, label: v(e.version) })),
     actions: [el('button', { class: 'btn primary', disabled: !!snap.busy, onclick: () => { clClose(); installLauncher(true); } }, icon('up'), el('span', {}, t('cl_go')))],
-    all: () => { newsFilter = 'launcher'; show('news'); },
+    all: () => showNews('launcher'),
   });
 }
 
@@ -3129,7 +3138,7 @@ function noticeLauncherUpdate() {
     head, title: t('cl_title_launcher'),
     from: up.from ? v(up.from) : null, to: v(snap.version),
     entries: up.changes.map((e) => ({ ...e, label: v(e.version) })),
-    all: () => { newsFilter = 'launcher'; show('news'); },
+    all: () => showNews('launcher'),
   });
   update('mark_launcher_seen');
 }
@@ -3144,7 +3153,7 @@ function render() {
   const on = document.querySelector('.nav.on');
   $('nav-pill').hidden = !on;
   if (on) { $('nav-pill').style.transform = `translateY(${on.offsetTop}px)`; $('nav-pill').style.height = on.offsetHeight + 'px'; }
-  for (const v of ['home', 'news', 'about', 'library', 'roadmap', 'project', 'settings', 'credits', 'feedback']) $('view-' + v).hidden = v !== view;
+  for (const v of ['home', 'about', 'library', 'roadmap', 'project', 'settings', 'credits', 'feedback']) $('view-' + v).hidden = v !== view;
   $('version').textContent = 'v' + snap.version + (snap.portable ? ' · ' + t('portable') : '');
   $('version').title = snap.portable || '';
   $('side-coffee').title = t('support_text');
@@ -3163,7 +3172,6 @@ function render() {
   noticeFollow();
   renderSide();
   renderHome();
-  if (view === 'news') renderNews();
   if (view === 'about') renderAbout();
   if (view === 'roadmap') renderRoadmap();
   renderLibrary();
@@ -3190,18 +3198,25 @@ function show(v) {
   };
   go();
 }
-// Back from a game's page returns to where it was opened from: Home, News,
+// Back from a game's page returns to where it was opened from: Home,
 // the Library or the Roadmap. `tab`: the tab to open it on
 let cameFrom = 'library';
 let openTab = null;
 function openProject(id, tab) {
-  if (['home', 'news', 'library', 'roadmap'].includes(view)) cameFrom = view;
+  if (['home', 'library', 'roadmap'].includes(view)) cameFrom = view;
   current = id;
   openTab = tab || null;
   if (tab) projectTab = tab;
   show('project');
 }
 function goBack() { show(cameFrom); }
+// The news on Home, from one game or the launcher only
+function showNews(filter) {
+  newsFilter = filter;
+  homeDays = HOME_DAYS;
+  show('home');
+  requestAnimationFrame(() => document.querySelector('.home-news').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
 
 for (const n of document.querySelectorAll('[data-icon]')) n.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[n.dataset.icon]}</svg>`;
 for (const n of document.querySelectorAll('.nav, .tb-btn')) n.addEventListener('click', () => show(n.dataset.view));
@@ -3218,8 +3233,7 @@ $('announce').addEventListener('click', () => openAnnouncements());
 $('lib-refresh').addEventListener('click', () => refresh());
 $('home-refresh').addEventListener('click', () => refresh());
 $('home-video').addEventListener('click', () => { if (snap && snap.latest_video) watchVideo(snap.latest_video); });
-$('home-more').addEventListener('click', () => { homeDays = HOME_DAYS_ALL; renderNews(); });
-$('home-all-news').addEventListener('click', () => { newsFilter = 'all'; show('news'); });
+$('home-more').addEventListener('click', () => { homeDays += HOME_DAYS_MORE; renderNews(); });
 $('ab-contact').addEventListener('click', () => show('feedback'));
 $('ab-license').addEventListener('click', () => showLicense(false));
 // The launcher draws its own title bar: these are its three buttons. Dragging
@@ -3259,6 +3273,7 @@ document.addEventListener('keydown', (e) => {
     else if (clClose) clClose();
     else if (annClose) annClose();
     else if (videoClose) videoClose();
+    else if (machineClose) machineClose();
     else if (!$('lightbox').hidden) $('lightbox').hidden = true;
     else if (view === 'project') goBack();
   }
