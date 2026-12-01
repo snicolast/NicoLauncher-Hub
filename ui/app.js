@@ -200,8 +200,7 @@ const STR = {
     home_collection: 'The collection', home_collection_sub: 'Grouped by the machine each game first ran on. Pick one to see its games.', hw_count: '{n} games', hw_count1: '1 game', hw_original: 'Original hardware', social_on: 'on YouTube', social_channel: 'Visit channel', social_latest: 'Latest video',
     home_updates: 'Updates ready',     stage_radar: 'On the radar', stage_research: 'Research', stage_recompiling: 'Recompiling', stage_preview: 'Preview', stage_playable: 'Playable', stage_polished: 'Polished',
     hw_years: 'Years', hw_cpu: 'CPU', hw_graphics: 'Graphics',
-    news_all: 'All', news_launcher: 'Launcher',
-    rm_sub: 'The games on their way from the original hardware to your PC. Once one plays well, it moves to the Library. Follow one to hear when it moves.',
+        rm_sub: 'The games on their way from the original hardware to your PC. Once one plays well, it moves to the Library. Follow one to hear when it moves.',
     rm_radar: 'Games being looked at next. Nothing started yet.', rm_research: 'Studying the original hardware and code.',
     rm_recompiling: 'Code being recompiled and brought up.', rm_preview: 'Plays from start to end. Rough edges.', rm_playable: 'Plays like the original, with modern extras.',
     rm_empty: 'Nothing here right now.', follow: 'Follow', following: 'Following', follow_moved: '{name} moved to {stage}',
@@ -433,8 +432,7 @@ const STR = {
     home_collection: 'La colección', home_collection_sub: 'Agrupados por la máquina en la que salió cada juego. Elige una para ver sus juegos.', hw_count: '{n} juegos', hw_count1: '1 juego', hw_original: 'Hardware original', social_on: 'en YouTube', social_channel: 'Ver el canal', social_latest: 'Último vídeo',
     home_updates: 'Actualizaciones listas',     stage_radar: 'En el radar', stage_research: 'Investigación', stage_recompiling: 'Recompilando', stage_preview: 'Preview', stage_playable: 'Jugable', stage_polished: 'Pulido',
     hw_years: 'Años', hw_cpu: 'CPU', hw_graphics: 'Gráficos',
-    news_all: 'Todo', news_launcher: 'Launcher',
-    rm_sub: 'Los juegos en camino del hardware original a tu PC. Cuando uno ya se juega bien, pasa a la Biblioteca. Sigue uno para enterarte cuando avance.',
+        rm_sub: 'Los juegos en camino del hardware original a tu PC. Cuando uno ya se juega bien, pasa a la Biblioteca. Sigue uno para enterarte cuando avance.',
     rm_radar: 'Juegos que se mirarán después. Aún sin empezar.', rm_research: 'Estudiando el hardware y el código originales.',
     rm_recompiling: 'Recompilando el código y poniéndolo en marcha.', rm_preview: 'Se juega de principio a fin. Con detalles por pulir.', rm_playable: 'Se juega como el original, con extras modernos.',
     rm_empty: 'Nada por ahora.', follow: 'Seguir', following: 'Siguiendo', follow_moved: '{name} ha pasado a {stage}',
@@ -1602,23 +1600,13 @@ function renderSide() {
 }
 
 // ------------------------------------------------------------ news on Home
-// Every update of every game and of the launcher, by day, with a filter
+// Every update of every game and of the launcher, by day
 // Only the newest day with news (today, or else the last one before it); each
 // "Show earlier news" adds a few days more
 const HOME_DAYS = 1, HOME_DAYS_MORE = 3;
 let homeDays = HOME_DAYS;
-let newsFilter = 'all';
 function renderNews() {
-  const games = listed();
-  if (newsFilter !== 'all' && newsFilter !== 'launcher' && !games.some((p) => p.id === newsFilter)) newsFilter = 'all';
-  const pick = (id, label) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(newsFilter === id), class: newsFilter === id ? 'on' : '',
-    onclick: () => { newsFilter = id; homeDays = HOME_DAYS; renderNews(); } }, label);
-  // Each game by its icon and name, the launcher by its mark
-  const chip = (id, label, art) => { const b = pick(id, label); if (art) b.prepend(art); return b; };
-  $('news-filter').replaceChildren(pick('all', t('news_all')),
-    ...games.map((p) => chip(p.id, p.name.replace(/ Native$/, ''), el('span', { class: 'chip-art' + (iconClear(p) ? ' clear' : ''), style: `background-image:${gradient(p)}` }, iconPicture(p)))),
-    chip('launcher', t('news_launcher'), el('span', { class: 'mark chip-art' })));
-  const items = newsItems().filter((e) => newsFilter === 'all' || (newsFilter === 'launcher' ? !e.from : e.from && e.from.id === newsFilter));
+  const items = newsItems();
   const days = [];
   for (const e of items) {
     let day = days[days.length - 1];
@@ -3102,7 +3090,7 @@ function askLauncherUpdate() {
     from: v(snap.version), to: v(up.version),
     entries: up.changes.map((e) => ({ ...e, label: v(e.version) })),
     actions: [el('button', { class: 'btn primary', disabled: !!snap.busy, onclick: () => { clClose(); installLauncher(true); } }, icon('up'), el('span', {}, t('cl_go')))],
-    all: () => showNews('launcher'),
+    all: () => showNews(),
   });
 }
 
@@ -3138,7 +3126,7 @@ function noticeLauncherUpdate() {
     head, title: t('cl_title_launcher'),
     from: up.from ? v(up.from) : null, to: v(snap.version),
     entries: up.changes.map((e) => ({ ...e, label: v(e.version) })),
-    all: () => showNews('launcher'),
+    all: () => showNews(),
   });
   update('mark_launcher_seen');
 }
@@ -3210,9 +3198,8 @@ function openProject(id, tab) {
   show('project');
 }
 function goBack() { show(cameFrom); }
-// The news on Home, from one game or the launcher only
-function showNews(filter) {
-  newsFilter = filter;
+// The news on Home
+function showNews() {
   homeDays = HOME_DAYS;
   show('home');
   requestAnimationFrame(() => document.querySelector('.home-news').scrollIntoView({ behavior: 'smooth', block: 'start' }));

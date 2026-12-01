@@ -1252,16 +1252,9 @@ main { isolation: isolate; }
 .social-video .video-play { bottom: 40px; }
 .home-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 46%); align-items: stretch; }
 .home-main { min-width: 0; padding: 26px 32px 40px 40px; }
+.home-news .sec-head { margin-bottom: 18px; }
 .home-news { min-width: 0; padding: 26px 40px 40px 30px; border-left: 1px solid var(--line); background: linear-gradient(90deg, rgba(255, 255, 255, .02), rgba(255, 255, 255, 0) 70%); }
 .home-hint { color: var(--dim); font-size: 13px; margin: -4px 0 16px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
-.chips button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); color: var(--dim); font: inherit; font-size: 12.5px; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
-.chips button:hover { border-color: var(--line-2); color: var(--text); }
-.chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-.chip-art { width: 16px; height: 16px; border-radius: 4px; overflow: hidden; background-size: cover; flex: none; box-shadow: none; }
-.chip-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.chip-art.clear { background: none !important; }
-.chip-art.clear img { object-fit: contain; }
 .home-news #home-feed .feed-block { padding: 12px 14px; }
 .home-news #home-more { margin: 2px 0 0 76px; padding: 7px 16px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .04); }
 .home-news #home-more:hover { border-color: var(--line-2); color: var(--text); }
