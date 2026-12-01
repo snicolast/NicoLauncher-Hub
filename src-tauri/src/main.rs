@@ -321,12 +321,14 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
     projects = order.into_iter().filter_map(|i| slots[i].take()).collect();
     let today = announcements::today();
     let installed = |id: &str| projects.iter().any(|p| p.id == id && p.state != State::NotInstalled);
+    // Who has not accepted the license yet is starting with this version
+    let started_with = if config.license_accepted.is_none() { Some(env!("CARGO_PKG_VERSION")) } else { config.first_version.as_deref() };
     let announcements = hub
         .announcements
         .lock()
         .unwrap()
         .iter()
-        .filter(|a| announcements::shown(a, &today, installed))
+        .filter(|a| announcements::shown(a, &today, installed) && announcements::news_to(a, started_with))
         .map(|a| AnnouncementView { seen: config.seen_announcements.contains(&a.id), announcement: a.clone() })
         .collect();
     // Each lock once: a second lock of the same mutex in this expression would
@@ -680,6 +682,7 @@ fn accept_license(hub: tauri::State<Hub>) -> Result<Snapshot, String> {
         // A new user has nothing to catch up on
         if c.license_accepted.is_none() {
             c.last_version = Some(env!("CARGO_PKG_VERSION").to_string());
+            c.first_version = Some(env!("CARGO_PKG_VERSION").to_string());
         }
         c.license_accepted = Some(LICENSE_VERSION);
     })?;

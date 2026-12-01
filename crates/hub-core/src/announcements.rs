@@ -47,8 +47,9 @@ pub struct Announcement {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub before_launcher: Option<String>,
     /// A launcher version: only that one and newer show the announcement
-    /// ("what the new look brings"). Only read in the `newer_launchers` list,
-    /// which older launchers never read; see `parse`.
+    /// ("what the new look brings"), and only to users who started with an
+    /// older one (`news_to`). Only read in the `newer_launchers` list, which
+    /// older launchers never read; see `parse`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from_launcher: Option<String>,
 }
@@ -142,6 +143,14 @@ const IMAGE_HOST: &str = "https://raw.githubusercontent.com/";
 
 pub fn fetch() -> Result<Vec<Announcement>> {
     parse(&http_get(URL)?.into_string().map_err(err("Bad announcements file"))?)
+}
+
+/// Whether it is news to a user who started with launcher `started_with`
+/// (`None`: before 0.4.0, which did not record it). One with `from_launcher`
+/// tells what that version changed, so it is only for users who started with
+/// an older one: someone new to the launcher has nothing to compare it with.
+pub fn news_to(a: &Announcement, started_with: Option<&str>) -> bool {
+    a.from_launcher.as_deref().is_none_or(|v| started_with.is_none_or(|s| older(s, v)))
 }
 
 /// Today as YYYY-MM-DD (UTC).
@@ -258,6 +267,19 @@ mod tests {
         let json = |v: &str| format!(r#"{{"announcements":[{{"id":"a","date":"2026-11-24","title":"Update","before_launcher":"{v}"}}]}}"#);
         assert!(parse(&json("999.0.0")).unwrap().len() == 1);
         assert!(parse(&json(env!("CARGO_PKG_VERSION"))).unwrap().is_empty());
+    }
+
+    #[test]
+    fn newer_launchers_are_for_users_who_came_from_older_ones() {
+        let text = r#"{"announcements":[{"id":"all","date":"2026-11-01","title":"For all"}],
+          "newer_launchers":[{"id":"look","date":"2026-12-02","title":"New look","from_launcher":"0.1.0"}]}"#;
+        let list = parse(text).unwrap();
+        let (look, all) = (&list[0], &list[1]);
+        assert!(news_to(look, None));
+        assert!(news_to(look, Some("0.0.9")));
+        assert!(!news_to(look, Some("0.1.0")));
+        assert!(!news_to(look, Some("0.2.0")));
+        assert!(news_to(all, Some("0.2.0")));
     }
 
     #[test]

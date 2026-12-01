@@ -50,7 +50,7 @@ megaphone stays quiet until an announcement with a new `id` arrives. An
 | `body` | yes | Lines of plain text. No HTML or Markdown: links go in `buttons`. |
 | `buttons` | no | Up to two `{ label, url }`, opened in the web browser; the first is the main one. "Close" is always there. Only `https://` URLs are accepted. |
 | `before_launcher` | no | A launcher version, such as `0.3.21`. Only launchers older than it show the announcement: for "update the launcher to use…". Launchers older than 0.3.21 do not know the key and show it too, which is what it is for. |
-| `from_launcher` | in `newer_launchers` | A launcher version, such as `0.4.0`: only that version and newer show the announcement. See below. |
+| `from_launcher` | in `newer_launchers` | A launcher version, such as `0.4.0`: only that version and newer show the announcement, and only to users who updated from an older one. See below. |
 
 ## For a launcher version and newer
 
@@ -73,7 +73,9 @@ Launchers older than 0.4.0 never read `newer_launchers`, so they do not show
 it, and an `important` one does not open (and get closed for good) before the
 user updates. From 0.4.0 on the launcher shows it to versions from
 `from_launcher` on, so an important one opens by itself on the first start
-after the update. One without `from_launcher`, or with something that is not a
+after the update. It is only for users who started with an older launcher:
+someone who installs the launcher for the first time has nothing to compare
+the change with, so they do not see it. One without `from_launcher`, or with something that is not a
 version, is left out. Everything else works as in `announcements`.
 
 ## Pictures
