@@ -46,6 +46,11 @@ pub struct Announcement {
     /// this key ignore it and show the announcement, which is the point.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub before_launcher: Option<String>,
+    /// A launcher version: only that one and newer show the announcement
+    /// ("what the new look brings"). Only read in the `newer_launchers` list,
+    /// which older launchers never read; see `parse`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_launcher: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -62,6 +67,13 @@ fn info() -> String {
 struct File {
     #[serde(default)]
     announcements: Vec<serde_json::Value>,
+    /// Announcements for a launcher version and newer, each with its
+    /// `from_launcher`. They are in a list of their own because launchers
+    /// that do not know `from_launcher` would show them (and an important
+    /// one would open, and be closed for good, before the update); those
+    /// launchers do not know this list either, so they never see them.
+    #[serde(default)]
+    newer_launchers: Vec<serde_json::Value>,
 }
 
 /// The announcements in the file, newest first. One that cannot be read (a
@@ -69,12 +81,24 @@ struct File {
 /// are ignored, so later versions can add some.
 pub fn parse(text: &str) -> Result<Vec<Announcement>> {
     let file: File = serde_json::from_str(text).map_err(err("Bad announcements file"))?;
+    let current = env!("CARGO_PKG_VERSION");
+    let read = |v: serde_json::Value| serde_json::from_value::<Announcement>(v).ok();
+    let newer = file.newer_launchers.into_iter().filter_map(read).filter(|a| {
+        // Without a version it cannot say which launchers it is for
+        a.from_launcher.as_deref().is_some_and(|v| version(v).is_some() && !older(current, v))
+    });
     let mut list: Vec<Announcement> = file
         .announcements
         .into_iter()
-        .filter_map(|v| serde_json::from_value::<Announcement>(v).ok())
+        .filter_map(read)
+        .map(|mut a| {
+            // Launchers older than 0.4.0 do not read it here, so neither do these
+            a.from_launcher = None;
+            a
+        })
+        .chain(newer)
         .filter(|a| !a.id.trim().is_empty() && !a.title.trim().is_empty())
-        .filter(|a| a.before_launcher.as_deref().is_none_or(|v| older(env!("CARGO_PKG_VERSION"), v)))
+        .filter(|a| a.before_launcher.as_deref().is_none_or(|v| older(current, v)))
         .map(|mut a| {
             if a.level != "important" {
                 a.level = info();
@@ -92,16 +116,20 @@ pub fn parse(text: &str) -> Result<Vec<Announcement>> {
     Ok(list)
 }
 
-/// Where the window loads a picture from. Only GitHub's raw files: the
-/// launcher's page refuses pictures from anywhere else, and a picture in this
-/// repository is reviewed like the rest of the announcement.
 /// Whether version `a` comes before `b` ("0.3.9" before "0.3.21"). A version
 /// that cannot be read is not older: the announcement is not shown.
 fn older(a: &str, b: &str) -> bool {
-    let nums = |v: &str| v.trim().trim_start_matches('v').split('.').map(|n| n.parse::<u32>().ok()).collect::<Option<Vec<u32>>>();
-    matches!((nums(a), nums(b)), (Some(a), Some(b)) if a < b)
+    matches!((version(a), version(b)), (Some(a), Some(b)) if a < b)
 }
 
+/// "0.3.21" as [0, 3, 21]; `None` when it is not a version.
+fn version(v: &str) -> Option<Vec<u32>> {
+    v.trim().trim_start_matches('v').split('.').map(|n| n.parse::<u32>().ok()).collect()
+}
+
+/// Where the window loads a picture from. Only GitHub's raw files: the
+/// launcher's page refuses pictures from anywhere else, and a picture in this
+/// repository is reviewed like the rest of the announcement.
 fn image_url(image: &str) -> Option<String> {
     let image = image.trim();
     if let Some(rest) = image.strip_prefix(IMAGE_HOST) {
@@ -230,5 +258,26 @@ mod tests {
         let json = |v: &str| format!(r#"{{"announcements":[{{"id":"a","date":"2026-11-24","title":"Update","before_launcher":"{v}"}}]}}"#);
         assert!(parse(&json("999.0.0")).unwrap().len() == 1);
         assert!(parse(&json(env!("CARGO_PKG_VERSION"))).unwrap().is_empty());
+    }
+
+    #[test]
+    fn newer_launchers_need_that_version() {
+        let json = |list: &str, v: &str| {
+            format!(r#"{{"{list}":[{{"id":"a","date":"2026-12-02","title":"New look","from_launcher":"{v}"}}]}}"#)
+        };
+        let now = env!("CARGO_PKG_VERSION");
+        assert_eq!(parse(&json("newer_launchers", now)).unwrap().len(), 1);
+        assert_eq!(parse(&json("newer_launchers", "0.1.0")).unwrap().len(), 1);
+        assert!(parse(&json("newer_launchers", "999.0.0")).unwrap().is_empty());
+        assert!(parse(&json("newer_launchers", "soon")).unwrap().is_empty());
+        let none = r#"{"newer_launchers":[{"id":"a","date":"2026-12-02","title":"New look"}]}"#;
+        assert!(parse(none).unwrap().is_empty());
+        // In the usual list every launcher shows it, as the older ones do
+        assert_eq!(parse(&json("announcements", "999.0.0")).unwrap().len(), 1);
+        // Both lists come out together, newest first
+        let both = r#"{"announcements":[{"id":"old","date":"2026-11-01","title":"Old"}],
+          "newer_launchers":[{"id":"new","date":"2026-12-02","title":"New","from_launcher":"0.1.0"}]}"#;
+        let ids: Vec<String> = parse(both).unwrap().into_iter().map(|a| a.id).collect();
+        assert_eq!(ids, ["new", "old"]);
     }
 }

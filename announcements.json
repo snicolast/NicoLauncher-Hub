@@ -1,5 +1,25 @@
 {
   "schema": 1,
+  "newer_launchers": [
+    {
+      "id": "2026-12-new-look",
+      "date": "2026-12-02",
+      "expires": "2027-03-01",
+      "level": "important",
+      "label": "New look",
+      "from_launcher": "0.4.0",
+      "title": "A new look for Nico Launcher, and Nico SB on the way",
+      "image": "art/announcements/2026-12-new-look.jpg",
+      "body": [
+        "The launcher now shows what the project is about: classic 3D games, arcade and PC, kept alive by recompiling their original code.",
+        "- Home: the latest video, the collection by original machine, and the newest news",
+        "- Game pages: About the game, What's new and a Preservation record",
+        "- Roadmap: the games to come and their stage. Follow one to hear when it moves on",
+        "- About Nico: how a recomp is made",
+        "In the workshop: Nico SB, a recomp of Speed Busters: American Highways, the 1998 PC racer and the first PC game in the collection. Follow it on the Roadmap."
+      ]
+    }
+  ],
   "announcements": [
     {
       "id": "2026-11-vc2-out",
