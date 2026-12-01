@@ -192,7 +192,7 @@ const STR = {
     fbr_ann_label: 'Reply from snicolast', fbr_more: 'Show {n} more', fbr_empty: 'Nothing sent yet.',
     fbr_days: '{n} days ago',
     // The launcher's mission, the collection, News, About and the roadmap
-    brand_tag: 'A game preservation project',
+    brand_tag: 'A game preservation project', self_update_sub: "See what's new and update",
     nav_news: 'News', nav_about: 'About Nico', nav_roadmap: 'Roadmap', hw_other: 'Other',
     mission_over: 'Nico · Game preservation project', mission_title: 'Classic 3D games,\nkept alive.',
     mission_sub: "Arcade and PC 3D classics: the original code, recompiled into native programs and rebuilt for today's screens and controllers. You bring your own copy; the launcher builds the game on your PC.",
@@ -426,7 +426,7 @@ const STR = {
     fbr_toast: 'snicolast ha respondido a «{title}»', fbr_toast_many: 'snicolast ha respondido a {n} de tus mensajes', fbr_read: 'Leer',
     fbr_ann_label: 'Respuesta de snicolast', fbr_more: 'Ver {n} más', fbr_empty: 'Aún no has enviado nada.',
     fbr_days: 'hace {n} días',
-    brand_tag: 'Un proyecto de preservación',
+    brand_tag: 'Un proyecto de preservación', self_update_sub: 'Ver las novedades y actualizar',
     nav_news: 'Noticias', nav_about: 'Sobre Nico', nav_roadmap: 'Hoja de ruta', hw_other: 'Otros',
     mission_over: 'Nico · Proyecto de preservación de juegos', mission_title: 'Clásicos 3D,\nvivos.',
     mission_sub: 'Clásicos 3D de arcade y de PC: el código original, recompilado a programas nativos y rehecho para las pantallas y mandos de hoy. Tú pones tu copia; el launcher compila el juego en tu PC.',
@@ -3146,7 +3146,10 @@ function render() {
   $('side-coffee').title = t('support_text');
   $('self-update').hidden = !selfUpdate;
   if (selfUpdate) {
-    $('self-update').textContent = selfUpdate.installing ? t('self_updating') : t('self_update', { v: selfUpdate.version });
+    // A card like the coffee one under it: what it is, and what a click does
+    $('self-update').replaceChildren(icon('up'), el('span', {},
+      selfUpdate.installing ? t('self_updating') : t('self_update', { v: selfUpdate.version }),
+      selfUpdate.installing ? null : el('small', {}, t('self_update_sub'))));
     $('self-update').disabled = !!selfUpdate.installing || !!snap.busy;
     $('self-update').title = selfUpdate.notes || '';
   }

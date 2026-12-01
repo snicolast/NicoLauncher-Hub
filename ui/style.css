@@ -1263,3 +1263,8 @@ main { isolation: isolate; }
 }
 /* The page of a game has more on top now: its machine, stage and origin */
 #view-project .hero { height: 450px; }
+/* The launcher's own update: a card like the coffee one, in blue */
+.self-update { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 12px; font-size: 12.5px; line-height: 1.35;
+  border-color: rgba(79, 140, 255, .55); background: linear-gradient(135deg, rgba(79, 140, 255, .22), rgba(79, 140, 255, .08)); color: #dfe8ff; }
+.self-update .ico { width: 18px; height: 18px; color: var(--accent-2); }
+.self-update small { display: block; font-weight: 400; font-size: 11px; color: #9fb4e6; }
