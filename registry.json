@@ -310,7 +310,9 @@
         ]
       },
       "art": {
-        "hero": "art/soon/speedbusters.jpg"
+        "hero": "art/soon/speedbusters.jpg",
+        "logo": "art/logos/speedbusters.png",
+        "icon": "art/icons/speedbusters.png"
       }
     }
   ]
