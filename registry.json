@@ -1,6 +1,31 @@
 {
   "schema": 1,
   "feedback_inbox": "https://yoda.tail750d75.ts.net",
+  "hardware": [
+    {
+      "id": "model3",
+      "name": "Sega Model 3",
+      "years": "1996–1999",
+      "cpu": "PowerPC 603e",
+      "graphics": "Real3D Pro-1000",
+      "blurb": "Sega's late-90s flagship arcade board, with the most advanced 3D of any arcade of its day."
+    },
+    {
+      "id": "model2",
+      "name": "Sega Model 2",
+      "years": "1993–1998",
+      "cpu": "Intel i960",
+      "graphics": "Fujitsu TGP",
+      "blurb": "The arcade board that made texture-mapped 3D an arcade standard."
+    },
+    {
+      "id": "pc",
+      "name": "PC",
+      "years": "1995–2000",
+      "graphics": "Direct3D, Glide",
+      "blurb": "Late-90s Windows games that no longer run well on today's PCs."
+    }
+  ],
   "projects": [
     {
       "id": "swtrilogy",
@@ -8,6 +33,8 @@
       "tagline": "An unofficial recomp of the 1998 arcade game Star Wars Trilogy Arcade.",
       "description": "Not an emulator: the original code, recompiled to C++, with a modern Vulkan renderer. True widescreen, ray-traced shadows, HD text and modern controls.",
       "tags": ["Sega Model 3", "1998", "Vulkan", "Widescreen"],
+      "hardware": "model3",
+      "stage": "polished",
       "repo": "snicolast/StarWarsTrilogyNative",
       "branch": "main",
       "exe": "StarWarsTrilogy.exe",
@@ -45,6 +72,8 @@
       "tagline": "An unofficial recomp of the 1997 arcade light-gun game The Lost World: Jurassic Park.",
       "description": "Not an emulator: the original code, recompiled to C++, with a modern Vulkan renderer. True widescreen, ray-traced shadows, HD text and modern controls.",
       "tags": ["Sega Model 3", "1997", "Vulkan", "Light gun"],
+      "hardware": "model3",
+      "stage": "playable",
       "repo": "snicolast/LostWorldNative",
       "branch": "master",
       "exe": "LostWorld.exe",
@@ -72,6 +101,8 @@
       "tagline": "An unofficial recomp of the 1998 arcade rally game Sega Rally 2.",
       "description": "Not an emulator: the original code, recompiled to C++, with a modern Vulkan renderer. True widescreen, ray tracing, real dust, HD liveries and modern controls.",
       "tags": ["Sega Model 3", "1998", "Vulkan", "Racing"],
+      "hardware": "model3",
+      "stage": "polished",
       "repo": "snicolast/SegaRally2Native",
       "branch": "main",
       "exe": "SegaRally2.exe",
@@ -102,6 +133,8 @@
       "tagline": "An unofficial recomp of the 1995 arcade light-gun game Virtua Cop 2.",
       "description": "Not an emulator: the original code, recompiled to C++, with a modern Vulkan renderer. True widescreen, smooth motion, an HD HUD, light guns and two players. Early preview.",
       "tags": ["Sega Model 2", "1995", "Light gun", "Vulkan"],
+      "hardware": "model2",
+      "stage": "preview",
       "repo": "snicolast/nicovc2",
       "branch": "main",
       "exe": "VirtuaCop2.exe",
@@ -124,5 +157,18 @@
       }
     }
   ],
-  "coming_soon": []
+  "coming_soon": [
+    {
+      "id": "speedbusters",
+      "name": "Nico SB",
+      "tagline": "An unofficial recomp of the 1998 PC racing game Speed Busters: American Highways.",
+      "description": "Not an emulator: the original PC code, recompiled to run natively on today's Windows, from your own copy of the game.",
+      "tags": ["PC", "1998", "Racing"],
+      "hardware": "pc",
+      "stage": "recompiling",
+      "art": {
+        "hero": "art/soon/speedbusters.jpg"
+      }
+    }
+  ]
 }
