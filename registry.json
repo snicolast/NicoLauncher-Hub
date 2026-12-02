@@ -87,7 +87,8 @@
           { "label": "Developer", "value": "Sega AM Annex" },
           { "label": "Missions", "value": "Yavin, Hoth, Endor" },
           { "label": "Controls", "value": "Mouse, gamepad, light gun, flight stick" }
-        ]
+        ],
+        "pc_edition": ["Light gun and flight stick support"]
       },
       "art": {
         "hero": "docs/img/death_star.jpg",
@@ -103,7 +104,7 @@
       "description": "Not an emulator: the original code, recompiled to C++, with a modern Vulkan renderer. True widescreen, ray-traced shadows, HD text and modern controls.",
       "tags": ["Sega Model 3", "1997", "Vulkan", "Light gun"],
       "hardware": "model3",
-      "stage": "playable",
+      "stage": "polished",
       "repo": "snicolast/LostWorldNative",
       "branch": "master",
       "exe": "LostWorld.exe",
@@ -146,7 +147,8 @@
           { "label": "Developer", "value": "Sega AM3" },
           { "label": "Players", "value": "1 or 2" },
           { "label": "Bosses", "value": "Female T. rex, Deinosuchus, Carnotaurus, T. rex" }
-        ]
+        ],
+        "pc_edition": ["Light gun support"]
       },
       "art": {
         "hero": "docs/img/hero.jpg",
@@ -208,7 +210,8 @@
           { "label": "Developer", "value": "Sega AM Annex" },
           { "label": "Cars", "value": "Six, plus two hidden" },
           { "label": "Stages", "value": "Desert, Mountain, Snowy, Riviera" }
-        ]
+        ],
+        "pc_edition": ["Steering wheel support"]
       },
       "art": {
         "hero": "docs/img/village.jpg",
@@ -267,7 +270,8 @@
           { "label": "Developer", "value": "Sega AM2" },
           { "label": "Players", "value": "1 or 2" },
           { "label": "Cases", "value": "Three, with branching routes" }
-        ]
+        ],
+        "pc_edition": ["Light gun support"]
       },
       "art": {
         "hero": "docs/img/stage1_street_aim.jpg",
@@ -307,7 +311,8 @@
           { "label": "Tracks", "value": "Six, plus a hidden one" },
           { "label": "Cars", "value": "Eight, one of them a mystery car" },
           { "label": "Original graphics", "value": "3dfx Glide, Direct3D" }
-        ]
+        ],
+        "store": { "name": "GOG", "url": "https://www.gog.com/en/game/speed_busters" }
       },
       "art": {
         "hero": "art/soon/speedbusters.jpg",

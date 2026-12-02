@@ -47,6 +47,14 @@ pub struct Config {
     /// when they last saw it: a newer stage is announced once.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub follow: BTreeMap<String, String>,
+    /// The games pinned to the sidebar, by id, in the user's order. Unset
+    /// until the user pins, unpins or moves one: the sidebar then pins the
+    /// games that are installed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pinned: Option<Vec<String>>,
+    /// The parts of the sidebar the user folded ("pinned", "recent").
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub side_closed: Vec<String>,
     /// The folder relative paths start from: the one the file is in.
     #[serde(skip)]
     pub base: PathBuf,

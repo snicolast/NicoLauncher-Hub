@@ -28,16 +28,8 @@
       <img class="brand-logo" src="img/logo.png" alt="NicoLauncher" draggable="false">
       <div class="brand-tag" data-i18n="brand_tag"></div>
     </div>
-    <nav id="nav">
-      <span class="nav-pill" id="nav-pill" hidden></span>
-      <button class="nav" data-view="home"><span class="ico" data-icon="home"></span><span data-i18n="nav_home"></span></button>
-      <button class="nav" data-view="about"><span class="ico" data-icon="info"></span><span data-i18n="nav_about"></span></button>
-      <button class="nav" data-view="library"><span class="ico" data-icon="grid"></span><span data-i18n="nav_library"></span></button>
-      <button class="nav" data-view="roadmap"><span class="ico" data-icon="map"></span><span data-i18n="nav_roadmap"></span></button>
-      <button class="nav" data-view="settings"><span class="ico" data-icon="sliders"></span><span data-i18n="nav_settings"></span></button>
-    </nav>
     <div class="side-games">
-      <h2 data-i18n="side_games"></h2>
+      <label class="side-search"><span class="ico" data-icon="search"></span><input id="side-search" type="search" spellcheck="false" autocomplete="off"></label>
       <div id="side-games"></div>
     </div>
     <div class="side-foot">
@@ -48,6 +40,14 @@
   </aside>
 
   <div class="stage">
+    <nav class="topnav" id="topnav">
+      <button class="nav" data-view="home"><span data-i18n="nav_home"></span></button>
+      <button class="nav" data-view="library"><span data-i18n="nav_library"></span></button>
+      <button class="nav" data-view="roadmap"><span data-i18n="nav_roadmap"></span></button>
+      <button class="nav" data-view="about"><span data-i18n="nav_about"></span></button>
+      <span class="topnav-gap"></span>
+      <button class="nav small" data-view="settings"><span class="ico" data-icon="sliders"></span><span data-i18n="nav_settings"></span></button>
+    </nav>
     <main id="main">
       <div class="ambient" id="ambient" aria-hidden="true"></div>
       <section id="view-home" class="view flush">
@@ -70,6 +70,7 @@
             </aside>
           </div>
         </div>
+        <section class="eng-band" id="eng-band"></section>
         <div class="home-split">
           <div class="home-main">
             <div class="home-updates" id="home-updates" hidden></div>
@@ -200,20 +201,20 @@
               <h2 data-i18n="about_game"></h2>
               <div id="p-story" class="story"></div>
             </section>
-            <section class="block" id="p-plays-block" hidden>
-              <h2 data-i18n="how_plays"></h2>
-              <div id="p-plays" class="points plays"></div>
-            </section>
             <section class="block" id="p-screens-block">
               <h2 data-i18n="screenshots"></h2>
               <div id="p-screens" class="screens gallery"></div>
             </section>
-            <section class="block" id="p-adds-block" hidden>
-              <h2 data-i18n="what_adds"></h2>
-              <div id="p-adds" class="points adds"></div>
-            </section>
           </div>
           <div class="col-side">
+            <section class="block get-game" id="p-get-block" hidden>
+              <h2 data-i18n="get_title"></h2>
+              <div id="p-get"></div>
+            </section>
+            <section class="block" id="p-xp-block" hidden>
+              <h2 data-i18n="xp_title"></h2>
+              <div id="p-xp" class="xp"></div>
+            </section>
             <section class="block">
               <h2 data-i18n="at_glance"></h2>
               <dl id="p-glance" class="glance"></dl>
