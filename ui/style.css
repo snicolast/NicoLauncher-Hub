@@ -1151,9 +1151,9 @@ main { isolation: isolate; }
 .p-tabs small { font-size: 11px; color: var(--accent-2); margin-left: 6px; }
 .p-tabs small:empty { display: none; }
 .body.one { grid-template-columns: minmax(0, 900px); }
-.story { font-size: 15px; line-height: 1.7; color: #d6dcec; user-select: text; }
+.story { font-size: 14px; line-height: 1.7; color: #d6dcec; user-select: text; }
 .story p + p { margin-top: 12px; }
-.story .lead { font-size: 17px; color: #fff; }
+.story .lead { font-size: 15.5px; line-height: 1.65; color: #fff; }
 .points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .points > div { padding: 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid #ffc37a; }
 .points b { display: block; font-size: 13.5px; margin-bottom: 3px; }
@@ -1161,13 +1161,15 @@ main { isolation: isolate; }
 .points.adds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .points.adds > div { border: 1px solid rgba(134, 176, 255, .2); background: linear-gradient(180deg, rgba(79, 140, 255, .08), transparent); }
 .gallery { display: block; }
-.gallery-top { display: grid; gap: 10px; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; height: 300px; }
-.gallery-top img { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 12px; }
-.gallery-top img:first-child { grid-row: span 2; }
+/* Sized by the two small pictures (16:9), so it keeps its shape at any width;
+   the big one fills the two rows beside them */
+.gallery-top { display: grid; gap: 10px; grid-template-columns: 2fr 1fr; }
+.gallery-top img { width: 100%; border-radius: 12px; }
+.gallery-top img:first-child { grid-row: span 2; height: 100%; aspect-ratio: auto; }
 .gallery.n1 .gallery-top { grid-template-columns: 1fr; grid-template-rows: 1fr; height: auto; }
-.gallery.n1 .gallery-top img { aspect-ratio: 16 / 9; }
+.gallery.n1 .gallery-top img { aspect-ratio: 16 / 9; height: auto; grid-row: auto; }
 .gallery.n2 .gallery-top { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; height: auto; }
-.gallery.n2 .gallery-top img { aspect-ratio: 16 / 9; grid-row: auto; }
+.gallery.n2 .gallery-top img { aspect-ratio: 16 / 9; height: auto; grid-row: auto; }
 .gallery-rest { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 .glance { display: grid; grid-template-columns: 110px 1fr; gap: 9px 12px; font-size: 13px; margin: 0; }
 .glance dt { color: var(--dim); }
