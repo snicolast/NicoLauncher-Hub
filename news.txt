@@ -18,6 +18,9 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[30] 2026-12-02
+- Launcher 0.4.1: on big screens the About the game text of each game's page is now the same size as the rest of the page, and its screenshots no longer overlap
+
 [29] 2026-12-02
 - Launcher 0.4.0: a new look. Home now tells what the project is about, with the latest video, the collection grouped by the machine each game first ran on, and the newest news side by side
 - Each game's page has tabs: Overview with About the game, What's new, and Preservation, which shows what was kept from the original and what was rebuilt
