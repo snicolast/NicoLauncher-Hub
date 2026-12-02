@@ -1405,6 +1405,8 @@ const openGame = (p, tab) => (!snap.install_root && !p.dir && !isSoon(p) ? show(
 const STAGES = { radar: ['res', 0], research: ['res', 1], recompiling: ['work', 2], preview: ['prev', 3], playable: ['play', 4], polished: ['play', 5] };
 const stageOf = (p) => (STAGES[p.stage] ? p.stage : isSoon(p) ? 'research' : 'playable');
 const stageTag = (stage, cls = '') => el('span', { class: `stage-tag ${STAGES[stage][0]} ${cls}` }, el('i'), t('stage_' + stage));
+// A game that is out but still early says so wherever it is listed
+const previewFlag = (p, cls) => (!isSoon(p) && stageOf(p) === 'preview' ? el('span', { class: cls + ' prev' }, t('stage_preview')) : null);
 const stageMeter = (stage) => el('div', { class: 'meter ' + STAGES[stage][0] },
   ...[1, 2, 3, 4, 5].map((i) => el('i', { class: i <= STAGES[stage][1] ? 'on' : '' })));
 
@@ -1593,6 +1595,7 @@ function renderSide() {
         iconClear(p) ? el('span', { class: 'side-art side-icon clear' }, iconPicture(p))
           : el('span', { class: 'side-art side-icon', style: `background-image:${gradient(p)}` }, iconPicture(p)),
         el('span', { class: 'side-name' }, p.name.replace(/ Native$/, '')),
+        previewFlag(p, 'side-soon'),
         el('span', { class: 'dot ' + (snap.busy === p.id ? 'busy' : p.running ? 'playing' : hasUpdate(p) ? 'fresh' : p.state) })),
       more);
   };
@@ -1768,7 +1771,7 @@ function renderLibrary() {
     eye.addEventListener('pointerdown', (e) => e.stopPropagation());
     const top = el('div', { class: 'card-top' },
       gameMark(p, 'card-logo', 'card-title'),
-      el('div', { class: 'card-flags' }, p.hidden ? el('span', { class: 'chip' }, t('chip_hidden')) : null, updateChip(p), platStrip(p), eye));
+      el('div', { class: 'card-flags' }, p.hidden ? el('span', { class: 'chip' }, t('chip_hidden')) : null, previewFlag(p, 'chip stage-chip'), updateChip(p), platStrip(p), eye));
     // Until there is a folder to install into, the projects are only shown:
     // the welcome box above is the one thing to do. A project that already
     // has a folder of its own stays in use. A card has no button of its own:
