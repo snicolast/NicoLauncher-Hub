@@ -1631,7 +1631,7 @@ function renderEngine(all) {
         el('p', { class: 'eng-sub' }, t('eng_sub'))),
       el('button', { class: 'link-btn', onclick: () => show('about') }, t('eng_how') + ' →')),
     el('div', { class: 'eng-flow' },
-      el('div', { class: 'eng-games' }, ...all.slice(0, ENG_GAMES).map(game),
+      el('div', { class: 'eng-games', style: `--n:${Math.min(all.length, ENG_GAMES + 1)}` }, ...all.slice(0, ENG_GAMES).map(game),
         all.length > ENG_GAMES ? el('div', { class: 'eng-game more' }, el('b', {}, t('eng_more', { n: all.length - ENG_GAMES }))) : null),
       el('div', { class: 'eng-core' }, pins('t'), el('div', {}, el('b', {}, 'NICO'), el('span', {}, 'ENGINE')), pins('b')),
       el('div', { class: 'eng-gives' }, give('eng_editor', 'eng_planned'), give('eng_mods', 'eng_planned'), give('eng_shared', 'eng_planned'), give('eng_new', 'eng_someday'))),
