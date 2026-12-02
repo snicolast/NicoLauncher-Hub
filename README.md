@@ -73,6 +73,14 @@ Nothing else: no Visual Studio, no Python. The launcher brings its own tools.
 - **Free, forever.** There is an optional **Buy me a coffee** button in the sidebar; it gets you nothing extra.
 - **Unofficial fan projects**, not affiliated with the owners of the original games, with no obligation of support.
 
+## For rights holders and partners
+
+**Bring your 3D classics back, officially.**
+
+The same pipeline that runs these fan recomps can produce official, native and modern PC versions of classic 3D games from their original code, with the original publisher in charge. If you own a catalogue worth preserving, we would love to talk: write from **Feedback** in the launcher, which only snicolast reads, or reach [snicolast on GitHub](https://github.com/snicolast).
+
+Nico has no official partners yet. Everything here is an unofficial fan project, not affiliated with or endorsed by any game company, and any request from a rights holder is honoured.
+
 <details>
 <summary><b>Something went wrong?</b></summary>
 
