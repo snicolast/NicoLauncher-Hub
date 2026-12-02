@@ -124,7 +124,7 @@ const STR = {
     sort_label: 'Order of the games', sort_custom: 'My order', sort_name: 'A–Z', sort_recent: 'Recently played',
     lib_drag: 'Drag a game to move it.', show_hidden: 'Show hidden ({n})',
     m_hide: 'Hide from library', m_hide_sub: 'Also from the sidebar and Home', m_unhide: 'Show in library',
-    soon: 'Coming soon', soon_when: 'Coming {when}', soon_short: 'Soon', soon_state: 'Not out yet',
+    soon: 'Coming soon', soon_when: 'Coming {when}', wip_short: 'WIP', soon_state: 'Not out yet',
     soon_note: 'Not out yet: there is nothing to install or play for now. When it comes out, it will be here like the others.',
     plat_windows: 'Windows', plat_macos: 'macOS', plat_linux: 'Linux',
     platforms: 'Platforms', plat_here: 'Installs and plays here', plat_github: 'Install from GitHub', plat_soon: 'Coming soon', plat_guide: 'Guide',
@@ -356,7 +356,7 @@ const STR = {
     sort_label: 'Orden de los juegos', sort_custom: 'Mi orden', sort_name: 'A–Z', sort_recent: 'Jugados hace poco',
     lib_drag: 'Arrastra un juego para moverlo.', show_hidden: 'Ver ocultos ({n})',
     m_hide: 'Ocultar de la biblioteca', m_hide_sub: 'También de la barra lateral y de Inicio', m_unhide: 'Mostrar en la biblioteca',
-    soon: 'Próximamente', soon_when: 'Llega {when}', soon_short: 'Pronto', soon_state: 'Aún no ha salido',
+    soon: 'Próximamente', soon_when: 'Llega {when}', wip_short: 'WIP', soon_state: 'Aún no ha salido',
     soon_note: 'Aún no ha salido: por ahora no hay nada que instalar ni jugar. Cuando salga, aparecerá aquí como los demás.',
     plat_windows: 'Windows', plat_macos: 'macOS', plat_linux: 'Linux',
     platforms: 'Plataformas', plat_here: 'Se instala y juega aquí', plat_github: 'Se instala desde GitHub', plat_soon: 'Próximamente', plat_guide: 'Guía',
@@ -1585,7 +1585,7 @@ function renderSide() {
       el('button', { class: 'side-game soon' + (view === 'project' && current === p.id ? ' on' : ''), title: `${p.name} · ${soonText(p)}`, onclick: () => openProject(p.id) },
         el('span', { class: 'side-art side-icon', style: `background-image:${gradient(p)}` }, iconPicture(p)),
         el('span', { class: 'side-name' }, p.name),
-        el('span', { class: 'side-soon' }, t('soon_short'))));
+        el('span', { class: 'side-soon' }, t('wip_short'))));
     const more = el('button', { class: 'side-more', title: t('m_rename'), 'aria-label': t('m_rename') }, el('span'), el('span'), el('span'));
     more.addEventListener('click', (e) => { e.stopPropagation(); quickRename(p, more); });
     return el('div', { class: 'side-row' + (renaming === p.id ? ' renaming' : '') },
