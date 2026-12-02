@@ -1113,9 +1113,13 @@ function quickRename(p, anchor) {
   const input = el('input', { type: 'text', value: p.name, placeholder: p.default_name, maxlength: 40, spellcheck: 'false', 'aria-label': t('rename_label') });
   const ok = el('button', { class: 'rename-ok', title: t('rename_save'), 'aria-label': t('rename_save') }, icon('check'));
   const box = el('div', { class: 'rename-pop', role: 'dialog' }, icon('pencil'), input, ok);
-  const r = anchor.closest('.side-row').getBoundingClientRect();
-  box.style.left = `${r.right + 8}px`;
-  box.style.top = `${r.top + r.height / 2}px`;
+  // On big screens the page is zoomed: the place is worked out in the
+  // window's pixels and turned into the box's own
+  const row = anchor.closest('.side-row');
+  const r = row.getBoundingClientRect();
+  const z = r.width / row.offsetWidth || 1;
+  box.style.left = `${(r.right + 8) / z}px`;
+  box.style.top = `${(r.top + r.height / 2) / z}px`;
   const away = (e) => { if (!box.contains(e.target)) close(); };
   const close = () => {
     closeAsk = null;
