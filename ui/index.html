@@ -14,6 +14,7 @@
     <span class="announce-label" id="announce-label"></span>
     <span class="announce-dot" aria-hidden="true"></span>
   </button>
+  <button class="tb-btn updates" id="tb-updates" hidden aria-haspopup="menu"><span class="ico" data-icon="up"></span><span id="tb-upd-label"></span><span class="tb-n" id="tb-upd-n"></span></button>
   <button class="tb-btn feedback" id="tb-feedback" data-view="feedback"><span class="ico" data-icon="chat"></span><span id="tb-fb-label"></span><span class="tb-count" id="nav-fb-dot" hidden></span></button>
   <button class="tb-btn" id="tb-credits" data-view="credits"><span class="ico" data-icon="heart"></span><span data-i18n="nav_credits"></span></button>
   <div class="win-buttons">
@@ -33,7 +34,6 @@
       <div id="side-games"></div>
     </div>
     <div class="side-foot">
-      <button class="self-update" id="self-update" hidden></button>
       <button class="side-coffee" id="side-coffee" data-url="https://buymeacoffee.com/snicolast8u"><span class="ico" data-icon="coffee"></span><span><span data-i18n="support_title"></span><small data-i18n="support_side"></small></span></button>
       <div class="by"><span data-i18n="by_author"></span> <button class="by-link" data-url="https://github.com/snicolast" title="github.com/snicolast"><img src="img/snicolast.png" alt="snicolast" draggable="false"></button><span id="version" class="dim"></span></div>
     </div>
@@ -55,9 +55,10 @@
           <button class="back spot-refresh" id="home-refresh"><span class="ico" data-icon="refresh"></span><span data-i18n="refresh"></span></button>
           <div class="mission-grid">
             <div class="mission-text">
-              <div class="overline" data-i18n="mission_over"></div>
+              <div class="overline eng-line"><span data-i18n="mission_over"></span><span class="e"><i></i><span data-i18n="eng_line"></span></span></div>
               <h1 class="mission-title" id="mission-title"></h1>
               <p class="mission-sub" data-i18n="mission_sub"></p>
+              <div class="eng-tags" id="eng-tags"></div>
               <div class="mission-stats" id="mission-stats"></div>
             </div>
             <aside class="social" id="home-social">
@@ -70,10 +71,8 @@
             </aside>
           </div>
         </div>
-        <section class="eng-band" id="eng-band"></section>
         <div class="home-split">
           <div class="home-main">
-            <div class="home-updates" id="home-updates" hidden></div>
             <section class="home-sec">
               <div class="sec-head"><h2 data-i18n="home_collection"></h2></div>
               <p class="home-hint" data-i18n="home_collection_sub"></p>
