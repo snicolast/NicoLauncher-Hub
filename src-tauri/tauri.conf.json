@@ -43,9 +43,13 @@
     "copyright": "Copyright (c) 2026 snicolast",
     "shortDescription": "Installs, builds, updates and starts snicolast's projects",
     "windows": {
+      "webviewInstallMode": {
+        "type": "skip"
+      },
       "nsis": {
         "installerIcon": "icons/icon.ico",
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerHooks": "windows/hooks.nsh"
       }
     }
   },
