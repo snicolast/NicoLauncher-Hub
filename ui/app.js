@@ -62,7 +62,6 @@ const STR = {
     install_folder: 'Install folder',
     install_folder_help: 'Projects already installed stay where they are if you change it.',
     language: 'Language',
-    self_update: 'Update to v{v}', self_updating: 'Updating the launcher...',
     license_title: 'License', license_agreement: 'License agreement', license_read: 'Read the license',
     license_credits: 'NicoLauncher is free and open source, under the MIT License with a few additional terms: keep the credit to snicolast, do not sell it, and never use it to share built games or ROMs.',
     license_intro: 'Before you start, please read and accept the license. In short:',
@@ -116,12 +115,10 @@ const STR = {
     ph_configure: 'Preparing the build', ph_compile: 'Building the game. This is the long part: it takes a few minutes',
     ph_place: 'Putting the game in its place', ph_tests: 'Checking that everything came out right',
     ph_check_update: 'Looking for the new version', ph_pc_tools: 'Installing what this PC needs to build the game',
-    eng_over: 'Nico Engine · in development', eng_title: 'One engine. Every classic.',
-    eng_sub: 'Today each recomp runs on a core of its own. Nico Engine brings them all under one new engine, game by game, so every improvement reaches every game at once.',
-    eng_editor: 'Level editor', eng_editor_t: 'New stages and tracks for the games', eng_mods: 'Mods', eng_mods_t: 'One way to mod every game in the collection',
-    eng_shared: 'Shared upgrades', eng_shared_t: 'Graphics, speed and controls, improved once for all', eng_new: 'New games', eng_new_t: 'Original games in the same spirit, made on the engine',
-    eng_planned: 'Planned', eng_someday: 'Someday', eng_more: '+{n} more',
-    eng_foot: 'The games move onto the engine one at a time while it is built. No dates promised.', eng_how: 'How it works',
+    eng_line: 'Nico Engine · in development', eng_tags: 'On its way, one engine for every classic:',
+    upd_label: 'Updates', upd_one: 'Update', upd_title: 'Updates ready', upd_all: 'Update all', upd_finish: 'Finish the update',
+    upd_launcher: 'The launcher itself', upd_busy: 'Updating...',
+    eng_editor: 'Level editor', eng_mods: 'Mods', eng_shared: 'Shared upgrades', eng_new: 'New games', eng_how: 'How it works',
     side_search: 'Search {n} games', side_pinned: 'Pinned', side_recent: 'Recently played', side_all: 'All {n} games',
     side_pin_hint: 'Pin a game from its page to keep it here.', side_none: 'No game matches', side_fold: 'Show or hide',
     side_drag: 'Drag to reorder', pin_on: 'Pin to the sidebar', pin_off: 'Unpin from the sidebar', pinned_done: '{name} is pinned to the sidebar',
@@ -206,13 +203,13 @@ const STR = {
     fbr_more: 'Show {n} more',
     fbr_days: '{n} days ago',
     // The launcher's mission, the collection, News, About and the roadmap
-    brand_tag: 'A game preservation project', self_update_sub: "See what's new and update",
+    brand_tag: 'A game preservation project',
     nav_about: 'About Nico', nav_roadmap: 'Roadmap', hw_other: 'Other',
     mission_over: 'Nico · Game preservation project', mission_title: 'Classic 3D games,\nkept alive.',
     mission_sub: "Arcade and PC 3D classics: the original code, recompiled into native programs and rebuilt for today's screens and controllers. You bring your own copy; the launcher builds the game on your PC.",
     stat_titles: 'titles in the collection', stat_playable: 'playable today', stat_boards: 'hardware platforms', stat_bytes: 'of game data shipped', stat_bytes_n: '0 bytes',
     home_collection: 'The collection', home_collection_sub: 'Grouped by the machine each game first ran on. Pick one to see its games.', hw_count: '{n} games', hw_count1: '1 game', hw_original: 'Original hardware', social_on: 'on YouTube', social_channel: 'Visit channel', social_latest: 'Latest video',
-    home_updates: 'Updates ready',     stage_radar: 'On the radar', stage_research: 'Research', stage_recompiling: 'Recompiling', stage_preview: 'Preview', stage_playable: 'Playable', stage_polished: 'Polished',
+    stage_radar: 'On the radar', stage_research: 'Research', stage_recompiling: 'Recompiling', stage_preview: 'Preview', stage_playable: 'Playable', stage_polished: 'Polished',
     hw_years: 'Years', hw_cpu: 'CPU', hw_graphics: 'Graphics',
         rm_sub: 'The games on their way from the original hardware to your PC. Once one plays well, it moves to the Library. Follow one to hear when it moves.',
     rm_radar: 'Games being looked at next. Nothing started yet.', rm_research: 'Studying the original hardware and code.',
@@ -309,7 +306,6 @@ const STR = {
     install_folder: 'Carpeta de instalación',
     install_folder_help: 'Los proyectos ya instalados se quedan donde están si la cambias.',
     language: 'Idioma',
-    self_update: 'Actualizar a v{v}', self_updating: 'Actualizando el launcher...',
     license_title: 'Licencia', license_agreement: 'Contrato de licencia', license_read: 'Leer la licencia',
     license_credits: 'NicoLauncher es gratuito y de código abierto, bajo la licencia MIT con unas cláusulas adicionales: mantener el crédito a snicolast, no venderlo y no usarlo nunca para compartir juegos compilados ni ROMs.',
     license_intro: 'Antes de empezar, lee y acepta la licencia. En resumen:',
@@ -363,12 +359,10 @@ const STR = {
     ph_configure: 'Preparando el montaje', ph_compile: 'Montando el juego. Es la parte larga: tarda unos minutos',
     ph_place: 'Colocando el juego en su sitio', ph_tests: 'Comprobando que todo ha salido bien',
     ph_check_update: 'Buscando la versión nueva', ph_pc_tools: 'Instalando lo que este PC necesita para montar el juego',
-    eng_over: 'Nico Engine · en desarrollo', eng_title: 'Un motor. Todos los clásicos.',
-    eng_sub: 'Hoy cada recomp funciona con un núcleo propio. Nico Engine los reúne bajo un único motor nuevo, juego a juego, para que cada mejora llegue a todos los juegos a la vez.',
-    eng_editor: 'Editor de niveles', eng_editor_t: 'Escenarios y circuitos nuevos para los juegos', eng_mods: 'Mods', eng_mods_t: 'Una sola forma de modificar todos los juegos de la colección',
-    eng_shared: 'Mejoras compartidas', eng_shared_t: 'Gráficos, rendimiento y controles, mejorados una vez para todos', eng_new: 'Juegos nuevos', eng_new_t: 'Juegos originales con el mismo espíritu, hechos con el motor',
-    eng_planned: 'Previsto', eng_someday: 'Algún día', eng_more: '+{n} más',
-    eng_foot: 'Los juegos pasan al motor de uno en uno mientras se construye. Sin fechas prometidas.', eng_how: 'Cómo funciona',
+    eng_line: 'Nico Engine · en desarrollo', eng_tags: 'En camino, un motor para todos los clásicos:',
+    upd_label: 'Actualizaciones', upd_one: 'Actualización', upd_title: 'Actualizaciones listas', upd_all: 'Actualizar todo', upd_finish: 'Terminar la actualización',
+    upd_launcher: 'El propio launcher', upd_busy: 'Actualizando...',
+    eng_editor: 'Editor de niveles', eng_mods: 'Mods', eng_shared: 'Mejoras compartidas', eng_new: 'Juegos nuevos', eng_how: 'Cómo funciona',
     side_search: 'Buscar en {n} juegos', side_pinned: 'Fijados', side_recent: 'Jugados hace poco', side_all: 'Los {n} juegos',
     side_pin_hint: 'Fija un juego desde su página para tenerlo aquí.', side_none: 'Ningún juego coincide', side_fold: 'Mostrar u ocultar',
     side_drag: 'Arrastra para ordenar', pin_on: 'Fijar en la barra lateral', pin_off: 'Quitar de la barra lateral', pinned_done: '{name} está fijado en la barra lateral',
@@ -452,13 +446,13 @@ const STR = {
     fbr_toast_many: 'snicolast ha respondido a {n} de tus mensajes', fbr_read: 'Leer',
     fbr_more: 'Ver {n} más',
     fbr_days: 'hace {n} días',
-    brand_tag: 'Un proyecto de preservación', self_update_sub: 'Ver las novedades y actualizar',
+    brand_tag: 'Un proyecto de preservación',
     nav_about: 'Sobre Nico', nav_roadmap: 'Hoja de ruta', hw_other: 'Otros',
     mission_over: 'Nico · Proyecto de preservación de juegos', mission_title: 'Clásicos 3D,\nvivos.',
     mission_sub: 'Clásicos 3D de arcade y de PC: el código original, recompilado a programas nativos y rehecho para las pantallas y mandos de hoy. Tú pones tu copia; el launcher compila el juego en tu PC.',
     stat_titles: 'títulos en la colección', stat_playable: 'jugables hoy', stat_boards: 'plataformas de hardware', stat_bytes: 'de datos del juego enviados', stat_bytes_n: '0 bytes',
     home_collection: 'La colección', home_collection_sub: 'Agrupados por la máquina en la que salió cada juego. Elige una para ver sus juegos.', hw_count: '{n} juegos', hw_count1: '1 juego', hw_original: 'Hardware original', social_on: 'en YouTube', social_channel: 'Ver el canal', social_latest: 'Último vídeo',
-    home_updates: 'Actualizaciones listas',     stage_radar: 'En el radar', stage_research: 'Investigación', stage_recompiling: 'Recompilando', stage_preview: 'Preview', stage_playable: 'Jugable', stage_polished: 'Pulido',
+    stage_radar: 'En el radar', stage_research: 'Investigación', stage_recompiling: 'Recompilando', stage_preview: 'Preview', stage_playable: 'Jugable', stage_polished: 'Pulido',
     hw_years: 'Años', hw_cpu: 'CPU', hw_graphics: 'Gráficos',
         rm_sub: 'Los juegos en camino del hardware original a tu PC. Cuando uno ya se juega bien, pasa a la Biblioteca. Sigue uno para enterarte cuando avance.',
     rm_radar: 'Juegos que se mirarán después. Aún sin empezar.', rm_research: 'Estudiando el hardware y el código originales.',
@@ -1505,7 +1499,11 @@ function renderHome() {
     boards ? stat(boards, 'stat_boards') : null,
     el('div', { class: 'stat' }, el('b', {}, t('stat_bytes_n')), el('span', {}, t('stat_bytes')))].filter(Boolean));
 
-  renderEngine(all);
+  // Where Nico is heading, said lightly in the header: Nico Engine is still
+  // being built
+  $('eng-tags').replaceChildren(el('small', {}, t('eng_tags')),
+    ...['eng_editor', 'eng_mods', 'eng_shared', 'eng_new'].map((k) => el('span', {}, t(k))),
+    el('button', { class: 'link-btn', onclick: () => show('about') }, t('eng_how') + ' →'));
 
   // The author's newest video: rebuilt only when it is another one. Without
   // one (no connection) the card keeps only the link to the channel
@@ -1520,13 +1518,7 @@ function renderHome() {
           el('span', { class: 'small' }, [video.date && dayLabel(video.date), 'YouTube'].filter(Boolean).join(' · ')))));
   }
 
-  // Updates waiting, one button each
-  const fresh = games.filter(hasUpdate);
-  $('home-updates').hidden = !fresh.length;
-  $('home-updates').replaceChildren(el('h2', {}, t('home_updates')), ...fresh.map((p) => el('div', { class: 'fresh' },
-    iconClear(p) ? el('span', { class: 'side-art side-icon clear' }, iconPicture(p)) : el('span', { class: 'side-art side-icon', style: `background-image:${gradient(p)}` }, iconPicture(p)),
-    el('strong', {}, p.name), updateChip(p),
-    el('button', { class: 'btn small attn', disabled: !!snap.busy || p.running, title: p.running ? t('playing_hint', { name: p.name }) : null, onclick: () => askUpdate(p) }, icon('up'), t('do_update')))));
+  // Updates waiting are in the title bar (renderUpdates)
 
   // The collection: a tile for each machine, its games in a window of their own
   // (Without any machine named in the registry: the games themselves)
@@ -1615,31 +1607,6 @@ function gameCard(p) {
       stageMeter(stage)));
   node.addEventListener('keydown', (e) => { if (e.key === 'Enter') openGame(p); });
   return node;
-}
-
-// What Nico is heading for: every game under one engine, and what that brings.
-// Said as a direction (the engine is being built), never as something done
-function renderEngine(all) {
-  const ENG_GAMES = 6;
-  const short = (p) => p.name.replace(/^Nico /, '').replace(/ Native$/, '');
-  const game = (p) => el('div', { class: 'eng-game' + (isSoon(p) ? ' soon' : ''), title: p.name },
-    iconClear(p) ? el('span', { class: 'side-art side-icon clear' }, iconPicture(p)) : el('span', { class: 'side-art side-icon', style: `background-image:${gradient(p)}` }, iconPicture(p)),
-    el('span', {}, short(p)), el('small', {}, hwName(p).replace(/^Sega /, '')));
-  const give = (key, when) => el('div', { class: 'eng-give' }, el('b', {}, t(key), el('em', {}, t(when))), el('span', {}, t(key + '_t')));
-  const pins = (cls) => el('div', { class: 'eng-pins ' + cls }, ...Array.from({ length: 9 }, () => el('i')));
-  $('eng-band').replaceChildren(
-    el('div', { class: 'eng-head' },
-      el('div', {},
-        el('div', { class: 'eng-over' }, el('i'), t('eng_over')),
-        el('h2', { class: 'eng-title' }, t('eng_title')),
-        el('p', { class: 'eng-sub' }, t('eng_sub'))),
-      el('button', { class: 'link-btn', onclick: () => show('about') }, t('eng_how') + ' →')),
-    el('div', { class: 'eng-flow' },
-      el('div', { class: 'eng-games', style: `--n:${Math.min(all.length, ENG_GAMES + 1)}` }, ...all.slice(0, ENG_GAMES).map(game),
-        all.length > ENG_GAMES ? el('div', { class: 'eng-game more' }, el('b', {}, t('eng_more', { n: all.length - ENG_GAMES }))) : null),
-      el('div', { class: 'eng-core' }, pins('t'), el('div', {}, el('b', {}, 'NICO'), el('span', {}, 'ENGINE')), pins('b')),
-      el('div', { class: 'eng-gives' }, give('eng_editor', 'eng_planned'), give('eng_mods', 'eng_planned'), give('eng_shared', 'eng_planned'), give('eng_new', 'eng_someday'))),
-    el('p', { class: 'eng-foot' }, t('eng_foot')));
 }
 
 // The sidebar: a search over every game, the games the user pinned (in their
@@ -3275,6 +3242,93 @@ function changelog({ head, title, from, to, entries, actions, all, ready, close 
   (box.querySelector('.btn.primary') || box.querySelector('.modal-actions .btn'))?.focus();
 }
 
+// ------------------------------------------------------------ updates, in the title bar
+// One button beside Feedback while something can be updated: the games with
+// an update waiting, and the launcher itself. With one, it opens what that
+// one brings; with more, a list of them, and each opens the same window.
+// "Update all" updates the games one after another
+let updQueue = [];        // ids of the games still to update after this one
+let updPop = null;
+const freshGames = () => listed().filter(hasUpdate);
+function renderUpdates() {
+  const games = freshGames();
+  const n = games.length + (selfUpdate ? 1 : 0);
+  const b = $('tb-updates');
+  b.hidden = !n;
+  if (!n) { closeUpdates(); return; }
+  const installing = selfUpdate && selfUpdate.installing;
+  $('tb-upd-label').textContent = installing || updQueue.length ? t('upd_busy') : t(n === 1 ? 'upd_one' : 'upd_label');
+  $('tb-upd-n').textContent = String(n);
+  b.disabled = !!installing;
+  b.setAttribute('aria-expanded', String(!!updPop));
+  if (updPop) fillUpdates();
+}
+function closeUpdates() {
+  if (!updPop) return;
+  updPop.remove();
+  updPop = null;
+  $('tb-updates').setAttribute('aria-expanded', 'false');
+}
+function openUpdates() {
+  if (updPop) { closeUpdates(); return; }
+  const games = freshGames();
+  if (games.length + (selfUpdate ? 1 : 0) === 1) { if (games.length) askUpdate(games[0]); else askLauncherUpdate(); return; }
+  updPop = el('div', { class: 'upd-pop', role: 'menu', 'aria-label': t('upd_title') });
+  document.body.append(updPop);
+  fillUpdates();
+  $('tb-updates').setAttribute('aria-expanded', 'true');
+}
+function fillUpdates() {
+  const games = freshGames();
+  const busy = !!snap.busy;
+  const row = (art, name, sub, from, to, go, cls = '') => el('button', { class: 'upd-row ' + cls, role: 'menuitem', onclick: () => { closeUpdates(); go(); } },
+    art, el('span', { class: 'nm' }, el('b', {}, name), sub ? el('small', {}, sub) : null),
+    to ? el('span', { class: 'vv' }, from ? `${from} → ${to}` : to) : null, el('span', { class: 'chev' }, icon('chevr')));
+  const items = games.map((p) => {
+    const from = Math.max(0, ...p.news.map((e) => e.number));
+    const to = p.new_entries.length ? p.new_entries[0].number : 0;
+    return row(iconClear(p) ? el('span', { class: 'side-art side-icon clear' }, iconPicture(p)) : el('span', { class: 'side-art side-icon', style: `background-image:${gradient(p)}` }, iconPicture(p)),
+      p.name, to ? p.new_entries[0].lines[0] || '' : t('upd_finish'), from && to ? 'v' + from : '', to ? 'v' + to : '', () => askUpdate(p),
+      snap.busy === p.id ? 'busy' : '');
+  });
+  if (selfUpdate) {
+    if (items.length) items.push(el('div', { class: 'upd-sep' }));
+    items.push(row(el('span', { class: 'mark' }), 'NicoLauncher ' + selfUpdate.version, t('upd_launcher'), 'v' + snap.version, 'v' + selfUpdate.version, () => askLauncherUpdate(), 'launcher'));
+  }
+  updPop.replaceChildren(
+    el('div', { class: 'upd-head' }, el('span', {}, t('upd_title')),
+      games.length > 1 ? el('button', { class: 'link-btn', disabled: busy || updQueue.length > 0, onclick: () => { closeUpdates(); updateAll(); } }, t('upd_all')) : null),
+    ...items);
+  // Under the button, its right edge on the button's; in the window's pixels
+  // turned into the page's own (the page is zoomed on big screens)
+  const r = $('tb-updates').getBoundingClientRect();
+  const m = updPop.getBoundingClientRect();
+  const z = m.width / updPop.offsetWidth || 1;
+  const left = Math.max(8, Math.min(r.right + 24 - m.width, window.innerWidth - m.width - 8));
+  updPop.style.left = left / z + 'px';
+  updPop.style.top = (r.bottom + 10) / z + 'px';
+  updPop.style.setProperty('--arrow', (r.left + r.width / 2 - left) / z + 'px');
+}
+document.addEventListener('pointerdown', (e) => { if (updPop && !updPop.contains(e.target) && !$('tb-updates').contains(e.target)) closeUpdates(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUpdates(); });
+
+// Every game with an update, one after another (a task runs one at a time).
+// A failed or cancelled one stops the rest
+function updateAll() {
+  const ids = freshGames().filter((p) => !p.running).map((p) => p.id);
+  if (!ids.length || snap.busy) return;
+  updQueue = ids.slice(1);
+  startTask(snap.projects.find((p) => p.id === ids[0]), 'update');
+}
+function nextInQueue(ok) {
+  if (!ok) { updQueue = []; render(); return; }
+  while (updQueue.length) {
+    const p = snap.projects.find((x) => x.id === updQueue.shift());
+    if (p && hasUpdate(p) && !p.running) { startTask(p, 'update'); return; }
+  }
+  render();
+}
+
 // Update pressed on a game: first what GitHub has that the installed copy
 // does not, and the user chooses. Without news to show (none newer, GitHub
 // not reached, or only an unfinished update to finish) Update rebuilds right
@@ -3364,15 +3418,7 @@ function render() {
   $('version').textContent = 'v' + snap.version + (snap.portable ? ' · ' + t('portable') : '');
   $('version').title = snap.portable || '';
   $('side-coffee').title = t('support_text');
-  $('self-update').hidden = !selfUpdate;
-  if (selfUpdate) {
-    // A card like the coffee one under it: what it is, and what a click does
-    $('self-update').replaceChildren(icon('up'), el('span', {},
-      selfUpdate.installing ? t('self_updating') : t('self_update', { v: selfUpdate.version }),
-      selfUpdate.installing ? null : el('small', {}, t('self_update_sub'))));
-    $('self-update').disabled = !!selfUpdate.installing || !!snap.busy;
-    $('self-update').title = selfUpdate.notes || '';
-  }
+  renderUpdates();
   noticeAchievements();
   renderAnnounce();
   noticeLauncherUpdate();
@@ -3425,7 +3471,7 @@ function showNews() {
 }
 
 for (const n of document.querySelectorAll('[data-icon]')) n.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[n.dataset.icon]}</svg>`;
-for (const n of document.querySelectorAll('.nav, .tb-btn')) n.addEventListener('click', () => show(n.dataset.view));
+for (const n of document.querySelectorAll('.nav, .tb-btn[data-view]')) n.addEventListener('click', () => show(n.dataset.view));
 for (const n of document.querySelectorAll('[data-url]')) n.addEventListener('click', () => openLink(n.dataset.url));
 $('back').addEventListener('click', goBack);
 $('first-run-pick').addEventListener('click', pickInstallRoot);
@@ -3434,7 +3480,7 @@ $('s-pick').addEventListener('click', pickInstallRoot);
 // A newer launcher, when its releases have one. Asked once at start; a failed
 // check (no connection) is not worth a message.
 let selfUpdate = null;
-$('self-update').addEventListener('click', () => askLauncherUpdate());
+$('tb-updates').addEventListener('click', (e) => { e.stopPropagation(); openUpdates(); });
 $('announce').addEventListener('click', () => openAnnouncements());
 $('lib-refresh').addEventListener('click', () => refresh());
 $('home-refresh').addEventListener('click', () => refresh());
@@ -3578,6 +3624,8 @@ T.event.listen('task', async ({ payload }) => {
     // The game can be played for the first time: say so, and offer a shortcut
     else if (payload.ok && finished.own && !finished.wasReady && p && p.state === 'ready') celebrate(p);
     else if (!payload.ok && finished.own && finished.fresh && finished.cancelled && p && p.state !== 'not_installed' && p.state !== 'ready') abandon(p);
+    // "Update all": the next game
+    if (finished.own && finished.action === 'update' && (updQueue.length || !payload.ok)) nextInQueue(payload.ok);
   }
 });
 

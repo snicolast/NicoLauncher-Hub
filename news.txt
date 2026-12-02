@@ -18,6 +18,11 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[33] 2026-12-02
+- Launcher 0.4.4: updates now wait in the top bar, beside Feedback. Click Updates to see every game with a new version, and the launcher itself, then pick one to read what is new and update it, or update them all one after another
+- Home is lighter: Nico Engine, still in development, is now a line in the header and a few tags, so the news and the collection come first
+- Renaming a game from the sidebar opens its box right beside the game on big screens too
+
 [32] 2026-12-02
 - Launcher 0.4.3: the Nico Engine box on Home keeps its shape at every window size, full screen included
 - A game's page now marks Library in the bar at the top, also when it is opened from the sidebar
