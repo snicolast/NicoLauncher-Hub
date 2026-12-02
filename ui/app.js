@@ -3353,7 +3353,9 @@ function render() {
   lang = STR[snap.language] ? snap.language : lang;
   document.documentElement.lang = lang;
   for (const n of document.querySelectorAll('[data-i18n]')) n.textContent = t(n.dataset.i18n);
-  for (const n of document.querySelectorAll('.nav, .tb-btn')) n.classList.toggle('on', n.dataset.view === view || (view === 'project' && n.dataset.view === cameFrom));
+  // A game's page belongs to the Library, wherever it was opened from (Back
+  // still returns there)
+  for (const n of document.querySelectorAll('.nav, .tb-btn')) n.classList.toggle('on', n.dataset.view === (view === 'project' ? 'library' : view));
   for (const v of ['home', 'about', 'library', 'roadmap', 'project', 'settings', 'credits', 'feedback']) $('view-' + v).hidden = v !== view;
   $('version').textContent = 'v' + snap.version + (snap.portable ? ' · ' + t('portable') : '');
   $('version').title = snap.portable || '';

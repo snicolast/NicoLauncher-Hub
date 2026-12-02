@@ -20,6 +20,7 @@
 
 [32] 2026-12-02
 - Launcher 0.4.3: the Nico Engine box on Home keeps its shape at every window size, full screen included
+- A game's page now marks Library in the bar at the top, also when it is opened from the sidebar
 - The installer no longer downloads WebView2 when your PC already has it, and if that download fails it finishes the install anyway
 
 [31] 2026-12-02
