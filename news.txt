@@ -18,6 +18,13 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[29] 2026-12-02
+- Launcher 0.4.0: a new look. Home now tells what the project is about, with the latest video, the collection grouped by the machine each game first ran on, and the newest news side by side
+- Each game's page has tabs: Overview with About the game, What's new, and Preservation, which shows what was kept from the original and what was rebuilt
+- New Roadmap page with the games to come and their stage. Follow one and the launcher tells you when it moves on
+- New About Nico page: how a recomp is made and the projects behind it. Feedback and Credits move to the top of the window
+- Nico SB is in the workshop: Speed Busters: American Highways, the 1998 PC racer, is being recompiled. It is the first PC game in the collection
+
 [28] 2026-11-28
 - Nico VC2 is out as an early preview: the 1995 arcade light-gun game Virtua Cop 2, recompiled to run natively on PC, with true widescreen, an HD HUD, light guns and two players
 - Open it in the Library, press Install and choose your own vcop2.zip
