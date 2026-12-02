@@ -67,14 +67,24 @@ project's `description`.
   "story": ["The first paragraph, shown larger.", "More paragraphs."],
   "plays": [{ "title": "Four stages", "text": "One line on it." }],
   "adds": [{ "title": "True widescreen", "text": "What the recomp adds." }],
-  "facts": [{ "label": "Controls", "value": "Wheel, pad, keyboard" }]
+  "facts": [{ "label": "Controls", "value": "Wheel, pad, keyboard" }],
+  "pc_edition": ["Steering wheel support"],
+  "store": { "name": "GOG", "url": "https://www.gog.com/en/game/..." }
 }
 ```
 
-- `plays`: how it plays, as cards (four read best).
-- `adds`: what the recomp adds to the original (three or six read best). Their
-  titles are also the "Rebuilt for today" list of the Preservation tab.
+- `plays`: how it plays, as cards. Launchers from 0.4.2 no longer show them.
+- `adds`: what the recomp adds to the original. Their titles are the "Rebuilt
+  for today" list of the Preservation tab (launchers before 0.4.2 also show
+  them as cards).
 - `facts`: more lines for "At a glance".
+- `pc_edition`: for a game from an arcade, what its PC Edition adds of its own
+  in the "Experience" box, after the lines every game has (true widescreen;
+  DLAA, DLSS and ray tracing) and before "And more…". The box shows on every
+  game whose `hardware` is not `pc`.
+- `store`: for a PC game, the shop that sells the original: "Get the game"
+  with a button to its page (only `https://` is opened). Arcade games have
+  none.
 
 The year on Home comes from `released` (or a year among the `tags`), the kind
 of game from `genre`.

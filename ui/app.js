@@ -116,6 +116,21 @@ const STR = {
     ph_configure: 'Preparing the build', ph_compile: 'Building the game. This is the long part: it takes a few minutes',
     ph_place: 'Putting the game in its place', ph_tests: 'Checking that everything came out right',
     ph_check_update: 'Looking for the new version', ph_pc_tools: 'Installing what this PC needs to build the game',
+    eng_over: 'Nico Engine · in development', eng_title: 'One engine. Every classic.',
+    eng_sub: 'Today each recomp runs on a core of its own. Nico Engine brings them all under one new engine, game by game, so every improvement reaches every game at once.',
+    eng_editor: 'Level editor', eng_editor_t: 'New stages and tracks for the games', eng_mods: 'Mods', eng_mods_t: 'One way to mod every game in the collection',
+    eng_shared: 'Shared upgrades', eng_shared_t: 'Graphics, speed and controls, improved once for all', eng_new: 'New games', eng_new_t: 'Original games in the same spirit, made on the engine',
+    eng_planned: 'Planned', eng_someday: 'Someday', eng_more: '+{n} more',
+    eng_foot: 'The games move onto the engine one at a time while it is built. No dates promised.', eng_how: 'How it works',
+    side_search: 'Search {n} games', side_pinned: 'Pinned', side_recent: 'Recently played', side_all: 'All {n} games',
+    side_pin_hint: 'Pin a game from its page to keep it here.', side_none: 'No game matches', side_fold: 'Show or hide',
+    side_drag: 'Drag to reorder', pin_on: 'Pin to the sidebar', pin_off: 'Unpin from the sidebar', pinned_done: '{name} is pinned to the sidebar',
+    xp_title: 'Experience', xp_arcade: 'Arcade Original', xp_pc: 'PC Edition', xp_default: 'Default',
+    xp_arcade_list: 'The game as it ran in the arcade|Coins, credits and attract mode|Settings of its own, kept apart',
+    xp_pc_list: 'True widescreen|DLAA, DLSS and ray tracing', xp_more: 'And more\u2026',
+    xp_note: 'Switch between them in the game’s options.',
+    get_title: 'Get the game', get_text: '{name} is built from your own copy of {game}. It is sold on {store}.',
+    get_btn: 'View on {store}', get_note: 'The launcher never downloads the game: you buy it there, then choose it here.',
     nav_home: 'Home', home_news: 'Latest news', side_games: 'Collection', details: 'Details',
     home_more: 'Show earlier news', home_video_watch: 'Watch on YouTube', home_video_play: 'Play here',
     video_blocked: 'This video can\'t be played inside the launcher.',
@@ -348,6 +363,21 @@ const STR = {
     ph_configure: 'Preparando el montaje', ph_compile: 'Montando el juego. Es la parte larga: tarda unos minutos',
     ph_place: 'Colocando el juego en su sitio', ph_tests: 'Comprobando que todo ha salido bien',
     ph_check_update: 'Buscando la versión nueva', ph_pc_tools: 'Instalando lo que este PC necesita para montar el juego',
+    eng_over: 'Nico Engine · en desarrollo', eng_title: 'Un motor. Todos los clásicos.',
+    eng_sub: 'Hoy cada recomp funciona con un núcleo propio. Nico Engine los reúne bajo un único motor nuevo, juego a juego, para que cada mejora llegue a todos los juegos a la vez.',
+    eng_editor: 'Editor de niveles', eng_editor_t: 'Escenarios y circuitos nuevos para los juegos', eng_mods: 'Mods', eng_mods_t: 'Una sola forma de modificar todos los juegos de la colección',
+    eng_shared: 'Mejoras compartidas', eng_shared_t: 'Gráficos, rendimiento y controles, mejorados una vez para todos', eng_new: 'Juegos nuevos', eng_new_t: 'Juegos originales con el mismo espíritu, hechos con el motor',
+    eng_planned: 'Previsto', eng_someday: 'Algún día', eng_more: '+{n} más',
+    eng_foot: 'Los juegos pasan al motor de uno en uno mientras se construye. Sin fechas prometidas.', eng_how: 'Cómo funciona',
+    side_search: 'Buscar en {n} juegos', side_pinned: 'Fijados', side_recent: 'Jugados hace poco', side_all: 'Los {n} juegos',
+    side_pin_hint: 'Fija un juego desde su página para tenerlo aquí.', side_none: 'Ningún juego coincide', side_fold: 'Mostrar u ocultar',
+    side_drag: 'Arrastra para ordenar', pin_on: 'Fijar en la barra lateral', pin_off: 'Quitar de la barra lateral', pinned_done: '{name} está fijado en la barra lateral',
+    xp_title: 'Experiencia', xp_arcade: 'Arcade Original', xp_pc: 'PC Edition', xp_default: 'Por defecto',
+    xp_arcade_list: 'El juego tal como era en el salón recreativo|Monedas, créditos y modo demostración|Sus propios ajustes, aparte',
+    xp_pc_list: 'Pantalla ancha de verdad|DLAA, DLSS y trazado de rayos', xp_more: 'Y más\u2026',
+    xp_note: 'Se cambia en las opciones del juego.',
+    get_title: 'Consigue el juego', get_text: '{name} se construye con tu propia copia de {game}. Se vende en {store}.',
+    get_btn: 'Ver en {store}', get_note: 'El launcher nunca descarga el juego: lo compras allí y luego lo eliges aquí.',
     nav_home: 'Inicio', home_news: 'Últimas noticias', side_games: 'Colección', details: 'Ver detalles',
     home_more: 'Ver noticias anteriores', home_video_watch: 'Ver en YouTube', home_video_play: 'Reproducir aquí',
     video_blocked: 'Este vídeo no se puede ver dentro del launcher.',
@@ -531,6 +561,8 @@ const ICONS = {
   inbox: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
   scale: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  pin: '<path d="M9 3h6l-1 6 3.5 3.5h-11L10 9z"/><path d="M12 12.5V21"/>',
+  chevd: '<path d="M6 9l6 6 6-6"/>',
   external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
 };
 const icon = (name) => {
@@ -1469,6 +1501,8 @@ function renderHome() {
     boards ? stat(boards, 'stat_boards') : null,
     el('div', { class: 'stat' }, el('b', {}, t('stat_bytes_n')), el('span', {}, t('stat_bytes')))].filter(Boolean));
 
+  renderEngine(all);
+
   // The author's newest video: rebuilt only when it is another one. Without
   // one (no connection) the card keeps only the link to the channel
   const video = snap.latest_video;
@@ -1579,30 +1613,184 @@ function gameCard(p) {
   return node;
 }
 
-// The sidebar's shortcuts, grouped by machine like Home. Each with a "..."
-// that shows on hover: a quick rename
-function renderSide() {
-  const row = (p) => {
-    if (isSoon(p)) return el('div', { class: 'side-row soon' },
-      el('button', { class: 'side-game soon' + (view === 'project' && current === p.id ? ' on' : ''), title: `${p.name} · ${soonText(p)}`, onclick: () => openProject(p.id) },
+// What Nico is heading for: every game under one engine, and what that brings.
+// Said as a direction (the engine is being built), never as something done
+function renderEngine(all) {
+  const ENG_GAMES = 6;
+  const short = (p) => p.name.replace(/^Nico /, '').replace(/ Native$/, '');
+  const game = (p) => el('div', { class: 'eng-game' + (isSoon(p) ? ' soon' : ''), title: p.name },
+    iconClear(p) ? el('span', { class: 'side-art side-icon clear' }, iconPicture(p)) : el('span', { class: 'side-art side-icon', style: `background-image:${gradient(p)}` }, iconPicture(p)),
+    el('span', {}, short(p)), el('small', {}, hwName(p).replace(/^Sega /, '')));
+  const give = (key, when) => el('div', { class: 'eng-give' }, el('b', {}, t(key), el('em', {}, t(when))), el('span', {}, t(key + '_t')));
+  const pins = (cls) => el('div', { class: 'eng-pins ' + cls }, ...Array.from({ length: 9 }, () => el('i')));
+  $('eng-band').replaceChildren(
+    el('div', { class: 'eng-head' },
+      el('div', {},
+        el('div', { class: 'eng-over' }, el('i'), t('eng_over')),
+        el('h2', { class: 'eng-title' }, t('eng_title')),
+        el('p', { class: 'eng-sub' }, t('eng_sub'))),
+      el('button', { class: 'link-btn', onclick: () => show('about') }, t('eng_how') + ' →')),
+    el('div', { class: 'eng-flow' },
+      el('div', { class: 'eng-games' }, ...all.slice(0, ENG_GAMES).map(game),
+        all.length > ENG_GAMES ? el('div', { class: 'eng-game more' }, el('b', {}, t('eng_more', { n: all.length - ENG_GAMES }))) : null),
+      el('div', { class: 'eng-core' }, pins('t'), el('div', {}, el('b', {}, 'NICO'), el('span', {}, 'ENGINE')), pins('b')),
+      el('div', { class: 'eng-gives' }, give('eng_editor', 'eng_planned'), give('eng_mods', 'eng_planned'), give('eng_shared', 'eng_planned'), give('eng_new', 'eng_someday'))),
+    el('p', { class: 'eng-foot' }, t('eng_foot')));
+}
+
+// The sidebar: a search over every game, the games the user pinned (in their
+// own order, moved by dragging) and the ones played last. The whole
+// collection is in the Library, so the sidebar stays as short with forty
+// games as with four. Each part folds away. A game has a "..." on hover: a
+// quick rename
+const allGames = () => [...listed(), ...teasers()];
+// Until the user pins, unpins or moves one, the installed games are pinned
+// (or, before any is, the first few of the collection)
+function pinnedIds() {
+  if (snap.pinned) return snap.pinned;
+  const games = listed();
+  const mine = games.filter((p) => p.state !== 'not_installed');
+  return (mine.length ? mine : games.slice(0, 6)).map((p) => p.id);
+}
+const isPinned = (g) => pinnedIds().includes(g.id);
+async function setPinned(g, on) {
+  const ids = pinnedIds().filter((id) => id !== g.id);
+  if (on) ids.push(g.id);
+  const s = await update('set_pinned', { ids });
+  if (s && on) toast(t('pinned_done', { name: g.name }), true);
+}
+
+let sideQuery = '';
+let sideDrag = null;      // a pinned game being moved
+let sideDragged = false;  // a move just ended: the click that follows is not one
+
+function sideRow(p, movable) {
+  if (isSoon(p)) {
+    const node = el('div', { class: 'side-row soon', 'data-id': p.id },
+      el('button', { class: 'side-game soon' + (view === 'project' && current === p.id ? ' on' : ''), title: `${p.name} · ${soonText(p)}`, onclick: () => { if (!sideDragged) openProject(p.id); } },
         el('span', { class: 'side-art side-icon', style: `background-image:${gradient(p)}` }, iconPicture(p)),
         el('span', { class: 'side-name' }, p.name),
         el('span', { class: 'side-soon' }, t('wip_short'))));
-    const more = el('button', { class: 'side-more', title: t('m_rename'), 'aria-label': t('m_rename') }, el('span'), el('span'), el('span'));
-    more.addEventListener('click', (e) => { e.stopPropagation(); quickRename(p, more); });
-    return el('div', { class: 'side-row' + (renaming === p.id ? ' renaming' : '') },
-      el('button', { class: 'side-game' + (view === 'project' && current === p.id ? ' on' : ''), title: p.name, onclick: () => openGame(p) },
-        iconClear(p) ? el('span', { class: 'side-art side-icon clear' }, iconPicture(p))
-          : el('span', { class: 'side-art side-icon', style: `background-image:${gradient(p)}` }, iconPicture(p)),
-        el('span', { class: 'side-name' }, p.name.replace(/ Native$/, '')),
-        previewFlag(p, 'side-soon'),
-        el('span', { class: 'dot ' + (snap.busy === p.id ? 'busy' : p.running ? 'playing' : hasUpdate(p) ? 'fresh' : p.state) })),
-      more);
-  };
-  const groups = byHardware([...listed(), ...teasers()]);
-  const plain = groups.length < 2 && !(groups[0] && groups[0].key);
-  $('side-games').replaceChildren(...groups.flatMap((g) => [plain ? null : el('div', { class: 'side-hw' }, groupName(g)), ...g.items.map(row)].filter(Boolean)));
+    if (movable) node.addEventListener('pointerdown', (e) => startSideDrag(e, node));
+    return node;
+  }
+  const more = el('button', { class: 'side-more', title: t('m_rename'), 'aria-label': t('m_rename') }, el('span'), el('span'), el('span'));
+  more.addEventListener('click', (e) => { e.stopPropagation(); quickRename(p, more); });
+  more.addEventListener('pointerdown', (e) => e.stopPropagation());
+  const node = el('div', { class: 'side-row' + (renaming === p.id ? ' renaming' : ''), 'data-id': p.id },
+    el('button', { class: 'side-game' + (view === 'project' && current === p.id ? ' on' : ''), title: p.name, onclick: () => { if (!sideDragged) openGame(p); } },
+      iconClear(p) ? el('span', { class: 'side-art side-icon clear' }, iconPicture(p))
+        : el('span', { class: 'side-art side-icon', style: `background-image:${gradient(p)}` }, iconPicture(p)),
+      el('span', { class: 'side-name' }, p.name.replace(/ Native$/, '')),
+      previewFlag(p, 'side-soon'),
+      el('span', { class: 'dot ' + (snap.busy === p.id ? 'busy' : p.running ? 'playing' : hasUpdate(p) ? 'fresh' : p.state) })),
+    more);
+  if (movable) node.addEventListener('pointerdown', (e) => startSideDrag(e, node));
+  return node;
 }
+
+function sidePart(key, title, count, rows, extra) {
+  const open = !(snap.side_closed || []).includes(key);
+  const toggle = () => {
+    const closed = (snap.side_closed || []).filter((k) => k !== key);
+    if (open) closed.push(key);
+    update('set_side_closed', { ids: closed });
+  };
+  return el('section', { class: 'side-part' + (open ? '' : ' closed'), 'data-part': key },
+    el('button', { class: 'side-head', 'aria-expanded': String(open), title: t('side_fold'), onclick: toggle },
+      el('span', {}, title), count != null ? el('small', {}, String(count)) : null, icon('chevd')),
+    open ? el('div', { class: 'side-list' + (extra ? ' ' + extra : '') }, ...rows) : null);
+}
+
+function renderSide() {
+  if (sideDrag) return;   // the rows stay as they are under the pointer
+  const games = allGames();
+  const search = $('side-search');
+  search.placeholder = t('side_search', { n: games.length });
+  search.setAttribute('aria-label', search.placeholder);
+  const parts = [];
+  const q = sideQuery.trim().toLowerCase();
+  if (q) {
+    // Searching: every game whose name (or the original's) has the words
+    const hits = games.filter((g) => [g.name, g.default_name, g.about?.original].some((x) => x && x.toLowerCase().includes(q)));
+    parts.push(el('div', { class: 'side-list hits' }, ...(hits.length ? hits.map((g) => sideRow(g, false)) : [el('p', { class: 'side-empty' }, t('side_none'))])));
+  } else {
+    const pinned = pinnedIds().map((id) => games.find((g) => g.id === id)).filter(Boolean);
+    parts.push(sidePart('pinned', t('side_pinned'), pinned.length,
+      pinned.length ? pinned.map((g) => sideRow(g, pinned.length > 1)) : [el('p', { class: 'side-empty' }, t('side_pin_hint'))], pinned.length > 1 ? 'movable' : ''));
+    const recent = listed().filter((p) => p.last_played && !pinned.includes(p)).sort((a, b) => b.last_played - a.last_played).slice(0, 4);
+    if (recent.length) parts.push(sidePart('recent', t('side_recent'), null, recent.map((g) => sideRow(g, false))));
+  }
+  parts.push(el('button', { class: 'side-all' + (view === 'library' ? ' on' : ''), onclick: () => show('library') },
+    el('b', {}, t('side_all', { n: games.length })), el('span', {}, t('nav_library'), icon('chevr'))));
+  $('side-games').replaceChildren(...parts);
+}
+
+// A pinned game is moved up or down with the pointer (not the browser's drag
+// and drop: the window takes that for dropping files); letting go keeps the
+// order
+function startSideDrag(e, node) {
+  if (e.button !== 0) return;
+  const list = node.parentElement;
+  const startY = e.clientY;
+  const zoom = node.getBoundingClientRect().height / node.offsetHeight || 1;
+  let moved = false;
+  const rows = () => [...list.children];
+  const move = (ev) => {
+    const dy = ev.clientY - startY;
+    if (!moved) {
+      if (Math.abs(dy) < 5) return;
+      moved = true;
+      sideDrag = { node };
+      node.classList.add('dragging');
+      list.classList.add('sorting');
+      try { node.setPointerCapture(e.pointerId); } catch {}
+    }
+    // Where the pointer is among the others: the row goes there
+    const others = rows().filter((r) => r !== node);
+    const y = ev.clientY;
+    let before = null;
+    for (const r of others) { const b = r.getBoundingClientRect(); if (y < b.top + b.height / 2) { before = r; break; } }
+    const at = (r) => r.getBoundingClientRect().top;
+    const was = new Map(others.map((r) => [r, at(r)]));
+    if (before !== node.nextSibling) {
+      const base = at(node);
+      list.insertBefore(node, before);
+      node.dataset.shift = String((Number(node.dataset.shift) || 0) + (at(node) - base));
+      for (const r of others) {
+        const d = was.get(r) - at(r);
+        if (d) r.animate([{ transform: `translateY(${d / zoom}px)` }, { transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      }
+    }
+    node.style.transform = `translateY(${(dy - (Number(node.dataset.shift) || 0)) / zoom}px)`;
+  };
+  const up = () => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+    if (!moved) return;
+    node.classList.remove('dragging');
+    list.classList.remove('sorting');
+    node.style.transform = '';
+    delete node.dataset.shift;
+    sideDrag = null;
+    sideDragged = true;
+    setTimeout(() => { sideDragged = false; }, 0);
+    // The ones on screen in their new order; pinned games that are hidden
+    // keep their place at the end
+    const shown = rows().map((r) => r.dataset.id);
+    update('set_pinned', { ids: [...shown, ...pinnedIds().filter((id) => !shown.includes(id))] });
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+}
+
+$('side-search').addEventListener('input', (e) => { sideQuery = e.target.value; renderSide(); });
+$('side-search').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { e.target.value = sideQuery = ''; renderSide(); e.target.blur(); }
+  if (e.key === 'Enter') $('side-games').querySelector('.hits .side-game')?.click();
+});
 
 // ------------------------------------------------------------ news on Home
 // Every update of every game and of the launcher, by day
@@ -2027,7 +2215,7 @@ function renderProject() {
   // Everything else one does with a game is in the menu behind the gear
   manageButton.title = t('manage');
   manageButton.setAttribute('aria-label', t('manage'));
-  actions.push(manageButton);
+  actions.push(pinButton(p), manageButton);
   $('p-actions').replaceChildren(...actions);
   if (manageMenu) {
     if (manageMenu.project === p.id) fillManageMenu(p); else closeManageMenu();
@@ -2104,12 +2292,27 @@ function renderOverview(g, soon) {
   const about = g.about || {};
   const story = about.story && about.story.length ? about.story : [g.description].filter(Boolean);
   $('p-story').replaceChildren(...story.map((x, i) => el('p', { class: i === 0 && story.length > 1 ? 'lead' : '' }, x)));
-  const points = (box, block, list) => {
-    $(block).hidden = !list || !list.length;
-    $(box).replaceChildren(...(list || []).map((x) => el('div', {}, el('b', {}, x.title), x.text ? el('span', {}, x.text) : null)));
-  };
-  points('p-plays', 'p-plays-block', about.plays);
-  points('p-adds', 'p-adds-block', about.adds);
+  // A game from an arcade comes in two experiences, the arcade's and the PC
+  // Edition: the first lines are the same for every game, then its own
+  const arcade = !soon && g.hardware && g.hardware !== 'pc';
+  $('p-xp-block').hidden = !arcade;
+  if (arcade) {
+    const list = (items) => el('ul', {}, ...items.map((x) => el('li', {}, x)));
+    $('p-xp').replaceChildren(
+      el('div', {}, el('b', {}, t('xp_arcade')), list(t('xp_arcade_list').split('|'))),
+      el('div', { class: 'on' }, el('b', {}, t('xp_pc'), el('em', {}, t('xp_default'))),
+        list([...t('xp_pc_list').split('|'), ...(about.pc_edition || [])]), el('span', { class: 'xp-more' }, t('xp_more'))),
+      el('p', { class: 'xp-note' }, t('xp_note')));
+  }
+  // A PC game: where to buy the original (the launcher never downloads it)
+  const store = about.store;
+  $('p-get-block').hidden = !store;
+  if (store) {
+    $('p-get').replaceChildren(
+      el('p', {}, t('get_text', { name: g.name, game: about.original || g.name, store: store.name })),
+      el('button', { class: 'btn primary', onclick: () => openLink(store.url) }, el('span', {}, t('get_btn', { store: store.name })), icon('external')),
+      el('small', {}, t('get_note')));
+  }
   const facts = [
     ['g_original', about.original], ['g_released', about.released], ['g_genre', about.genre],
     ['g_hardware', [hwName(g), hwOf(g)?.cpu].filter(Boolean).join(' · ')],
@@ -2156,7 +2359,7 @@ function renderRecord(p) {
 // where it is on its way
 function renderTeaser(s) {
   closeManageMenu();
-  $('p-actions').replaceChildren(soonBadge(s, 'lg'));
+  $('p-actions').replaceChildren(soonBadge(s, 'lg'), pinButton(s));
   $('p-status').replaceChildren();
   $('p-note').hidden = true;
   $('p-ach-strip').hidden = true;
@@ -2167,6 +2370,13 @@ function renderTeaser(s) {
     s.progress != null ? el('div', { class: 'rm-bar' }, el('i', { style: `width:${s.progress}%` })) : null,
     el('p', { class: 'dim' }, t('soon_note')),
     el('button', { class: 'link-btn', onclick: () => show('roadmap') }, t('nav_roadmap') + ' →')].filter(Boolean));
+}
+
+// Pins the game to the sidebar, or takes it off
+function pinButton(g) {
+  const on = isPinned(g);
+  const label = t(on ? 'pin_off' : 'pin_on');
+  return el('button', { class: 'btn lg icon-only pin' + (on ? ' on' : ''), title: label, 'aria-label': label, 'aria-pressed': String(on), onclick: () => setPinned(g, !on) }, icon('pin'));
 }
 
 // ------------------------------------------------------------ game menu
@@ -3144,10 +3354,6 @@ function render() {
   document.documentElement.lang = lang;
   for (const n of document.querySelectorAll('[data-i18n]')) n.textContent = t(n.dataset.i18n);
   for (const n of document.querySelectorAll('.nav, .tb-btn')) n.classList.toggle('on', n.dataset.view === view || (view === 'project' && n.dataset.view === cameFrom));
-  // The highlight of the sidebar slides to the page that is open
-  const on = document.querySelector('.nav.on');
-  $('nav-pill').hidden = !on;
-  if (on) { $('nav-pill').style.transform = `translateY(${on.offsetTop}px)`; $('nav-pill').style.height = on.offsetHeight + 'px'; }
   for (const v of ['home', 'about', 'library', 'roadmap', 'project', 'settings', 'credits', 'feedback']) $('view-' + v).hidden = v !== view;
   $('version').textContent = 'v' + snap.version + (snap.portable ? ' · ' + t('portable') : '');
   $('version').title = snap.portable || '';

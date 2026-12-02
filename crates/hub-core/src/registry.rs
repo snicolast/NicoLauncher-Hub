@@ -82,6 +82,39 @@ pub struct About {
     /// More lines for "At a glance" ("Stages": "Desert, Mountain...").
     #[serde(default)]
     pub facts: Vec<Fact>,
+    /// What this game's PC Edition adds of its own, after the lines every
+    /// game has ("Steering wheel support").
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pc_edition: Vec<String>,
+    /// Where to buy the original, for a PC game: "Get the game" on its page.
+    /// Arcade games have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub store: Option<Store>,
+}
+
+/// A shop that sells the original game.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Store {
+    /// The shop's name, as on the button ("GOG").
+    pub name: String,
+    /// The game's page in the shop; only https:// is opened.
+    pub url: String,
+}
+
+impl About {
+    /// As shown on a game's page: a shop the launcher may not open is left out.
+    pub fn checked(mut self) -> Self {
+        self.store = self.store.filter(|s| s.link().is_some());
+        self
+    }
+}
+
+impl Store {
+    /// The address, when it is a web address the launcher may open.
+    pub fn link(&self) -> Option<&str> {
+        let u = self.url.trim();
+        (u.starts_with("https://") && u.len() > 8 && !self.name.trim().is_empty()).then_some(u)
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -694,7 +727,12 @@ mod tests {
         assert_eq!((a.hardware.as_deref(), a.stage.as_deref()), (Some("model3"), Some("polished")));
         let about = a.about.as_ref().unwrap();
         assert_eq!((about.story.len(), about.plays[0].title.as_str(), about.facts[0].value.as_str()), (2, "Four stages", "4"));
-        assert!(about.adds.is_empty() && about.original.is_empty());
+        assert!(about.adds.is_empty() && about.original.is_empty() && about.store.is_none());
+        // A shop for a PC game, and one that is not a web address
+        let shop = |url: &str| Registry::parse(&format!(r#"{{"schema":1,"projects":[],"coming_soon":[{{"id":"b","name":"B","about":{{"store":{{"name":"GOG","url":"{url}"}}}}}}]}}"#)).unwrap();
+        let good = shop("https://www.gog.com/en/game/x").coming_soon[0].about.clone().unwrap().checked();
+        assert_eq!(good.store.unwrap().name, "GOG");
+        assert!(shop("file:///C:/x.exe").coming_soon[0].about.clone().unwrap().checked().store.is_none());
         // A board that is not listed is kept: the game gets a tile of its own
         assert_eq!(reg.coming_soon[0].progress, Some(40));
         assert!(Registry::parse(r#"{"schema":1,"projects":[],"coming_soon":[{"id":"b","name":"B","progress":101}]}"#).is_err());

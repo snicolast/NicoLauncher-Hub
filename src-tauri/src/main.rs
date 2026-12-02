@@ -94,6 +94,10 @@ struct Snapshot {
     hardware: Vec<Hardware>,
     /// Games the user follows on the roadmap, with the stage last seen.
     follow: BTreeMap<String, String>,
+    /// The games pinned to the sidebar, in order; None until the user chose.
+    pinned: Option<Vec<String>>,
+    /// The parts of the sidebar the user folded.
+    side_closed: Vec<String>,
     /// The author's mailbox is known: ideas and messages can be sent.
     feedback_inbox: bool,
     /// Messages kept until the mailbox answers again.
@@ -309,7 +313,7 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                 hardware: p.hardware.clone(),
                 stage: p.stage().to_string(),
                 nico_engine: p.nico_engine,
-                about: p.about.clone(),
+                about: p.about.clone().map(About::checked),
                 dir,
                 input,
                 state,
@@ -369,11 +373,13 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                 note: t.note.clone().filter(|n| !n.trim().is_empty()),
                 progress: t.progress,
                 updated: t.updated.clone(),
-                about: t.about.clone(),
+                about: t.about.clone().map(About::checked),
             })
             .collect(),
         hardware: registry.hardware.clone(),
         follow: config.follow.clone(),
+        pinned: config.pinned.clone(),
+        side_closed: config.side_closed.clone(),
         feedback_inbox: registry.inbox().is_some(),
         feedback_outbox: feedback::waiting(&feedback::file_next_to(&hub.places.config)),
         feedback_sent: feedback::sent(&feedback::file_next_to(&hub.places.config)),
@@ -775,6 +781,22 @@ fn set_library_order(hub: tauri::State<Hub>, ids: Vec<String>) -> Result<Snapsho
         c.order = ids;
         c.sort = Sort::Custom;
     })?;
+    Ok(snapshot_of(&hub))
+}
+
+/// The games pinned to the sidebar, by id, in the user's order.
+#[tauri::command]
+fn set_pinned(hub: tauri::State<Hub>, ids: Vec<String>) -> Result<Snapshot, String> {
+    let mut seen = std::collections::HashSet::new();
+    let ids = ids.into_iter().filter(|id| !id.is_empty() && seen.insert(id.clone())).collect();
+    change_config(&hub, |c| c.pinned = Some(ids))?;
+    Ok(snapshot_of(&hub))
+}
+
+/// The parts of the sidebar the user folded.
+#[tauri::command]
+fn set_side_closed(hub: tauri::State<Hub>, ids: Vec<String>) -> Result<Snapshot, String> {
+    change_config(&hub, |c| c.side_closed = ids)?;
     Ok(snapshot_of(&hub))
 }
 
@@ -1234,6 +1256,8 @@ fn main() {
             set_follow,
             set_library_sort,
             set_library_order,
+            set_pinned,
+            set_side_closed,
             prepare_art,
             set_project_art,
             discard_art,

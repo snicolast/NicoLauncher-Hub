@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/home.jpg" alt="Nico Launcher's Home: the collection by original machine, the latest video and the news" width="900">
+  <img src="docs/img/home.jpg" alt="Nico Launcher's Home: what Nico is, the latest video and Nico Engine, with your pinned games on the left" width="900">
 </p>
 
 ## How to play
@@ -31,6 +31,8 @@
 
 Updates are one click: an **Update** button shows up when a game has something new, and the launcher updates itself.
 
+Pin the games you play to the sidebar with the pin beside a game's gear, and drag them into your own order.
+
 ## The collection
 
 Grouped by the machine each game first ran on.
@@ -39,7 +41,7 @@ Grouped by the machine each game first ran on.
 | --- | --- | --- |
 | **Sega Model 3** | | |
 | [Nico SWT](https://github.com/snicolast/StarWarsTrilogyNative) | Star Wars Trilogy Arcade (1998) | Polished |
-| [Nico TLW](https://github.com/snicolast/LostWorldNative) | The Lost World: Jurassic Park (1997) | Playable |
+| [Nico TLW](https://github.com/snicolast/LostWorldNative) | The Lost World: Jurassic Park (1997) | Polished |
 | [Nico SR2](https://github.com/snicolast/SegaRally2Native) | Sega Rally 2 (1998) | Polished |
 | **Sega Model 2** | | |
 | [Nico VC2](https://github.com/snicolast/nicovc2) | Virtua Cop 2 (1995) | Preview |
@@ -50,14 +52,18 @@ Every game is an unofficial recomp. Follow the ones still to come on the launche
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/game.jpg" alt="A game's page: About the game, At a glance, What's new and Preservation"></td>
+    <td width="50%"><img src="docs/img/game.jpg" alt="A game's page: About the game, the Experience box, What's new and Preservation"></td>
     <td width="50%"><img src="docs/img/roadmap.jpg" alt="The Roadmap: the games to come and their stage"></td>
   </tr>
   <tr>
-    <td align="center">Each game's page: what it was, what Nico adds, its news and its preservation record</td>
+    <td align="center">Each game's page: what it was, Arcade Original or PC Edition, its news and its preservation record</td>
     <td align="center">The Roadmap: what is on the way, and how far along it is</td>
   </tr>
 </table>
+
+## Where Nico is heading
+
+Today each recomp runs on a core of its own. **Nico Engine**, still in development, will bring them all under one new engine, game by game, so every improvement reaches every game at once: a level editor, mods, shared upgrades and, someday, new games in the same spirit. No dates promised.
 
 ## You need
 
