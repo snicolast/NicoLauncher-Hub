@@ -15,8 +15,17 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/home.jpg" alt="Nico Launcher's Home: what Nico is, the latest video and Nico Engine, with your pinned games on the left" width="900">
+  <img src="docs/img/home.jpg" alt="Nico Launcher's Home: what Nico is, the latest video, the collection and the news, with your games on the left and updates at the top" width="900">
 </p>
+
+## The mission
+
+Classic 3D games are disappearing with the machines they ran on. Arcade boards wear out and are hard to find, and old PC games stop working on new versions of Windows. Nico keeps them playable on today's PCs, as native programs, without emulation.
+
+- **Preserve the original.** Each game's own code, recompiled to run directly on PC, so it plays the way it did. For the arcade games, Arcade Original keeps them exactly as they ran in the arcade.
+- **Rebuild it for today.** PC Edition adds true widescreen, high resolutions, DLAA, DLSS and ray tracing, and support for wheels, light guns and flight sticks.
+- **Never ship the game.** 0 bytes of game data come with Nico. You bring your own copy, and the launcher builds the game on your PC.
+- **One engine for all of them, next.** Today each recomp runs on a core of its own. **Nico Engine**, still in development, will bring them under one engine, game by game, so every improvement reaches every game at once: a level editor, mods, shared upgrades and, someday, new games in the same spirit. No dates promised.
 
 ## How to play
 
@@ -29,7 +38,7 @@
 5. **Wait** a few minutes while it builds the game on your PC.
 6. Press **Play**.
 
-Updates are one click: an **Update** button shows up when a game has something new, and the launcher updates itself.
+Updates are one click: when a game or the launcher has a new version, **Updates** shows up at the top of the window. Read what is new and update, one at a time or all at once.
 
 Pin the games you play to the sidebar with the pin beside a game's gear, and drag them into your own order.
 
@@ -61,10 +70,6 @@ Every game is an unofficial recomp. Follow the ones still to come on the launche
   </tr>
 </table>
 
-## Where Nico is heading
-
-Today each recomp runs on a core of its own. **Nico Engine**, still in development, will bring them all under one new engine, game by game, so every improvement reaches every game at once: a level editor, mods, shared upgrades and, someday, new games in the same spirit. No dates promised.
-
 ## You need
 
 - Windows 10 or 11 (64-bit), internet and a few GB free.
@@ -75,7 +80,6 @@ Nothing else: no Visual Studio, no Python. The launcher brings its own tools.
 ## Good to know
 
 - **0 bytes of game data shipped.** Each game is built on your PC from its source code and your own copy. Built games can't be shared.
-- **Not an emulator.** The original code, translated to C++ and running directly on PC.
 - **Free, forever.** There is an optional **Buy me a coffee** button in the sidebar; it gets you nothing extra.
 - **Unofficial fan projects**, not affiliated with the owners of the original games, with no obligation of support.
 
