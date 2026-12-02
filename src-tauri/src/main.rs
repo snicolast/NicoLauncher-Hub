@@ -1162,6 +1162,13 @@ fn built(p: &Project, dir: &std::path::Path, log: &mut dyn FnMut(&str)) {
 }
 
 fn main() {
+    // Asked by the installer (src-tauri/windows/hooks.nsh) when the registry
+    // does not show WebView2: it is only downloaded if the launcher cannot
+    // find it either
+    #[cfg(windows)]
+    if std::env::args().nth(1).as_deref() == Some("--has-webview2") {
+        std::process::exit(if tauri::webview_version().is_ok() { 0 } else { 1 });
+    }
     // Without WebView2 there is no window to show anything in. Tauri's own
     // message sends people to a page where most downloads install nothing:
     // this one names the right one (hub-core webview.rs).
