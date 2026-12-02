@@ -56,6 +56,9 @@ pub struct Issue {
     /// When you last opened it from the panel.
     #[serde(default)]
     pub seen: u64,
+    /// When it was closed (0 while open).
+    #[serde(default)]
+    pub closed: u64,
 }
 
 impl Issue {
@@ -97,8 +100,53 @@ pub struct RepoState {
     pub etag: Option<(String, String)>,
 }
 
+/// What the repository's page says: stars, forks, watchers, the latest
+/// release and how often its files were downloaded. Asked once an hour.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RepoInfo {
+    #[serde(default)]
+    pub stars: u64,
+    #[serde(default)]
+    pub forks: u64,
+    #[serde(default)]
+    pub watchers: u64,
+    #[serde(default)]
+    pub description: String,
+    /// The last push to any branch.
+    #[serde(default)]
+    pub pushed: u64,
+    #[serde(default)]
+    pub release: Option<Release>,
+    /// Downloads of every file of every release.
+    #[serde(default)]
+    pub downloads: u64,
+    #[serde(default)]
+    pub checked: u64,
+    /// Stars per day (day number, stars), for "+3 this week". 120 days.
+    #[serde(default)]
+    pub stars_log: Vec<(u64, u64)>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Release {
+    pub tag: String,
+    pub at: u64,
+    pub url: String,
+    pub downloads: u64,
+}
+
+impl RepoInfo {
+    /// Stars gained in the last `days` days, once there is a count that old.
+    pub fn stars_since(&self, days: u64) -> Option<i64> {
+        let today = crate::now() / 86400;
+        self.stars_log.iter().rev().find(|(d, _)| *d + days <= today).map(|(_, s)| self.stars as i64 - *s as i64)
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Book {
+    #[serde(default)]
+    pub info: BTreeMap<String, RepoInfo>,
     #[serde(default)]
     pub issues: BTreeMap<String, Issue>,
     #[serde(default)]
@@ -203,6 +251,7 @@ impl Tracker {
 /// Asks GitHub every few minutes, or when the panel's Check now is pressed.
 pub fn run(t: Arc<Tracker>, wake: mpsc::Receiver<()>, ntfy: Option<Ntfy>, log: impl Fn(String) + Clone + Send + 'static) {
     let client = Client { api: t.cfg.api.trim_end_matches('/').to_string(), token: t.token().map(String::from) };
+    let mut forced = true;
     loop {
         t.busy.store(true, Ordering::Relaxed);
         let mut work = t.book.lock().unwrap().clone();
@@ -224,6 +273,16 @@ pub fn run(t: Arc<Tracker>, wake: mpsc::Receiver<()>, ntfy: Option<Ntfy>, log: i
                     error = Some(format!("{name}: {e}"));
                 }
             }
+            let old = work.info.get(&r.repo).cloned().unwrap_or_default();
+            if forced || crate::now() >= old.checked + 3600 {
+                match repo_info(&client, &r.repo, old) {
+                    Ok(info) => {
+                        work.info.insert(r.repo.clone(), info);
+                    }
+                    Err(Fail::Other(e)) => log(format!("github {} page: {e}", r.repo)),
+                    Err(Fail::Limited(_)) => break,
+                }
+            }
         }
         work.checked = crate::now();
         work.error = error;
@@ -242,7 +301,7 @@ pub fn run(t: Arc<Tracker>, wake: mpsc::Receiver<()>, ntfy: Option<Ntfy>, log: i
         if let (Some(n), true, false) = (&ntfy, t.cfg.notify, notices.is_empty()) {
             crate::notify::github(n.clone(), notices, log.clone());
         }
-        let _ = wake.recv_timeout(Duration::from_secs(wait));
+        forced = wake.recv_timeout(Duration::from_secs(wait)).is_ok();
         while wake.try_recv().is_ok() {}
     }
 }
@@ -395,7 +454,45 @@ pub fn parse_issue(repo: &str, v: &Value) -> Option<Issue> {
         labels: v["labels"].as_array().map(|a| a.iter().filter_map(|l| l["name"].as_str().map(String::from)).collect()).unwrap_or_default(),
         text: snippet(v["body"].as_str().unwrap_or("")),
         seen: 0,
+        closed: v["closed_at"].as_str().map(parse_time).unwrap_or(0),
     })
+}
+
+/// The repository's page and its releases.
+fn repo_info(c: &Client, repo: &str, old: RepoInfo) -> Result<RepoInfo, Fail> {
+    let Got::Fresh { body: v, .. } = c.get(&format!("/repos/{repo}"), None)? else { return Ok(old) };
+    let mut info = RepoInfo {
+        stars: v["stargazers_count"].as_u64().unwrap_or(0),
+        forks: v["forks_count"].as_u64().unwrap_or(0),
+        watchers: v["subscribers_count"].as_u64().unwrap_or(0),
+        description: v["description"].as_str().unwrap_or("").to_string(),
+        pushed: parse_time(v["pushed_at"].as_str().unwrap_or("")),
+        checked: crate::now(),
+        stars_log: old.stars_log,
+        ..Default::default()
+    };
+    let releases = match c.get(&format!("/repos/{repo}/releases?per_page=100"), None)? {
+        Got::Fresh { body, .. } => list(body),
+        Got::Same => Vec::new(),
+    };
+    (info.release, info.downloads) = releases_sum(&releases);
+    let today = crate::now() / 86400;
+    info.stars_log.retain(|(d, _)| *d != today && *d + 120 > today);
+    info.stars_log.push((today, info.stars));
+    Ok(info)
+}
+
+/// The latest release (not a draft or a pre-release) and the downloads of all.
+pub fn releases_sum(releases: &[Value]) -> (Option<Release>, u64) {
+    let count = |r: &Value| r["assets"].as_array().map(|a| a.iter().filter_map(|x| x["download_count"].as_u64()).sum()).unwrap_or(0u64);
+    let published: Vec<&Value> = releases.iter().filter(|r| r["draft"].as_bool() != Some(true)).collect();
+    let latest = published.iter().find(|r| r["prerelease"].as_bool() != Some(true)).map(|r| Release {
+        tag: r["tag_name"].as_str().unwrap_or("").to_string(),
+        at: parse_time(r["published_at"].as_str().unwrap_or("")),
+        url: r["html_url"].as_str().filter(|u| u.starts_with("https://")).unwrap_or("").to_string(),
+        downloads: count(r),
+    });
+    (latest, published.iter().map(|r| count(r)).sum())
 }
 
 /// What changed in one repository since last time. The first time, its open
@@ -575,6 +672,26 @@ mod tests {
         assert_eq!(parse_time("2026-11-28T14:38:32Z"), 1795876712);
         assert_eq!(iso(1795876712), "2026-11-28T14:38:32Z");
         assert_eq!(parse_time("nonsense"), 0);
+    }
+
+    #[test]
+    fn counts_release_downloads() {
+        let rel = vec![
+            json!({"tag_name": "v0.5.0-beta", "prerelease": true, "assets": [{"download_count": 7}]}),
+            json!({"tag_name": "v0.4.2", "published_at": "2026-12-01T00:00:00Z", "html_url": "https://github.com/a/b/releases/tag/v0.4.2",
+                   "assets": [{"download_count": 100}, {"download_count": 20}]}),
+            json!({"tag_name": "v0.4.1", "assets": [{"download_count": 300}]}),
+            json!({"tag_name": "draft", "draft": true, "assets": [{"download_count": 5}]}),
+        ];
+        let (latest, all) = releases_sum(&rel);
+        let latest = latest.unwrap();
+        assert_eq!((latest.tag.as_str(), latest.downloads), ("v0.4.2", 120));
+        assert_eq!(all, 427);
+        let mut info = RepoInfo { stars: 50, ..Default::default() };
+        let today = crate::now() / 86400;
+        info.stars_log = vec![(today - 9, 40), (today - 7, 44), (today - 1, 49)];
+        assert_eq!(info.stars_since(7), Some(6));
+        assert_eq!(info.stars_since(30), None);
     }
 
     #[test]

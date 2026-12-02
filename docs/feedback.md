@@ -154,11 +154,19 @@ its project, in a GitHub section under the mail folders:
 Each row shows the project, the state, the number, the title, who spoke last
 and the start of what they said, its labels and comments. Clicking it opens
 the issue on GitHub in another tab and marks it seen; new words from others
-bring the blue dot back. Chips above the list narrow it to one project, and
-the search looks in titles, names, labels and the last words. On the right,
-a card per project with its counts and the latest open issue, when GitHub was
-last asked, and **Check now**. On a phone, Mail and GitHub are two tabs at the
-top, and the cards come under the list.
+bring the blue dot back; "Your turn" shows how many days it has waited
+(amber from three). Chips above the list narrow it to one project, and the
+search looks in titles, names, labels and the last words.
+
+On the right: totals (your turn, open issues and pull requests, opened and
+closed this week, stars with the week's gain, downloads of release files), a
+table of the projects (stars, forks, your turn, open, closed, latest release
+with its date and downloads, last push), the recent activity (opened,
+answered, closed), when GitHub was last asked, and **Check now**. Stars,
+forks and releases are asked once an hour (and on Check now). On a narrow
+window the table becomes one card per project; on a phone, Mail and GitHub
+are two tabs at the top, the folders and project chips wrap, and the summary
+comes under the list.
 
 The mailbox asks GitHub what changed every few minutes (unchanged answers
 cost nothing against GitHub's limit) and keeps what it learns in

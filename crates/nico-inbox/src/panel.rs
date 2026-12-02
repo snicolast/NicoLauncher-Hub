@@ -410,23 +410,49 @@ fn gh_link(i: &Issue, token: &str) -> String {
     format!("/gh?id={}&t={token}", enc(&i.key()))
 }
 
+/// Big numbers short: 950, 1.2k, 59k, 1.3M.
+fn short(n: u64) -> String {
+    match n {
+        0..=999 => n.to_string(),
+        1000..=9_999 => format!("{:.1}k", n as f64 / 1000.0).replace(".0k", "k"),
+        10_000..=999_999 => format!("{}k", (n + 500) / 1000),
+        _ => format!("{:.1}M", n as f64 / 1_000_000.0).replace(".0M", "M"),
+    }
+}
+
+/// A round badge with someone's initials, in a colour of their own.
+fn avatar(name: &str, me: &str) -> String {
+    let parts: Vec<&str> = name.split(|c: char| !c.is_ascii_alphanumeric()).filter(|p| !p.is_empty()).collect();
+    let ini: String = match parts.as_slice() {
+        [a, b, ..] => a.chars().take(1).chain(b.chars().take(1)).collect(),
+        [a] => a.chars().filter(|c| c.is_ascii_alphabetic()).take(2).collect(),
+        [] => "?".into(),
+    };
+    let hue = name.to_lowercase().bytes().fold(7u32, |h, b| h.wrapping_mul(31).wrapping_add(b as u32)) % 360;
+    let mine = if name.eq_ignore_ascii_case(me) { " me" } else { "" };
+    format!("<span class=\"av{mine}\" style=\"--h:{hue}\" title=\"{n}\">{i}</span>", n = esc(name), i = esc(&ini.to_uppercase()))
+}
+
 /// One issue in the list. Clicking it opens it on GitHub.
 fn gh_row(i: &Issue, t: &Tracker, token: &str) -> String {
-    let (who, at) = i.last_word();
-    let who = if who.eq_ignore_ascii_case(&t.me) { "You".to_string() } else { who.to_string() };
+    let (who_raw, at) = i.last_word();
+    let mine = who_raw.eq_ignore_ascii_case(&t.me);
+    let who = if mine { "You".to_string() } else { who_raw.to_string() };
     let (icon, class, words) = issue_state(i);
+    let days = crate::now().saturating_sub(at) / 86400;
     let turn = if i.your_turn(&t.me) {
-        "<span class=turn>Your turn</span>"
+        let wait = if days >= 1 { format!(" · {days}d") } else { String::new() };
+        format!("<span class=\"turn{}\" title=\"Waiting for you\">Your turn{wait}</span>", if days >= 3 { " late" } else { "" })
     } else if i.open {
-        "<span class=\"turn theirs\">Their turn</span>"
+        "<span class=\"turn theirs\">Their turn</span>".to_string()
     } else {
-        ""
+        String::new()
     };
     let labels: String = i.labels.iter().take(3).map(|l| format!("<span class=label>{}</span>", esc(l))).collect();
     let comments = if i.comments > 0 { format!("<span class=cc title=Comments>{ICON_COMMENT}{}</span>", i.comments) } else { String::new() };
     format!(
         "<a href=\"{href}\" target=_blank rel=noopener class=\"row gh{unread}\" style=\"--tone:{tone}\">\
-           <span class=dot></span>\
+           <span class=dot></span>{av}\
            <span class=rmain>\
              <span class=rtop><span class=\"pill repo\">{name}</span><span class=\"st {class}\" title=\"{words}\">{icon}</span><span class=num>#{n}</span>{turn}<time data-t={at} data-short></time></span>\
              <span class=gtitle>{title}</span>\
@@ -437,6 +463,7 @@ fn gh_row(i: &Issue, t: &Tracker, token: &str) -> String {
          </a>",
         href = esc(&gh_link(i, token)),
         unread = if i.unread(&t.me) { " unread" } else { "" },
+        av = avatar(who_raw, &t.me),
         tone = t.tone(&i.repo),
         name = esc(&t.name(&i.repo)),
         n = i.number,
@@ -446,63 +473,146 @@ fn gh_row(i: &Issue, t: &Tracker, token: &str) -> String {
     )
 }
 
-/// The right side in the GitHub folders: each repository at a glance, and
-/// when GitHub was last asked.
+/// The right side in the GitHub folders: totals, each repository with its
+/// stars, releases and issues, and what happened lately.
 fn gh_overview(t: &Tracker, book: &Book, query: &Query, token: &str) -> String {
     let back = query.link(&[]);
+    let now = crate::now();
+    let week = now.saturating_sub(7 * 86400);
     let status = if t.busy.load(std::sync::atomic::Ordering::Relaxed) {
         "<span class=spin></span>Checking GitHub…".to_string()
     } else if book.checked == 0 {
         "Not checked yet".to_string()
     } else {
-        format!("<span>Checked <time data-t={} data-ago></time></span>", book.checked)
+        format!("<span>Checked <time data-t={} data-ago></time> · every {} min</span>", book.checked, t.cfg.every.max(2))
     };
     let check = button(token, &back, "", "ghcheck", "Check now", ICON_REFRESH, "");
     let error = book.error.as_deref().map(|e| format!("<p class=gherr>{ICON_FLAG}<span>{}</span></p>", esc(e))).unwrap_or_default();
-    let cards: String = t
+    let issues: Vec<&Issue> = book.issues.values().collect();
+    let link = |view: GhView, repo: &str| esc(&Query { view: view.key().into(), repo: repo.into(), ..Default::default() }.link(&[]));
+
+    // Totals
+    let turn = issues.iter().filter(|i| i.your_turn(&t.me)).count();
+    let open_issues = issues.iter().filter(|i| i.open && !i.pr).count();
+    let open_prs = issues.iter().filter(|i| i.open && i.pr).count();
+    let new_week = issues.iter().filter(|i| i.created >= week).count();
+    let closed_week = issues.iter().filter(|i| !i.open && i.closed >= week).count();
+    let infos: Vec<&crate::github::RepoInfo> = t.cfg.repos.iter().filter_map(|r| book.info.get(&r.repo)).collect();
+    let stars: u64 = infos.iter().map(|i| i.stars).sum();
+    let stars_week: i64 = infos.iter().filter_map(|i| i.stars_since(7)).sum();
+    let downloads: u64 = infos.iter().map(|i| i.downloads).sum();
+    let kpi = |label: &str, value: String, sub: String, href: Option<String>, class: &str| {
+        let inner = format!("<span class=kl>{label}</span><b>{value}</b><span class=ks>{sub}</span>");
+        match href {
+            Some(h) => format!("<a class=\"kpi {class}\" href=\"{h}\">{inner}</a>"),
+            None => format!("<div class=\"kpi {class}\">{inner}</div>"),
+        }
+    };
+    let kpis = [
+        kpi("Your turn", turn.to_string(), if turn == 0 { "all answered".into() } else { "waiting for you".into() }, Some(link(GhView::Turn, "")), if turn > 0 { "hot" } else { "" }),
+        kpi("Open issues", open_issues.to_string(), format!("{open_prs} pull request{}", if open_prs == 1 { "" } else { "s" }), Some(link(GhView::Open, "")), ""),
+        kpi("This week", format!("+{new_week}"), format!("{closed_week} closed"), None, ""),
+        kpi(
+            "Stars",
+            short(stars),
+            if infos.iter().any(|i| i.stars_since(7).is_some()) { format!("{stars_week:+} this week") } else { format!("{} forks", short(infos.iter().map(|i| i.forks).sum())) },
+            None,
+            "",
+        ),
+        kpi("Downloads", short(downloads), "release files".into(), None, ""),
+    ]
+    .concat();
+
+    // One line per repository
+    let rows: String = t
         .cfg
         .repos
         .iter()
         .map(|r| {
-            let mine: Vec<&Issue> = book.issues.values().filter(|i| i.repo.eq_ignore_ascii_case(&r.repo)).collect();
+            let info = book.info.get(&r.repo).cloned().unwrap_or_default();
+            let mine: Vec<&&Issue> = issues.iter().filter(|i| i.repo.eq_ignore_ascii_case(&r.repo)).collect();
+            let repo = mine.first().map(|i| i.repo.clone()).unwrap_or_else(|| r.repo.clone());
             let turn = mine.iter().filter(|i| i.your_turn(&t.me)).count();
             let open = mine.iter().filter(|i| i.open).count();
             let closed = mine.iter().filter(|i| !i.open).count();
-            let repo = mine.first().map(|i| i.repo.clone()).unwrap_or_else(|| r.repo.clone());
-            let num = |view: GhView, n: usize, label: &str| {
-                format!(
-                    "<a href=\"{}\" class=\"{}\"><b>{n}</b><span>{label}</span></a>",
-                    esc(&Query { view: view.key().into(), repo: repo.clone(), ..Default::default() }.link(&[])),
-                    if view == GhView::Turn && n > 0 { "hot" } else { "" }
-                )
+            let delta = info.stars_since(7).filter(|d| *d != 0).map(|d| format!("<em class=\"{}\">{d:+}</em>", if d > 0 { "up" } else { "down" })).unwrap_or_default();
+            let release = match &info.release {
+                Some(rel) => format!(
+                    "<a href=\"{u}\" target=_blank rel=noopener class=tag>{tag}</a><small><time data-t={at} data-ago></time> · {ICON_DOWN}{d}</small>",
+                    u = esc(&rel.url),
+                    tag = esc(&rel.tag),
+                    at = rel.at,
+                    d = short(info.downloads),
+                ),
+                None => "<span class=none>No releases</span>".into(),
             };
-            let latest = mine.iter().filter(|i| i.open).max_by_key(|i| i.last_word().1).map(|i| {
-                format!(
-                    "<a class=clast href=\"{}\" target=_blank rel=noopener><span class=num>#{}</span><span class=ct>{}</span><time data-t={} data-short></time></a>",
-                    esc(&gh_link(i, token)),
-                    i.number,
-                    esc(&i.title),
-                    i.last_word().1
-                )
-            });
+            let push = if info.pushed > 0 { format!("<time data-t={} data-ago></time>", info.pushed) } else { "<span class=none>…</span>".into() };
             format!(
-                "<div class=card style=\"--tone:{tone}\"><div class=ctop><span class=\"pill repo\">{name}</span>\
-                 <a class=ghlink href=\"https://github.com/{repo_e}/issues\" target=_blank rel=noopener>Issues{ICON_EXT}</a></div>\
-                 <div class=nums>{a}{b}{c}</div>{latest}</div>",
+                "<div class=tr style=\"--tone:{tone}\">\
+                   <a class=tproj href=\"{f_open}\"><i></i><span><b>{name}</b><small>{repo_e}</small>{desc}</span></a>\
+                   <span class=\"td star\" data-l=Stars>{ICON_STARS}{stars}{delta}</span>\
+                   <span class=td data-l=Forks>{forks}</span>\
+                   <a class=\"td n{hot}\" data-l=\"Your turn\" href=\"{f_turn}\">{turn}</a>\
+                   <a class=\"td n\" data-l=Open href=\"{f_open}\">{open}</a>\
+                   <a class=\"td n\" data-l=Closed href=\"{f_closed}\">{closed}</a>\
+                   <span class=\"td rel\" data-l=\"Latest release\">{release}</span>\
+                   <span class=td data-l=\"Last push\">{push}</span>\
+                   <a class=tgh href=\"https://github.com/{repo_e}\" target=_blank rel=noopener title=\"Open on GitHub\">{ICON_EXT}</a>\
+                 </div>",
                 tone = t.tone(&r.repo),
                 name = esc(&t.name(&r.repo)),
                 repo_e = esc(&repo),
-                a = num(GhView::Turn, turn, "Your turn"),
-                b = num(GhView::Open, open, "Open"),
-                c = num(GhView::Closed, closed, "Closed"),
-                latest = latest.unwrap_or_else(|| "<p class=\"clast none\">Nothing open</p>".into()),
+                desc = if info.description.is_empty() { String::new() } else { format!("<small class=desc>{}</small>", esc(&info.description)) },
+                stars = short(info.stars),
+                forks = short(info.forks),
+                hot = if turn > 0 { " hot" } else { "" },
+                f_turn = link(GhView::Turn, &repo),
+                f_open = link(GhView::Open, &repo),
+                f_closed = link(GhView::Closed, &repo),
+            )
+        })
+        .collect();
+
+    // What happened lately: opened, answered, closed
+    let mut events: Vec<(u64, &str, String, &Issue)> = Vec::new();
+    for i in &issues {
+        events.push((i.created, "opened", i.author.clone(), i));
+        if let Some(l) = &i.last {
+            events.push((l.at, "commented on", l.who.clone(), i));
+        }
+        if i.closed > 0 {
+            events.push((i.closed, if i.reason.as_deref() == Some("merged") { "merged" } else { "closed" }, String::new(), i));
+        }
+    }
+    events.sort_by_key(|e| std::cmp::Reverse(e.0));
+    let feed: String = events
+        .iter()
+        .take(8)
+        .map(|(at, what, who, i)| {
+            let (lead, whom) = if who.is_empty() {
+                ("<span class=\"av sys\">✓</span>".to_string(), String::new())
+            } else {
+                (avatar(who, &t.me), format!("<b>{}</b> ", esc(if who.eq_ignore_ascii_case(&t.me) { "You" } else { who })))
+            };
+            format!(
+                "<li style=\"--tone:{tone}\">{lead}<a href=\"{href}\" target=_blank rel=noopener class=ev><span class=evt>{whom}{what} <span class=num>#{n}</span> {title}</span>\
+                 <span class=evm><span class=\"pill repo\">{name}</span><time data-t={at} data-ago></time></span></a></li>",
+                tone = t.tone(&i.repo),
+                href = esc(&gh_link(i, token)),
+                n = i.number,
+                title = esc(&i.title),
+                name = esc(&t.name(&i.repo)),
             )
         })
         .collect();
     format!(
         "<div class=ghover><header class=ghhead><div><h1>GitHub</h1><div class=sync>{status}</div></div>{check}</header>{error}\
-         <div class=cards>{cards}</div>\
-         <p class=hint>Clicking an issue opens it on GitHub and marks it seen. \"Your turn\": open, and the last word is not yours.</p></div>"
+         <div class=kpis>{kpis}</div>\
+         <section class=box><h3>Projects</h3><div class=rtable>\
+           <div class=\"tr th\"><span>Project</span><span>Stars</span><span>Forks</span><span>Your turn</span><span>Open</span><span>Closed</span><span>Latest release</span><span>Last push</span><span></span></div>\
+           {rows}</div></section>\
+         <section class=box><h3>Recent activity</h3><ol class=feed>{feed}</ol></section>\
+         <p class=hint>Clicking an issue opens it on GitHub and marks it seen. \"Your turn\": open, and the last word is not yours. Stars and releases are checked every hour.</p></div>"
     )
 }
 
@@ -697,7 +807,7 @@ const fmt=(t,short)=>{const d=new Date(t*1000),now=new Date();
  if(short){if(d.toDateString()===now.toDateString())return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
   return d.toLocaleDateString([],d.getFullYear()===now.getFullYear()?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'});}
  return d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'});};
-const ago=t=>{const s=Math.max(0,Date.now()/1000-t);if(s<60)return'just now';if(s<3600)return Math.round(s/60)+' min ago';return fmt(t,true);};
+const ago=t=>{const s=Math.max(0,Date.now()/1000-t);if(s<60)return'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';if(s<30*86400){const d=Math.round(s/86400);return d+(d==1?' day ago':' days ago');}return fmt(t,true);};
 for(const t of document.querySelectorAll('time[data-t]'))t.textContent=t.hasAttribute('data-ago')?ago(+t.dataset.t):fmt(+t.dataset.t,t.hasAttribute('data-short'));
 document.querySelector('.row.on')?.scrollIntoView({block:'nearest'});
 // An issue opens on GitHub in another tab: seen here at once, and the page
@@ -732,6 +842,8 @@ const ICON_CLOCK: &str = r#"<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="
 const ICON_COMMENT: &str = r#"<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>"#;
 const ICON_EXT: &str = r#"<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>"#;
 const ICON_REFRESH: &str = r#"<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4.500M4 5v4h4M4 13a8 8 0 0 0 14.500 4.500M20 19v-4h-4"/></svg>"#;
+const ICON_STARS: &str = r#"<svg viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.800L12 16.800 6.800 19.600l1-5.800L3.500 9.700l5.900-.8z"/></svg>"#;
+const ICON_DOWN: &str = r#"<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>"#;
 const ICON_BACK: &str = r#"<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>"#;
 
 const STYLE: &str = r#"
@@ -740,7 +852,7 @@ const STYLE: &str = r#"
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;display:grid;grid-template-columns:220px minmax(300px,400px) 1fr;overflow:hidden}
 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 a{color:inherit;text-decoration:none}.dim{color:var(--dim)}code{font:12px ui-monospace,Consolas,monospace;color:var(--dim)}
-.side{background:var(--side);border-right:1px solid var(--line);padding:18px 12px;overflow-y:auto}
+.side{background:var(--side);border-right:1px solid var(--line);padding:18px 12px;overflow-y:auto;overflow-x:hidden;min-width:0}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-size:16px}.logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#4f8cff,#7a5cff);color:#fff}.logo svg{width:17px;height:17px}
 nav{display:grid;gap:2px}.folder{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--dim)}
 .folder:hover{background:rgba(255,255,255,.04);color:var(--text)}.folder.on{background:rgba(79,140,255,.15);color:#fff}.folder.on svg{color:var(--accent)}
@@ -797,6 +909,34 @@ form{margin:0}
 .aend{display:flex;justify-content:flex-end;margin-top:10px}
 .blockrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 6px 8px}
 .headtool{margin-left:auto}.headtool .tool{padding:4px 10px;font-size:12.5px}
+.av{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:.02em;color:hsl(var(--h) 75% 84%);background:hsl(var(--h) 40% 23%);border:1px solid hsl(var(--h) 40% 33%)}
+.av.me{color:#fff;background:linear-gradient(135deg,#4f8cff,#7a5cff);border-color:transparent}.av.sys{color:#a780ff;background:rgba(167,128,255,.14);border-color:rgba(167,128,255,.35);font-size:12px}
+.turn.late{color:var(--warn);background:rgba(255,184,77,.13)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-top:18px}
+.kpi{display:grid;gap:3px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);min-width:0}a.kpi:hover{border-color:var(--line2)}
+.kl{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{font-size:25px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums}.ks{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hot{background:linear-gradient(180deg,rgba(79,140,255,.18),rgba(79,140,255,.05));border-color:rgba(79,140,255,.45)}.kpi.hot b{color:#8fb5ff}
+.box{margin-top:24px}.box h3{margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.rtable{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.tr{position:relative;display:grid;grid-template-columns:minmax(150px,2.2fr) 66px 46px 74px 46px 54px minmax(110px,1.2fr) 76px 16px;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.tr.th{white-space:nowrap;border-top:0;background:rgba(255,255,255,.025);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-weight:600;padding:9px 16px}
+.tr:not(.th):hover{background:rgba(255,255,255,.02)}
+.tproj{display:flex;gap:11px;align-items:flex-start;min-width:0}.tproj i{width:10px;height:10px;border-radius:3px;background:rgb(var(--tone));margin-top:5px;flex:none;box-shadow:0 0 0 3px rgba(var(--tone),.18)}
+.tproj span{display:grid;min-width:0}.tproj b{font-weight:600}.tproj:hover b{color:rgb(var(--tone))}.tproj small{font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tproj .desc{opacity:.75}
+.td{font-variant-numeric:tabular-nums;font-size:13.5px;min-width:0;white-space:nowrap}.td.star svg{width:13px;height:13px;color:var(--warn);fill:currentColor;vertical-align:-1px;margin-right:4px}
+.td em{font-style:normal;font-size:11px;font-weight:600;margin-left:5px;color:var(--good)}.td em.down{color:var(--bad)}
+.td.n:hover{color:var(--accent)}.td.n.hot{color:var(--accent);font-weight:700}
+.td.rel{display:grid}.tag{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis}.tag:hover{color:var(--accent)}.td.rel small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dim)}.td.rel small svg{width:12px;height:12px}
+.none{color:var(--dim);font-size:12.5px}.tgh{color:var(--dim);display:flex}.tgh:hover{color:var(--text)}.tgh svg{width:15px;height:15px}
+.feed{list-style:none;margin:0;padding:2px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.feed li{display:flex;gap:11px;align-items:center;padding:9px 16px}.feed li+li{border-top:1px solid var(--line)}.feed .av{width:28px;height:28px;font-size:10.5px}
+.ev{flex:1;min-width:0;display:grid;gap:3px}.evt{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}.evt b{color:var(--text);font-weight:600}.ev:hover .evt{color:var(--text)}
+.evm{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+@container (max-width:720px){.tr.th{display:none}
+ .tr{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row dense;row-gap:12px;padding:14px 16px}.tproj{grid-column:1/-1;padding-right:26px}.tgh{position:absolute;top:15px;right:16px}
+ .td{font-size:15px;font-weight:600}.td::before{content:attr(data-l);display:block;font-size:10.5px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}.td.rel{grid-column:span 4;font-weight:400}.td.rel::before{margin-bottom:0}}
+@container (max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi b{font-size:21px}.tr{grid-template-columns:repeat(3,minmax(0,1fr))}.td.rel{grid-column:1/-1}.kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}.feed li{padding:9px 12px}}
 .switch{display:none}.sh{margin:18px 10px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}.sect:first-of-type .sh{margin-top:0}
 .row.gh{position:relative;align-items:flex-start;padding:12px 10px}.row.gh .rmain{gap:4px}
 .pill.repo{--tone:inherit;color:rgb(var(--tone));background:rgba(var(--tone),.13);border-color:rgba(var(--tone),.32);white-space:nowrap}
@@ -811,28 +951,21 @@ form{margin:0}
 .ext{color:var(--dim);opacity:0;margin-top:2px;transition:opacity .15s}.row.gh:hover .ext{opacity:1}.row.gh:hover{border-color:var(--line)}
 .repochips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 14px 10px}.repochips .chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.repochips .chip span{opacity:.7;font-size:11.5px}
 .chip.repo i{width:8px;height:8px;border-radius:50%;background:rgb(var(--tone))}.chip.repo.on{background:rgba(var(--tone),.2);border-color:rgb(var(--tone));color:var(--text)}
-.ghover{max-width:880px;margin:0 auto;padding:22px 34px 60px}
+.ghover{max-width:1240px;padding:22px 30px 60px;container-type:inline-size}
 .ghhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}.ghhead h1{margin:0;font-size:24px}
 .sync{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:13px;margin-top:2px}
 .spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--accent);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .gherr{display:flex;gap:8px;align-items:flex-start;color:var(--warn);background:rgba(255,184,77,.08);border:1px solid rgba(255,184,77,.35);border-radius:10px;padding:9px 12px;margin:14px 0 0;font-size:13px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:18px}
-.card{background:var(--surface);border:1px solid var(--line);border-top:3px solid rgba(var(--tone),.75);border-radius:13px;padding:13px 14px;display:grid;gap:12px;align-content:start}
-.ctop{display:flex;align-items:center;justify-content:space-between;gap:8px}.ghlink{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--dim)}.ghlink:hover{color:var(--text)}.ghlink svg{width:13px;height:13px}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nums a{display:grid;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid transparent}.nums a:hover{border-color:var(--line2)}
-.nums b{font-size:20px;font-weight:600;line-height:1.2}.nums span{font-size:11.5px;color:var(--dim)}.nums a.hot{background:rgba(79,140,255,.13)}.nums a.hot b{color:var(--accent)}
-.clast{display:flex;align-items:baseline;gap:6px;font-size:12.5px;color:var(--dim);min-width:0}.clast .ct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);opacity:.85}.clast time{white-space:nowrap}.clast.none{margin:0}
 .ghover .hint{color:var(--dim);margin-top:18px}
 @media (max-width:1100px){.sh{display:none}.sect+.sect{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.ghover{padding:18px 22px 50px}}
 @media (max-width:760px){.switch{display:flex;gap:6px;margin-bottom:8px}.switch a{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px;border-radius:10px;border:1px solid var(--line);color:var(--dim);font-weight:600}
  .switch a.on{background:rgba(79,140,255,.15);border-color:rgba(79,140,255,.45);color:#fff}.switch .n{font-size:11px;background:var(--accent);color:#fff;border-radius:999px;padding:0 6px}
  .sect:not(.cur){display:none}.sect+.sect{border:0;margin:0;padding:0}
- .repochips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 12px 10px}.repochips::-webkit-scrollbar{display:none}
- body.gh:not(.reading) .pane{display:block;border-top:1px solid var(--line)}.ghover{padding:16px 14px 40px}.ghhead h1{font-size:20px}.cards{grid-template-columns:1fr}
+ .repochips{gap:5px;padding:2px 12px 10px}.repochips .chip{font-size:12px;padding:3px 9px}
+ body.gh:not(.reading) .pane{display:block;border-top:1px solid var(--line)}.ghover{padding:16px 14px 40px}.ghhead h1{font-size:20px}
  .headtool .tool span{display:inline}.row.gh{padding:12px 8px}.ext{display:none}.rtop time{font-size:11.5px}}
 @media (max-width:1100px){body{grid-template-columns:64px minmax(280px,360px) 1fr}.side{padding:14px 8px}.brand b,.folder span:not(.n),.filters{display:none}.folder{justify-content:center;position:relative}.folder .n{position:absolute;top:2px;right:2px;font-size:10px}.folder .n:not(.strong){display:none}.brand{justify-content:center;padding:0 0 14px}}
 @media (max-width:760px){body{display:block;overflow:auto}.side{position:sticky;top:0;z-index:5;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand{display:none}nav{display:flex;overflow-x:auto;gap:4px}.folder{flex:none}
  .list{border-right:0}.rows{overflow:visible}body.reading .list{display:none}body:not(.reading) .pane{display:none}.detail{padding:14px 16px 50px}.back{display:inline-flex}.tool span{display:none}.tool{padding:7px 9px}.detail h1{font-size:20px}}
-@media (max-width:760px){.folder{padding:6px 12px;border-radius:999px;gap:7px;border:1px solid var(--line)}.folder.on{border-color:rgba(79,140,255,.45)}.folder span:not(.n){display:inline;white-space:nowrap}.folder .n{position:static;font-size:11px}.folder .n:not(.strong){display:none}
- .card{padding:11px 12px;gap:9px}.nums b{font-size:17px}.nums a{padding:5px 8px}}
+@media (max-width:760px){.side{position:static}nav{flex-wrap:wrap;overflow:visible;gap:6px}.folder{padding:5px 11px;border-radius:999px;gap:6px;border:1px solid var(--line);font-size:13px}.folder svg{width:15px;height:15px}.folder.on{border-color:rgba(79,140,255,.45)}.folder span:not(.n){display:inline;white-space:nowrap}.folder .n{position:static;font-size:11px}.folder .n:not(.strong){display:none}}
 "#;
