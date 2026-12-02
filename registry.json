@@ -94,7 +94,7 @@
         "hero": "docs/img/death_star.jpg",
         "hub_logo": "art/logos/swtrilogy.png",
         "hub_icon": "art/icons/swtrilogy.png",
-        "screens": ["docs/img/death_star.jpg", "docs/img/hoth.jpg", "docs/img/endor.jpg", "docs/img/yavin.jpg"]
+        "screens": ["docs/img/death_star.jpg", "docs/img/hoth.jpg", "docs/img/endor.jpg"]
       }
     },
     {
