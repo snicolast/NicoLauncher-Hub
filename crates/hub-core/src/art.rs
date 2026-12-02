@@ -29,9 +29,6 @@ pub const MAX_BYTES: u64 = 50 * 1024 * 1024;
 /// that big.
 pub const MAX_WIDTH: u32 = 2560;
 pub const MAX_HEIGHT: u32 = 1600;
-/// The kinds of file the picker offers (an .ico is meant for the icon, but
-/// any kind takes it).
-pub const EXTENSIONS: [&str; 5] = ["jpg", "jpeg", "png", "webp", "ico"];
 /// A logo is made to fit in this: it is never drawn bigger than a few hundred
 /// pixels, twice that on a 4K screen.
 pub const LOGO_MAX_WIDTH: u32 = 1600;

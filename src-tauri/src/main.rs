@@ -12,15 +12,14 @@ use hub_core::feedback;
 use hub_core::news::{self, Entry};
 use hub_core::portable::{self, Places};
 use hub_core::project::{self, Script, State};
-use hub_core::registry::{self, Project, Registry};
-use hub_core::requirements::{self, Check, Requires};
+use hub_core::registry::{self, About, Hardware, Project, Registry};
 use hub_core::runner::{self, Cancel};
 use hub_core::source;
 use hub_core::system::{self, SystemInfo};
 use hub_core::update::{self, Outcome};
 use hub_core::video::{self, Video};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
@@ -91,6 +90,10 @@ struct Snapshot {
     projects: Vec<ProjectView>,
     /// Projects on the way, shown greyed out after the others.
     coming_soon: Vec<TeaserView>,
+    /// The boards and systems of the collection on Home, in order.
+    hardware: Vec<Hardware>,
+    /// Games the user follows on the roadmap, with the stage last seen.
+    follow: BTreeMap<String, String>,
     /// The author's mailbox is known: ideas and messages can be sent.
     feedback_inbox: bool,
     /// Messages kept until the mailbox answers again.
@@ -113,6 +116,12 @@ struct TeaserView {
     logo: Option<String>,
     hub_icon: Option<String>,
     screens: Vec<String>,
+    hardware: Option<String>,
+    stage: String,
+    note: Option<String>,
+    progress: Option<u8>,
+    updated: Option<String>,
+    about: Option<About>,
 }
 
 #[derive(Serialize)]
@@ -206,6 +215,11 @@ struct ProjectView {
     last_played: Option<u64>,
     /// This copy of the game is open right now.
     running: bool,
+    hardware: Option<String>,
+    /// Where it is on the roadmap: preview, playable or polished.
+    stage: String,
+    nico_engine: bool,
+    about: Option<About>,
 }
 
 #[derive(Clone, Serialize)]
@@ -292,6 +306,10 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                     (Some(d), true) => config.last_played(&p.id).max(achievements::written(d)),
                     _ => config.last_played(&p.id),
                 },
+                hardware: p.hardware.clone(),
+                stage: p.stage().to_string(),
+                nico_engine: p.nico_engine,
+                about: p.about.clone(),
                 dir,
                 input,
                 state,
@@ -303,12 +321,14 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
     projects = order.into_iter().filter_map(|i| slots[i].take()).collect();
     let today = announcements::today();
     let installed = |id: &str| projects.iter().any(|p| p.id == id && p.state != State::NotInstalled);
+    // Who has not accepted the license yet is starting with this version
+    let started_with = if config.license_accepted.is_none() { Some(env!("CARGO_PKG_VERSION")) } else { config.first_version.as_deref() };
     let announcements = hub
         .announcements
         .lock()
         .unwrap()
         .iter()
-        .filter(|a| announcements::shown(a, &today, installed))
+        .filter(|a| announcements::shown(a, &today, installed) && announcements::news_to(a, started_with))
         .map(|a| AnnouncementView { seen: config.seen_announcements.contains(&a.id), announcement: a.clone() })
         .collect();
     // Each lock once: a second lock of the same mutex in this expression would
@@ -344,8 +364,16 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                 logo: t.logo_url(),
                 hub_icon: t.icon_url(),
                 screens: t.screen_urls(),
+                hardware: t.hardware.clone(),
+                stage: t.stage().to_string(),
+                note: t.note.clone().filter(|n| !n.trim().is_empty()),
+                progress: t.progress,
+                updated: t.updated.clone(),
+                about: t.about.clone(),
             })
             .collect(),
+        hardware: registry.hardware.clone(),
+        follow: config.follow.clone(),
         feedback_inbox: registry.inbox().is_some(),
         feedback_outbox: feedback::waiting(&feedback::file_next_to(&hub.places.config)),
         feedback_sent: feedback::sent(&feedback::file_next_to(&hub.places.config)),
@@ -538,15 +566,6 @@ fn save_cache(hub: &Hub) {
     cache::save(&cache::file_next_to(&hub.places.config), &cache);
 }
 
-/// Looks on this PC for what the listed projects need to be built. It starts
-/// a few programs to ask their version, so it runs off the main thread.
-#[tauri::command(async)]
-fn check_requirements(hub: tauri::State<Hub>) -> Vec<Check> {
-    let projects = hub.registry.lock().unwrap().projects.clone();
-    let all = projects.iter().fold(Requires::default(), |all, p| all.merge(&p.requires));
-    requirements::check(&all)
-}
-
 #[derive(Serialize)]
 struct LauncherUpdate {
     version: String,
@@ -663,6 +682,7 @@ fn accept_license(hub: tauri::State<Hub>) -> Result<Snapshot, String> {
         // A new user has nothing to catch up on
         if c.license_accepted.is_none() {
             c.last_version = Some(env!("CARGO_PKG_VERSION").to_string());
+            c.first_version = Some(env!("CARGO_PKG_VERSION").to_string());
         }
         c.license_accepted = Some(LICENSE_VERSION);
     })?;
@@ -721,6 +741,22 @@ fn set_project_text_title(hub: tauri::State<Hub>, id: String, on: bool) -> Resul
 fn set_project_hidden(hub: tauri::State<Hub>, id: String, hidden: bool) -> Result<Snapshot, String> {
     find_project(&hub, &id)?;
     change_config(&hub, |c| c.projects.entry(id).or_default().hidden = hidden)?;
+    Ok(snapshot_of(&hub))
+}
+
+/// Follows a game on the roadmap at the stage it is at now, or stops
+/// following it (`follow` false). The stage is the registry's, not the page's.
+#[tauri::command]
+fn set_follow(hub: tauri::State<Hub>, id: String, follow: bool) -> Result<Snapshot, String> {
+    let stage = hub.registry.lock().unwrap().stage_of(&id).map(str::to_string);
+    change_config(&hub, |c| match stage.filter(|_| follow) {
+        Some(s) => {
+            c.follow.insert(id, s);
+        }
+        None => {
+            c.follow.remove(&id);
+        }
+    })?;
     Ok(snapshot_of(&hub))
 }
 
@@ -931,7 +967,7 @@ fn uninstall(hub: tauri::State<Hub>, id: String) -> Result<Snapshot, String> {
     }
     let result = project::uninstall(&p, &dir);
     // Also after a failure halfway: what is left is shown as it is
-    if !matches!(result, Err(_) if dir.is_dir()) {
+    if !(result.is_err() && dir.is_dir()) {
         change_config(&hub, |c| {
             let file_gone = !c.input(&id).is_some_and(|file| file.is_file());
             if let Some(pc) = c.projects.get_mut(&id) {
@@ -1181,7 +1217,6 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             snapshot,
             refresh,
-            check_requirements,
             check_launcher_update,
             install_launcher_update,
             set_install_root,
@@ -1196,6 +1231,7 @@ fn main() {
             set_project_name,
             set_project_text_title,
             set_project_hidden,
+            set_follow,
             set_library_sort,
             set_library_order,
             prepare_art,

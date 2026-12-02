@@ -31,6 +31,70 @@ pub struct Registry {
     /// those cards are greyed out. Launchers older than 0.3.21 skip it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub feedback_inbox: Option<String>,
+    /// The boards and systems the games first ran on: the tiles of the
+    /// collection on Home, in this order. Launchers older than 0.4.0 skip it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hardware: Vec<Hardware>,
+}
+
+/// An arcade board or a computer the original games ran on.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Hardware {
+    /// What projects name in their `hardware`.
+    pub id: String,
+    pub name: String,
+    /// "1996-1999".
+    #[serde(default)]
+    pub years: String,
+    #[serde(default)]
+    pub cpu: String,
+    #[serde(default)]
+    pub graphics: String,
+    /// A line about it.
+    #[serde(default)]
+    pub blurb: String,
+}
+
+/// What a game is about, for its page (docs/registry.md). Every part is
+/// optional: without it, the page shows the project's description.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct About {
+    /// The original game's name.
+    #[serde(default)]
+    pub original: String,
+    /// "1998 · Arcade".
+    #[serde(default)]
+    pub released: String,
+    #[serde(default)]
+    pub genre: String,
+    /// One or two sentences under the logo.
+    #[serde(default)]
+    pub hook: String,
+    /// What the game is, in paragraphs; the first is shown larger.
+    #[serde(default)]
+    pub story: Vec<String>,
+    /// How it plays, as short cards.
+    #[serde(default)]
+    pub plays: Vec<Point>,
+    /// What the recomp adds to the original.
+    #[serde(default)]
+    pub adds: Vec<Point>,
+    /// More lines for "At a glance" ("Stages": "Desert, Mountain...").
+    #[serde(default)]
+    pub facts: Vec<Fact>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Point {
+    pub title: String,
+    #[serde(default)]
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Fact {
+    pub label: String,
+    pub value: String,
 }
 
 impl Registry {
@@ -59,6 +123,24 @@ pub struct Teaser {
     pub when: Option<String>,
     #[serde(default)]
     pub art: TeaserArt,
+    /// The id of the board or system it first ran on (`hardware`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hardware: Option<String>,
+    /// Where it is on the roadmap: `radar`, `research` or `recompiling`
+    /// (research when unset). Launchers older than 0.4.0 skip it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stage: Option<String>,
+    /// A line on where it stands ("Boots to the menu"), on its roadmap card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    /// How far along it is, 0-100, as a bar on its roadmap card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub progress: Option<u8>,
+    /// When it was last moved or changed ("2026-12-02"), on its roadmap card.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub updated: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub about: Option<About>,
 }
 
 /// Paths in the Hub, next to registry.json.
@@ -124,6 +206,18 @@ pub struct Project {
     /// the Credits page under its author. Launchers older than 0.3.18 skip it.
     #[serde(default)]
     pub credits: Vec<Credit>,
+    /// The id of the board or system it first ran on (`hardware`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hardware: Option<String>,
+    /// Where it is on the roadmap: `preview`, `playable` or `polished`
+    /// (playable when unset). Launchers older than 0.4.0 skip it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stage: Option<String>,
+    /// Already built on Nico Engine, the shared core the recomps move onto.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nico_engine: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub about: Option<About>,
 }
 
 /// One contributor of a project, credited by their GitHub account.
@@ -200,7 +294,22 @@ pub struct Scripts {
     pub update: Option<String>,
 }
 
+/// The roadmap stages of a project that is out, and of one on the way, in
+/// order. A stage this launcher does not know (from a newer registry) reads
+/// as the first default below rather than failing.
+pub const RELEASED_STAGES: [&str; 3] = ["preview", "playable", "polished"];
+pub const COMING_STAGES: [&str; 3] = ["radar", "research", "recompiling"];
+
+fn stage_in<'a>(stage: &'a Option<String>, known: &[&'static str], default: &'static str) -> &'a str {
+    stage.as_deref().filter(|s| known.contains(s)).unwrap_or(default)
+}
+
 impl Project {
+    /// Where it is on the roadmap: playable when unset or unknown.
+    pub fn stage(&self) -> &str {
+        stage_in(&self.stage, &RELEASED_STAGES, "playable")
+    }
+
     pub fn url(&self) -> String {
         format!("https://github.com/{}", self.repo)
     }
@@ -274,8 +383,10 @@ impl Registry {
                 }
             }
         }
+        // A `hardware` id that is not listed is not an error: the game goes
+        // on a tile of its own (a local list may name one the public has)
         for t in &reg.coming_soon {
-            if !id_ok(&t.id) {
+            if !id_ok(&t.id) || t.progress.is_some_and(|n| n > 100) {
                 return Err(format!("Bad project entry in the registry: {:?}", t.id));
             }
             let a = &t.art;
@@ -301,18 +412,24 @@ impl Registry {
 
     /// Adds the projects of a local list (registry.local.json next to the
     /// config): one with the id of a listed project takes its place, the
-    /// others go at the end. For trying a project on one PC before it is in
-    /// the public list. A missing or broken file changes nothing.
+    /// others go at the end. The same for its `coming_soon` and `hardware`.
+    /// For trying a project, or a whole new registry.json, on one PC before
+    /// it is in the public list. A missing or broken file changes nothing.
     pub fn with_local(mut self, path: &Path) -> Registry {
         let Ok(text) = std::fs::read_to_string(path) else { return self };
-        match local_projects(&text) {
-            Ok(projects) => {
-                for p in projects {
-                    match self.projects.iter_mut().find(|q| q.id == p.id) {
-                        Some(q) => *q = p,
-                        None => self.projects.push(p),
+        match local_lists(&text) {
+            Ok(local) => {
+                fn merge<T>(into: &mut Vec<T>, from: Vec<T>, id: impl Fn(&T) -> &str) {
+                    for x in from {
+                        match into.iter_mut().find(|y| id(y) == id(&x)) {
+                            Some(y) => *y = x,
+                            None => into.push(x),
+                        }
                     }
                 }
+                merge(&mut self.hardware, local.hardware, |h| &h.id);
+                merge(&mut self.projects, local.projects, |p| &p.id);
+                merge(&mut self.coming_soon, local.coming_soon, |t| &t.id);
             }
             Err(e) => eprintln!("{}: {e}", path.display()),
         }
@@ -328,6 +445,14 @@ impl Registry {
     pub fn teasers(&self) -> impl Iterator<Item = &Teaser> {
         self.coming_soon.iter().filter(|t| self.find(&t.id).is_none())
     }
+
+    /// The stage a listed game is at now: what the roadmap's Follow keeps.
+    pub fn stage_of(&self, id: &str) -> Option<&str> {
+        match self.find(id) {
+            Some(p) => Some(p.stage()),
+            None => self.teasers().find(|t| t.id == id).map(Teaser::stage),
+        }
+    }
 }
 
 /// Where the local list goes: next to the config.
@@ -335,17 +460,23 @@ pub fn local_file_next_to(config: &Path) -> PathBuf {
     config.with_file_name("registry.local.json")
 }
 
-/// The projects of a local list, checked like the public one's. Only
-/// `projects` is read; the rest of the file is left alone.
-fn local_projects(text: &str) -> Result<Vec<Project>> {
+/// The lists of a local registry, checked like the public one's. Only
+/// `projects`, `coming_soon` and `hardware` are read; the rest of the file
+/// is left alone.
+fn local_lists(text: &str) -> Result<Registry> {
     #[derive(Deserialize)]
     struct Local {
         #[serde(default)]
         projects: serde_json::Value,
+        #[serde(default)]
+        coming_soon: serde_json::Value,
+        #[serde(default)]
+        hardware: serde_json::Value,
     }
     let local: Local = serde_json::from_str(text).map_err(err("Bad local registry"))?;
-    let full = serde_json::json!({ "schema": SCHEMA, "projects": local.projects });
-    Ok(Registry::parse(&full.to_string())?.projects)
+    let or_empty = |v: serde_json::Value| if v.is_null() { serde_json::json!([]) } else { v };
+    let full = serde_json::json!({ "schema": SCHEMA, "projects": or_empty(local.projects), "coming_soon": or_empty(local.coming_soon), "hardware": or_empty(local.hardware) });
+    Registry::parse(&full.to_string())
 }
 
 /// An id fit for a folder name and a settings key.
@@ -354,6 +485,11 @@ fn id_ok(id: &str) -> bool {
 }
 
 impl Teaser {
+    /// Where it is on the roadmap: research when unset or unknown.
+    pub fn stage(&self) -> &str {
+        stage_in(&self.stage, &COMING_STAGES, "research")
+    }
+
     pub fn hero_url(&self) -> Option<String> {
         self.art.hero.as_deref().map(hub_raw_url)
     }
@@ -461,6 +597,14 @@ mod tests {
         assert_eq!(reg.projects.len(), 1);
         assert_eq!(reg.find("a").unwrap().branch, "test");
 
+        // A whole registry.json as the local list: its coming-soon entries
+        // and hardware come too
+        std::fs::write(&path, r#"{"schema":1,"hardware":[{"id":"pc","name":"PC"}],"projects":[],"coming_soon":[{"id":"c","name":"C","hardware":"pc","stage":"recompiling"}]}"#).unwrap();
+        let reg = base().with_local(&path);
+        assert_eq!(reg.hardware[0].name, "PC");
+        assert_eq!(reg.teasers().map(|t| t.id.as_str()).collect::<Vec<_>>(), ["b", "c"]);
+        assert_eq!(reg.coming_soon[1].stage.as_deref(), Some("recompiling"));
+
         // Broken or with a bad entry: nothing changes
         for bad in ["{", r#"{"projects":[{"id":"../x","name":"X","repo":"o/x","branch":"main"}]}"#, r#"{"projects":[{"id":"x"}]}"#] {
             std::fs::write(&path, bad).unwrap();
@@ -537,5 +681,34 @@ mod tests {
         assert!(Registry::parse(r#"{"schema":2,"projects":[]}"#).is_err());
         let text = r#"{"schema":1,"projects":[{"id":"a","name":"A","repo":"o/r/../x","branch":"main"}]}"#;
         assert!(Registry::parse(text).is_err());
+    }
+
+    #[test]
+    fn hardware_stages_and_about() {
+        let reg = Registry::parse(r#"{"schema":1,
+          "hardware":[{"id":"model3","name":"Sega Model 3","years":"1996-1999"}],
+          "projects":[{"id":"a","name":"A","repo":"o/a","branch":"main","hardware":"model3","stage":"polished",
+            "about":{"hook":"Go.","story":["One.","Two."],"plays":[{"title":"Four stages","text":"Desert..."}],"facts":[{"label":"Stages","value":"4"}]}}],
+          "coming_soon":[{"id":"b","name":"B","hardware":"pc","stage":"recompiling","progress":40,"note":"Boots."}]}"#).unwrap();
+        let a = &reg.projects[0];
+        assert_eq!((a.hardware.as_deref(), a.stage.as_deref()), (Some("model3"), Some("polished")));
+        let about = a.about.as_ref().unwrap();
+        assert_eq!((about.story.len(), about.plays[0].title.as_str(), about.facts[0].value.as_str()), (2, "Four stages", "4"));
+        assert!(about.adds.is_empty() && about.original.is_empty());
+        // A board that is not listed is kept: the game gets a tile of its own
+        assert_eq!(reg.coming_soon[0].progress, Some(40));
+        assert!(Registry::parse(r#"{"schema":1,"projects":[],"coming_soon":[{"id":"b","name":"B","progress":101}]}"#).is_err());
+        assert_eq!((a.stage(), reg.coming_soon[0].stage()), ("polished", "recompiling"));
+        assert_eq!((reg.stage_of("a"), reg.stage_of("b"), reg.stage_of("x")), (Some("polished"), Some("recompiling"), None));
+        // A stage from a newer registry, or none: the default
+        let odd = Registry::parse(r#"{"schema":1,"projects":[{"id":"a","name":"A","repo":"o/a","branch":"main","stage":"remastered"}],"coming_soon":[{"id":"b","name":"B"}]}"#).unwrap();
+        assert_eq!((odd.projects[0].stage(), odd.coming_soon[0].stage()), ("playable", "research"));
+        // Without any of it, as before
+        let old = Registry::parse(r#"{"schema":1,"projects":[{"id":"a","name":"A","repo":"o/a","branch":"main"}]}"#).unwrap();
+        assert!(old.hardware.is_empty() && old.projects[0].about.is_none() && old.projects[0].stage.is_none());
+        // The bundled list names only boards it lists
+        let reg = Registry::bundled();
+        let known = |h: &Option<String>| h.as_deref().is_none_or(|h| reg.hardware.iter().any(|x| x.id == h));
+        assert!(reg.projects.iter().all(|p| known(&p.hardware)) && reg.coming_soon.iter().all(|t| known(&t.hardware)));
     }
 }

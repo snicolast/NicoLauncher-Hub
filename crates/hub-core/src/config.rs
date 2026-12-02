@@ -31,6 +31,11 @@ pub struct Config {
     /// shows what changed since, once.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_version: Option<String>,
+    /// The launcher version the user started with, set when the license is
+    /// first accepted. Unset for users who started before 0.4.0, which did
+    /// not record it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_version: Option<String>,
     /// How the library lists the projects.
     #[serde(default, skip_serializing_if = "Sort::is_custom", deserialize_with = "Sort::read")]
     pub sort: Sort,
@@ -38,6 +43,10 @@ pub struct Config {
     /// (all of them, until the user moves one) follow in the registry's order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub order: Vec<String>,
+    /// The games the user follows on the roadmap, with the stage each was at
+    /// when they last saw it: a newer stage is announced once.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub follow: BTreeMap<String, String>,
     /// The folder relative paths start from: the one the file is in.
     #[serde(skip)]
     pub base: PathBuf,

@@ -14,6 +14,8 @@
     <span class="announce-label" id="announce-label"></span>
     <span class="announce-dot" aria-hidden="true"></span>
   </button>
+  <button class="tb-btn feedback" id="tb-feedback" data-view="feedback"><span class="ico" data-icon="chat"></span><span id="tb-fb-label"></span><span class="tb-count" id="nav-fb-dot" hidden></span></button>
+  <button class="tb-btn" id="tb-credits" data-view="credits"><span class="ico" data-icon="heart"></span><span data-i18n="nav_credits"></span></button>
   <div class="win-buttons">
     <button class="win" id="win-min" tabindex="-1" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button>
     <button class="win" id="win-max" tabindex="-1" aria-label="Maximize"><svg viewBox="0 0 10 10"><path id="win-max-icon" d="M.5.5h9v9h-9z"/></svg></button>
@@ -24,14 +26,15 @@
   <aside class="side">
     <div class="brand">
       <img class="brand-logo" src="img/logo.png" alt="NicoLauncher" draggable="false">
+      <div class="brand-tag" data-i18n="brand_tag"></div>
     </div>
     <nav id="nav">
       <span class="nav-pill" id="nav-pill" hidden></span>
       <button class="nav" data-view="home"><span class="ico" data-icon="home"></span><span data-i18n="nav_home"></span></button>
+      <button class="nav" data-view="about"><span class="ico" data-icon="info"></span><span data-i18n="nav_about"></span></button>
       <button class="nav" data-view="library"><span class="ico" data-icon="grid"></span><span data-i18n="nav_library"></span></button>
+      <button class="nav" data-view="roadmap"><span class="ico" data-icon="map"></span><span data-i18n="nav_roadmap"></span></button>
       <button class="nav" data-view="settings"><span class="ico" data-icon="sliders"></span><span data-i18n="nav_settings"></span></button>
-      <button class="nav" data-view="credits"><span class="ico" data-icon="heart"></span><span data-i18n="nav_credits"></span></button>
-      <button class="nav" data-view="feedback"><span class="ico" data-icon="chat"></span><span data-i18n="nav_feedback"></span><span class="nav-dot" id="nav-fb-dot" hidden></span></button>
     </nav>
     <div class="side-games">
       <h2 data-i18n="side_games"></h2>
@@ -40,8 +43,7 @@
     <div class="side-foot">
       <button class="self-update" id="self-update" hidden></button>
       <button class="side-coffee" id="side-coffee" data-url="https://buymeacoffee.com/snicolast8u"><span class="ico" data-icon="coffee"></span><span><span data-i18n="support_title"></span><small data-i18n="support_side"></small></span></button>
-      <div class="by"><span data-i18n="by_author"></span> <button class="by-link" data-url="https://github.com/snicolast" title="github.com/snicolast"><img src="img/snicolast.png" alt="snicolast" draggable="false"></button></div>
-      <div id="version" class="dim"></div>
+      <div class="by"><span data-i18n="by_author"></span> <button class="by-link" data-url="https://github.com/snicolast" title="github.com/snicolast"><img src="img/snicolast.png" alt="snicolast" draggable="false"></button><span id="version" class="dim"></span></div>
     </div>
   </aside>
 
@@ -49,34 +51,90 @@
     <main id="main">
       <div class="ambient" id="ambient" aria-hidden="true"></div>
       <section id="view-home" class="view flush">
-        <div class="spot">
-          <div class="spot-bg" id="spot-bg"></div>
-          <div class="hero-scrim"></div>
+        <div class="mission">
           <button class="back spot-refresh" id="home-refresh"><span class="ico" data-icon="refresh"></span><span data-i18n="refresh"></span></button>
-          <div class="hero-content" id="spot-content"></div>
-          <div class="spot-picks" id="spot-picks"></div>
+          <div class="mission-grid">
+            <div class="mission-text">
+              <div class="overline" data-i18n="mission_over"></div>
+              <h1 class="mission-title" id="mission-title"></h1>
+              <p class="mission-sub" data-i18n="mission_sub"></p>
+              <div class="mission-stats" id="mission-stats"></div>
+            </div>
+            <aside class="social" id="home-social">
+              <div class="social-head">
+                <span class="social-badge"><span class="ico" data-icon="youtube"></span></span>
+                <div class="social-who"><b>snicolast</b><span data-i18n="social_on"></span></div>
+                <button class="btn ghost small" id="home-channel" data-url="https://www.youtube.com/@snicolast"><span class="ico" data-icon="external"></span><span data-i18n="social_channel"></span></button>
+              </div>
+              <button class="video social-video" id="home-video"></button>
+            </aside>
+          </div>
         </div>
-        <div class="home">
+        <div class="home-split">
           <div class="home-main">
-            <h2 data-i18n="home_news"></h2>
+            <div class="home-updates" id="home-updates" hidden></div>
+            <section class="home-sec">
+              <div class="sec-head"><h2 data-i18n="home_collection"></h2></div>
+              <p class="home-hint" data-i18n="home_collection_sub"></p>
+              <div class="machines" id="home-machines"></div>
+            </section>
+          </div>
+          <aside class="home-news">
+            <div class="sec-head"><h2 data-i18n="home_news"></h2></div>
             <div id="home-feed"></div>
             <button class="btn ghost small" id="home-more" data-i18n="home_more" hidden></button>
-          </div>
-          <aside class="home-side">
-            <section class="panel" id="home-shots-panel">
-              <h2 id="shots-title"></h2>
-              <div id="home-shots" class="shots"></div>
-            </section>
-            <section class="panel">
-              <h2 data-i18n="home_library"></h2>
-              <div id="home-library"></div>
-            </section>
-            <section class="panel" id="home-video-panel" hidden>
-              <h2 data-i18n="home_video"></h2>
-              <button class="video" id="home-video"></button>
-            </section>
           </aside>
         </div>
+      </section>
+
+      <section id="view-about" class="view flush" hidden>
+        <div class="ab-hero">
+          <div class="ab-mark" aria-hidden="true"></div>
+          <div class="overline" data-i18n="mission_over"></div>
+          <h1 class="ab-title" id="ab-title"></h1>
+          <p class="ab-sub" data-i18n="ab_sub"></p>
+        </div>
+        <div class="ab-body">
+          <section class="ab-sec">
+            <h2 data-i18n="ab_how"></h2>
+            <div class="ab-pipe" id="ab-pipe"></div>
+          </section>
+          <section class="ab-sec">
+            <h2 data-i18n="ab_eco"></h2>
+            <div class="ab-eco" id="ab-eco"></div>
+          </section>
+          <section class="ab-sec">
+            <h2 data-i18n="ab_stand"></h2>
+            <div class="ab-prin" id="ab-prin"></div>
+          </section>
+          <div class="ab-numbers" id="ab-numbers"></div>
+          <section class="ab-sec ab-partner">
+            <div class="ab-rh">
+              <div class="overline warm" data-i18n="ab_rh_over"></div>
+              <h3 data-i18n="ab_rh_title"></h3>
+              <p data-i18n="ab_rh_text"></p>
+              <div class="actions wrap">
+                <button class="btn primary" id="ab-contact"><span class="ico" data-icon="chat"></span><span data-i18n="ab_rh_contact"></span></button>
+                <button class="btn" id="ab-license"><span class="ico" data-icon="shield"></span><span data-i18n="license_read"></span></button>
+              </div>
+            </div>
+            <div class="ab-slots">
+              <h2 data-i18n="ab_partners"></h2>
+              <div class="ab-slot-row"><div data-i18n="ab_slot_studio"></div><div data-i18n="ab_slot_museum"></div><div data-i18n="ab_slot_hardware"></div></div>
+              <p data-i18n="ab_partners_none"></p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-roadmap" class="view" hidden>
+        <header class="page-head">
+          <div>
+            <h1 data-i18n="nav_roadmap"></h1>
+            <p class="dim" data-i18n="rm_sub"></p>
+          </div>
+        </header>
+        <div class="rm-cols" id="rm-cols"></div>
       </section>
 
       <section id="view-library" class="view" hidden>
@@ -107,8 +165,10 @@
           <div class="hero-scrim"></div>
           <button class="back" id="back"><span class="ico" data-icon="back"></span><span id="back-label"></span></button>
           <div class="hero-content">
+            <div class="chips" id="p-badges"></div>
             <div class="hero-logo" id="p-logo"></div>
             <h1 id="p-name"></h1>
+            <p id="p-orig" class="orig" hidden></p>
             <p id="p-tagline" class="tagline"></p>
             <div class="chips" id="p-tags"></div>
             <div class="hero-actions">
@@ -129,31 +189,61 @@
           <div class="ach-row" id="p-ach-row"></div>
           <button class="btn ghost small" id="p-ach-all"></button>
         </div>
-        <div class="body">
+        <nav class="p-tabs" id="p-tabs">
+          <button data-tab="overview"><span data-i18n="tab_overview"></span></button>
+          <button data-tab="news"><span data-i18n="tab_news"></span><small id="p-tab-new"></small></button>
+          <button data-tab="record"><span data-i18n="tab_record"></span></button>
+        </nav>
+        <div class="body" id="p-tab-overview">
           <div class="col-main">
             <section class="block">
-              <h2 id="p-news-title"></h2>
-              <div id="p-news" class="timeline"></div>
+              <h2 data-i18n="about_game"></h2>
+              <div id="p-story" class="story"></div>
+            </section>
+            <section class="block" id="p-plays-block" hidden>
+              <h2 data-i18n="how_plays"></h2>
+              <div id="p-plays" class="points plays"></div>
+            </section>
+            <section class="block" id="p-screens-block">
+              <h2 data-i18n="screenshots"></h2>
+              <div id="p-screens" class="screens gallery"></div>
+            </section>
+            <section class="block" id="p-adds-block" hidden>
+              <h2 data-i18n="what_adds"></h2>
+              <div id="p-adds" class="points adds"></div>
             </section>
           </div>
           <div class="col-side">
             <section class="block">
-              <h2 data-i18n="about"></h2>
-              <p id="p-desc" class="dim"></p>
+              <h2 data-i18n="at_glance"></h2>
+              <dl id="p-glance" class="glance"></dl>
+            </section>
+            <section class="block" id="p-latest-block" hidden>
+              <h2 id="p-latest-title"></h2>
+              <div id="p-latest" class="latest"></div>
             </section>
             <section class="block" id="p-plat-block" hidden>
               <h2 data-i18n="platforms"></h2>
               <div id="p-plat" class="plat-rows"></div>
             </section>
-            <section class="block" id="p-screens-block">
-              <h2 data-i18n="screenshots"></h2>
-              <div id="p-screens" class="screens"></div>
-            </section>
             <section class="block" id="p-details-block">
               <h2 data-i18n="details"></h2>
               <dl id="p-details"></dl>
             </section>
+            <section class="block" id="p-made-block" hidden>
+              <h2 data-i18n="made_by"></h2>
+              <div id="p-made" class="made"></div>
+            </section>
           </div>
+        </div>
+        <div class="body one" id="p-tab-news" hidden>
+          <section class="block">
+            <h2 id="p-news-title"></h2>
+            <div id="p-news" class="timeline"></div>
+          </section>
+        </div>
+        <div class="body one" id="p-tab-record" hidden>
+          <div id="p-record"></div>
         </div>
       </section>
 
