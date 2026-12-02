@@ -1,14 +1,21 @@
 <p align="center">
-  <img src="docs/img/banner.png" alt="NicoLauncher" width="820">
+  <img src="docs/img/banner.png" alt="Nico Launcher: a game preservation project" width="820">
 </p>
 
+<h3 align="center">Classic 3D games, kept alive.</h3>
+
 <p align="center">
-  <b>Install, update and play <a href="https://github.com/snicolast">snicolast</a>'s arcade recomps on PC.</b><br>
-  Press <b>Install</b>, wait, press <b>Play</b>.
+  Arcade and PC 3D classics: the original code, recompiled into native programs<br>
+  and rebuilt for today's screens and controllers.<br>
+  You bring your own copy; the launcher builds the game on your PC.
 </p>
 
 <p align="center">
   <a href="https://github.com/snicolast/NicoLauncher-Hub/releases/latest"><b>⬇️ Download for Windows</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/img/home.jpg" alt="Nico Launcher's Home: the collection by original machine, the latest video and the news" width="900">
 </p>
 
 ## How to play
@@ -24,26 +31,55 @@
 
 Updates are one click: an **Update** button shows up when a game has something new, and the launcher updates itself.
 
-## The games
+## The collection
 
-- **[Nico SWT](https://github.com/snicolast/StarWarsTrilogyNative)**: an unofficial recomp of the 1998 arcade game Star Wars Trilogy Arcade.
-- **[Nico TLW](https://github.com/snicolast/LostWorldNative)**: an unofficial recomp of the 1997 arcade game The Lost World: Jurassic Park.
-- **[Nico SR2](https://github.com/snicolast/SegaRally2Native)**: an unofficial recomp of the 1998 arcade game Sega Rally 2.
-- **[Nico VC2](https://github.com/snicolast/nicovc2)**: an unofficial recomp of the 1995 arcade light-gun game Virtua Cop 2 (early preview).
+Grouped by the machine each game first ran on.
+
+| Game | Original | Stage |
+| --- | --- | --- |
+| **Sega Model 3** | | |
+| [Nico SWT](https://github.com/snicolast/StarWarsTrilogyNative) | Star Wars Trilogy Arcade (1998) | Polished |
+| [Nico TLW](https://github.com/snicolast/LostWorldNative) | The Lost World: Jurassic Park (1997) | Playable |
+| [Nico SR2](https://github.com/snicolast/SegaRally2Native) | Sega Rally 2 (1998) | Polished |
+| **Sega Model 2** | | |
+| [Nico VC2](https://github.com/snicolast/nicovc2) | Virtua Cop 2 (1995) | Preview |
+| **PC** | | |
+| Nico SB | Speed Busters: American Highways (1998) | Recompiling, not out yet |
+
+Every game is an unofficial recomp. Follow the ones still to come on the launcher's **Roadmap**.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/game.jpg" alt="A game's page: About the game, At a glance, What's new and Preservation"></td>
+    <td width="50%"><img src="docs/img/roadmap.jpg" alt="The Roadmap: the games to come and their stage"></td>
+  </tr>
+  <tr>
+    <td align="center">Each game's page: what it was, what Nico adds, its news and its preservation record</td>
+    <td align="center">The Roadmap: what is on the way, and how far along it is</td>
+  </tr>
+</table>
 
 ## You need
 
 - Windows 10 or 11 (64-bit), internet and a few GB free.
-- **Your own ROM file for each game.** Not included, and we can't tell you where to get one.
+- **Your own copy of each game** (the ROM file, for the arcade games). Not included, and we can't tell you where to get one.
 
 Nothing else: no Visual Studio, no Python. The launcher brings its own tools.
 
 ## Good to know
 
-- **No ready-made downloads.** Each game is built on your PC from its source code and your ROM. Built games can't be shared.
-- **Not an emulator.** The original code, translated to run directly on PC.
-- **Free, forever.** There is an optional coffee button in **Credits**; it gets you nothing extra.
+- **0 bytes of game data shipped.** Each game is built on your PC from its source code and your own copy. Built games can't be shared.
+- **Not an emulator.** The original code, translated to C++ and running directly on PC.
+- **Free, forever.** There is an optional **Buy me a coffee** button in the sidebar; it gets you nothing extra.
 - **Unofficial fan projects**, not affiliated with the owners of the original games, with no obligation of support.
+
+## For rights holders and partners
+
+**Bring your 3D classics back, officially.**
+
+The same pipeline that runs these fan recomps can produce official, native and modern PC versions of classic 3D games from their original code, with the original publisher in charge. If you own a catalogue worth preserving, we would love to talk: write from **Feedback** in the launcher, which only snicolast reads, or reach [snicolast on GitHub](https://github.com/snicolast).
+
+Nico has no official partners yet. Everything here is an unofficial fan project, not affiliated with or endorsed by any game company, and any request from a rights holder is honoured.
 
 <details>
 <summary><b>Something went wrong?</b></summary>
@@ -67,8 +103,10 @@ A Rust engine and a [Tauri 2](https://tauri.app) app with a plain HTML, CSS and 
 | `crates/hub-core` | The engine, no interface: registry, source download, build kit, build steps, updates, news, settings |
 | `src-tauri` | The app: the commands the interface calls, window, icons |
 | `ui` | The interface. No build step |
-| `registry.json` | The projects the launcher offers. Read from `main`, so adding one needs no release |
+| `registry.json` | The projects the launcher offers, their machines and stages, and the games to come. Read from `main`, so adding one needs no release. Format: `docs/registry.md` |
 | `news.txt` | The launcher's own news |
+| `announcements.json` | Notes from the author, shown in a window. Format: `docs/announcements.md` |
+| `art/` | Logos, icons and pictures the registry and the announcements point to |
 | `kit.json` | The build tools the launcher downloads, each pinned by SHA-256 |
 | `docs/manifest.md` | The `hub.toml` format a project uses to say how it is built |
 | `docs/portable.md` | Portable mode: where the launcher keeps its files, relative paths |
