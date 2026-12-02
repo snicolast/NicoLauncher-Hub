@@ -18,6 +18,11 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[32] 2026-12-02
+- Launcher 0.4.3: the Nico Engine box on Home keeps its shape at every window size, full screen included
+- A game's page now marks Library in the bar at the top, also when it is opened from the sidebar
+- The installer no longer downloads WebView2 when your PC already has it, and if that download fails it finishes the install anyway
+
 [31] 2026-12-02
 - Launcher 0.4.2: the pages now sit along the top, and the sidebar is only for your games: search them, pin the ones you play (drag to reorder them) and see the ones you played last. Pin a game from the button beside its gear
 - Each game's page is simpler: the Experience box shows what Arcade Original and PC Edition bring, and PC games say where to buy the original
