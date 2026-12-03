@@ -328,7 +328,10 @@
       "tags": ["Sega Model 3", "1998", "Shooter"],
       "hardware": "model3",
       "stage": "radar",
-      "updated": "2026-12-03"
+      "updated": "2026-12-03",
+      "art": {
+        "logo": "art/logos/lamachineguns.png"
+      }
     }
   ]
 }
