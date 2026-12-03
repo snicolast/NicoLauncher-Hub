@@ -249,8 +249,24 @@ pub struct Project {
     /// Already built on Nico Engine, the shared core the recomps move onto.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub nico_engine: bool,
+    /// How far onto Nico Engine it is, shown with the badge. Launchers older
+    /// than 0.4.5 skip it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engine: Option<Engine>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub about: Option<About>,
+}
+
+/// A game's place on Nico Engine (with `nico_engine`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct Engine {
+    /// The parts of the engine it already runs on (`renderer`, ...). Empty:
+    /// all of it.
+    #[serde(default)]
+    pub parts: Vec<String>,
+    /// The first game on the engine: its page says so.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub first: bool,
 }
 
 /// One contributor of a project, credited by their GitHub account.
@@ -748,5 +764,20 @@ mod tests {
         let reg = Registry::bundled();
         let known = |h: &Option<String>| h.as_deref().is_none_or(|h| reg.hardware.iter().any(|x| x.id == h));
         assert!(reg.projects.iter().all(|p| known(&p.hardware)) && reg.coming_soon.iter().all(|t| known(&t.hardware)));
+    }
+
+    #[test]
+    fn games_on_nico_engine() {
+        let reg = Registry::parse(r#"{"schema":1,"projects":[
+          {"id":"a","name":"A","repo":"o/a","branch":"main","nico_engine":true,"engine":{"parts":["renderer"],"first":true}},
+          {"id":"b","name":"B","repo":"o/b","branch":"main","nico_engine":true},
+          {"id":"c","name":"C","repo":"o/c","branch":"main"}]}"#).unwrap();
+        let [a, b, c] = [&reg.projects[0], &reg.projects[1], &reg.projects[2]];
+        assert_eq!(a.engine, Some(Engine { parts: vec!["renderer".into()], first: true }));
+        assert!(b.nico_engine && b.engine.is_none() && !c.nico_engine);
+        // TLW is the first, with the renderer
+        let lw = Registry::bundled();
+        let lw = lw.find("lostworld").unwrap();
+        assert!(lw.nico_engine && lw.engine.as_ref().is_some_and(|e| e.first && e.parts == ["renderer"]));
     }
 }

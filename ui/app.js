@@ -119,6 +119,11 @@ const STR = {
     upd_label: 'Updates', upd_one: 'Update', upd_title: 'Updates ready', upd_all: 'Update all', upd_finish: 'Finish the update',
     upd_launcher: 'The launcher itself', upd_busy: 'Updating...',
     eng_editor: 'Level editor', eng_mods: 'Mods', eng_shared: 'Shared upgrades', eng_new: 'New games', eng_how: 'How it works',
+    eng_badge: 'Nico Engine', eng_first: 'First on Nico Engine', eng_on: 'On Nico Engine', eng_already: 'Already on it:',
+    eng_tip: 'Runs on Nico Engine', eng_tip_parts: 'On Nico Engine: {parts}', eng_part_renderer: 'renderer',
+    eng_band_all: '{name} runs on {b}, the shared core every Nico recomp is moving onto.', eng_band_all_b: 'Nico Engine',
+    eng_band_parts: '{name} now uses {b}, the shared core every Nico recomp is moving onto.', eng_band_parts_b: "Nico Engine's {parts}",
+    eng_band_renderer: '{name} now draws with {b}, the shared core every Nico recomp is moving onto.', eng_band_renderer_b: "Nico Engine's renderer",
     side_search: 'Search {n} games', side_pinned: 'Pinned', side_recent: 'Recently played', side_all: 'All {n} games',
     side_pin_hint: 'Pin a game from its page to keep it here.', side_none: 'No game matches', side_fold: 'Show or hide',
     side_drag: 'Drag to reorder', pin_on: 'Pin to the sidebar', pin_off: 'Unpin from the sidebar', pinned_done: '{name} is pinned to the sidebar',
@@ -363,6 +368,11 @@ const STR = {
     upd_label: 'Actualizaciones', upd_one: 'Actualización', upd_title: 'Actualizaciones listas', upd_all: 'Actualizar todo', upd_finish: 'Terminar la actualización',
     upd_launcher: 'El propio launcher', upd_busy: 'Actualizando...',
     eng_editor: 'Editor de niveles', eng_mods: 'Mods', eng_shared: 'Mejoras compartidas', eng_new: 'Juegos nuevos', eng_how: 'Cómo funciona',
+    eng_badge: 'Nico Engine', eng_first: 'El primero en Nico Engine', eng_on: 'En Nico Engine', eng_already: 'Ya en el motor:',
+    eng_tip: 'Funciona con Nico Engine', eng_tip_parts: 'En Nico Engine: {parts}', eng_part_renderer: 'renderer',
+    eng_band_all: '{name} funciona con {b}, el núcleo compartido al que van pasando todos los recomps de Nico.', eng_band_all_b: 'Nico Engine',
+    eng_band_parts: '{name} ya usa {b}, el núcleo compartido al que van pasando todos los recomps de Nico.', eng_band_parts_b: '{parts} de Nico Engine',
+    eng_band_renderer: '{name} ya dibuja con {b}, el núcleo compartido al que van pasando todos los recomps de Nico.', eng_band_renderer_b: 'el renderer de Nico Engine',
     side_search: 'Buscar en {n} juegos', side_pinned: 'Fijados', side_recent: 'Jugados hace poco', side_all: 'Los {n} juegos',
     side_pin_hint: 'Fija un juego desde su página para tenerlo aquí.', side_none: 'Ningún juego coincide', side_fold: 'Mostrar u ocultar',
     side_drag: 'Arrastra para ordenar', pin_on: 'Fijar en la barra lateral', pin_off: 'Quitar de la barra lateral', pinned_done: '{name} está fijado en la barra lateral',
@@ -551,6 +561,7 @@ const ICONS = {
   disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
   code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
   box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',
+  nicoengine: '<path d="M12 2.2 20.5 7v10L12 21.8 3.5 17V7z" stroke-width="2.2"/><path d="M12 8.2l3.3 1.9v3.8L12 15.8l-3.3-1.9v-3.8z" fill="currentColor" stroke="none"/>',
   engine: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   inbox: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
   scale: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>',
@@ -1437,6 +1448,12 @@ const stageOf = (p) => (STAGES[p.stage] ? p.stage : isSoon(p) ? 'research' : 'pl
 const stageTag = (stage, cls = '') => el('span', { class: `stage-tag ${STAGES[stage][0]} ${cls}` }, el('i'), t('stage_' + stage));
 // A game that is out but still early says so wherever it is listed
 const previewFlag = (p, cls) => (!isSoon(p) && stageOf(p) === 'preview' ? el('span', { class: cls + ' prev' }, t('stage_preview')) : null);
+// A game already on Nico Engine: an orange plate wherever it is listed, with
+// the parts of the engine it uses (from the registry's "engine") in its tip
+const onEngine = (p) => !isSoon(p) && !!p.nico_engine;
+const engineParts = (p) => ((p.engine && p.engine.parts) || []).map((x) => (STR.en['eng_part_' + x] ? t('eng_part_' + x) : x));
+const engineTip = (p) => (engineParts(p).length ? t('eng_tip_parts', { parts: engineParts(p).join(', ') }) : t('eng_tip'));
+const engineChip = (p, cls) => (onEngine(p) ? el('span', { class: cls, title: engineTip(p) }, icon('nicoengine'), t('eng_badge')) : null);
 const stageMeter = (stage) => el('div', { class: 'meter ' + STAGES[stage][0] },
   ...[1, 2, 3, 4, 5].map((i) => el('i', { class: i <= STAGES[stage][1] ? 'on' : '' })));
 
@@ -1504,6 +1521,13 @@ function renderHome() {
   $('eng-tags').replaceChildren(el('small', {}, t('eng_tags')),
     ...['eng_editor', 'eng_mods', 'eng_shared', 'eng_new'].map((k) => el('span', {}, t(k))),
     el('button', { class: 'link-btn', onclick: () => show('about') }, t('eng_how') + ' →'));
+  // And the games already on it
+  const on = listed().filter(onEngine);
+  $('eng-on').hidden = !on.length;
+  $('eng-on').replaceChildren(...(on.length ? [el('small', {}, t('eng_already')), ...on.map((p) =>
+    el('button', { class: 'eng-game', title: engineTip(p), onclick: () => openGame(p) },
+      el('span', { class: 'side-art side-icon' + (iconClear(p) ? ' clear' : ''), style: iconClear(p) ? '' : `background-image:${gradient(p)}` }, iconPicture(p)),
+      p.name, engineParts(p).length ? el('i', {}, '· ' + engineParts(p).join(', ')) : null))] : []));
 
   // The author's newest video: rebuilt only when it is another one. Without
   // one (no connection) the card keeps only the link to the channel
@@ -1600,7 +1624,7 @@ function gameCard(p) {
   const year = yearOf(p);
   const node = el('div', { class: 'gcard' + (soon ? ' soon' : '') + (showsLogo(p) ? '' : ' titled'), tabindex: '0', onclick: () => openGame(p) },
     el('div', { class: 'gcard-art', style: `background-image:${gradient(p)}` }, artPicture(p, 'cover')),
-    el('div', { class: 'gcard-top' }, soon ? soonBadge(p) : updateChip(p) || el('span'), year ? el('span', { class: 'gcard-year' }, year) : null),
+    el('div', { class: 'gcard-top' }, soon ? soonBadge(p) : updateChip(p) || engineChip(p, 'chip eng-chip') || el('span'), year ? el('span', { class: 'gcard-year' }, year) : null),
     el('div', { class: 'gcard-in' },
       gameMark(p, 'gcard-logo', 'gcard-title'),
       el('div', { class: 'gcard-meta' }, el('span', {}, genreOf(p)), stageTag(stage)),
@@ -1653,6 +1677,7 @@ function sideRow(p, movable) {
       iconClear(p) ? el('span', { class: 'side-art side-icon clear' }, iconPicture(p))
         : el('span', { class: 'side-art side-icon', style: `background-image:${gradient(p)}` }, iconPicture(p)),
       el('span', { class: 'side-name' }, p.name.replace(/ Native$/, '')),
+      onEngine(p) ? el('span', { class: 'side-eng', title: engineTip(p) }, icon('nicoengine')) : null,
       previewFlag(p, 'side-soon'),
       el('span', { class: 'dot ' + (snap.busy === p.id ? 'busy' : p.running ? 'playing' : hasUpdate(p) ? 'fresh' : p.state) })),
     more);
@@ -1930,7 +1955,7 @@ function renderLibrary() {
     eye.addEventListener('pointerdown', (e) => e.stopPropagation());
     const top = el('div', { class: 'card-top' },
       gameMark(p, 'card-logo', 'card-title'),
-      el('div', { class: 'card-flags' }, p.hidden ? el('span', { class: 'chip' }, t('chip_hidden')) : null, previewFlag(p, 'chip stage-chip'), updateChip(p), platStrip(p), eye));
+      el('div', { class: 'card-flags' }, p.hidden ? el('span', { class: 'chip' }, t('chip_hidden')) : null, engineChip(p, 'chip eng-chip'), previewFlag(p, 'chip stage-chip'), updateChip(p), platStrip(p), eye));
     // Until there is a folder to install into, the projects are only shown:
     // the welcome box above is the one thing to do. A project that already
     // has a folder of its own stays in use. A card has no button of its own:
@@ -1942,6 +1967,7 @@ function renderLibrary() {
     // The name in big at the top already: not again at the bottom
     if (!showsLogo(p)) card.class += ' titled';
     if (p.hidden) card.class += ' hidden-game';
+    if (onEngine(p)) card.class += ' eng-card';
     const node = el('div', card,
       art, top,
       el('div', { class: 'card-foot' },
@@ -2143,7 +2169,8 @@ function renderProject() {
   $('p-name').hidden = !!$('p-logo').children.length;
   const about = g.about || {};
   const stage = stageOf(g);
-  $('p-badges').replaceChildren(...[hwChip(g), el('span', { class: 'hw hw-stage ' + STAGES[stage][0] }, el('i'), t('stage_' + stage))].filter(Boolean));
+  $('p-badges').replaceChildren(...[hwChip(g), el('span', { class: 'hw hw-stage ' + STAGES[stage][0] }, el('i'), t('stage_' + stage)), engineChip(g, 'hw hw-eng')].filter(Boolean));
+  renderEngineBand(g);
   // "Based on Sega Rally 2 · 1998 · Arcade · Rally racing"
   $('p-orig').hidden = !about.original;
   $('p-orig').replaceChildren(...(about.original ? [
@@ -2259,6 +2286,23 @@ function renderProject() {
 
 // What the game is: from the registry's "about" when it has one, or else its
 // description. A part with nothing in it is left out
+// Under the picture of a game on Nico Engine: what of the engine it uses, and
+// the way to the page that tells what the engine is. The first game on it
+// says so
+function renderEngineBand(g) {
+  const band = $('p-eng');
+  band.hidden = !onEngine(g);
+  if (band.hidden) return band.replaceChildren();
+  const parts = (g.engine && g.engine.parts) || [];
+  const kind = !parts.length ? 'all' : parts.length === 1 && parts[0] === 'renderer' ? 'renderer' : 'parts';
+  const bold = el('b', {}, t(`eng_band_${kind}_b`, { parts: engineParts(g).join(', ') }));
+  const text = t(`eng_band_${kind}`, { name: g.name, b: '\u0000' }).split('\u0000').flatMap((part, i) => (i ? [bold, part] : [part]));
+  band.replaceChildren(
+    el('div', { class: 'eng-tile' }, icon('nicoengine')),
+    el('div', { class: 'eng-text' }, el('div', { class: 'eng-k' }, t(g.engine && g.engine.first ? 'eng_first' : 'eng_on')), el('div', { class: 'eng-t' }, ...text)),
+    el('button', { class: 'btn ghost small eng-go', onclick: () => show('about') }, t('eng_how') + ' →'));
+}
+
 function renderOverview(g, soon) {
   const about = g.about || {};
   const story = about.story && about.story.length ? about.story : [g.description].filter(Boolean);
@@ -2307,7 +2351,7 @@ function renderRecord(p) {
   const done = { radar: 0, research: 0, recompiling: 1, preview: 2, playable: 3, polished: 4 }[stage];
   const half = { research: 0, recompiling: 1, preview: 2 }[stage];
   const row = (key, ...value) => [el('dt', {}, t(key)), el('dd', {}, ...value)];
-  const own = el('span', {}, t(p.nico_engine ? 'rec_engine_nico' : 'rec_engine_own'));
+  const own = el('span', {}, t(p.nico_engine ? 'rec_engine_nico' : 'rec_engine_own') + (p.nico_engine && engineParts(p).length ? ' · ' + engineParts(p).join(', ') : ''));
   const source = el('a', { href: '#', onclick: (e) => { e.preventDefault(); openLink(p.url); } }, p.url.replace('https://', ''), icon('external'));
   const list = (title, cls, items) => el('div', { class: cls }, el('h3', {}, title), el('ul', {}, ...items.map((x) => el('li', {}, x))));
   $('p-record').replaceChildren(el('div', { class: 'record' },
