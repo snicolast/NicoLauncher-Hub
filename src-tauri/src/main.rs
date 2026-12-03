@@ -223,6 +223,7 @@ struct ProjectView {
     /// Where it is on the roadmap: preview, playable or polished.
     stage: String,
     nico_engine: bool,
+    engine: Option<registry::Engine>,
     about: Option<About>,
 }
 
@@ -313,6 +314,7 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                 hardware: p.hardware.clone(),
                 stage: p.stage().to_string(),
                 nico_engine: p.nico_engine,
+                engine: p.engine.clone().filter(|_| p.nico_engine),
                 about: p.about.clone().map(About::checked),
                 dir,
                 input,

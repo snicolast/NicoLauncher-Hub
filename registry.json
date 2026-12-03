@@ -105,6 +105,8 @@
       "tags": ["Sega Model 3", "1997", "Vulkan", "Light gun"],
       "hardware": "model3",
       "stage": "polished",
+      "nico_engine": true,
+      "engine": { "parts": ["renderer"], "first": true },
       "repo": "snicolast/LostWorldNative",
       "branch": "master",
       "exe": "LostWorld.exe",

@@ -51,7 +51,22 @@ Players can follow a game still to come. When its `stage` changes, the
 launcher tells them once.
 
 A project with `"nico_engine": true` runs on Nico Engine; About Nico counts
-them.
+them. From 0.4.5 it also gets an orange Nico Engine plate on its page, a band
+under its picture, a chip and an orange edge on its Library card, a mark in
+the sidebar and its name under the engine's tags on Home. `engine` (optional,
+with `nico_engine`) says how far onto the engine it is:
+
+```json
+"nico_engine": true,
+"engine": { "parts": ["renderer"], "first": true }
+```
+
+- `parts`: the parts of the engine it already uses. The launcher names
+  `renderer`; any other is shown as written. Left out: all of the engine.
+- `first`: the first game on the engine. Its band reads "First on Nico
+  Engine" instead of "On Nico Engine".
+
+Launchers older than 0.4.5 skip `engine`.
 
 ## About the game
 

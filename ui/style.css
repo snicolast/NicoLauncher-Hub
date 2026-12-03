@@ -1340,6 +1340,37 @@ main { isolation: isolate; }
 .eng-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
 .eng-tags > small { margin-right: 2px; font-size: 11.5px; color: var(--dim); }
 .eng-tags > span { padding: 4px 10px; border-radius: 999px; border: 1px dashed rgba(255, 122, 61, .4); background: rgba(255, 122, 61, .06); font-size: 11.5px; color: #f3d2c2; }
+/* The games already on Nico Engine: under the tags on Home, a plate on the
+   game's page, a band under its picture, a chip and an orange edge on its
+   card and a mark in the sidebar */
+.eng-on { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.eng-on[hidden] { display: none; }
+.eng-on > small { margin-right: 2px; font-size: 11.5px; color: var(--dim); }
+.eng-game { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 3px; border-radius: 999px; border: 1px solid rgba(255, 122, 61, .6);
+  background: rgba(255, 122, 61, .14); font: inherit; font-size: 11.5px; color: #ffe1d2; cursor: pointer; }
+.eng-game:hover { background: rgba(255, 122, 61, .24); }
+.eng-game .side-art.side-icon { width: 20px; margin: 0; border-radius: 50%; }
+.eng-game i { font-style: normal; color: var(--eng-2); }
+.hw.hw-eng { color: var(--eng-2); border-color: rgba(255, 122, 61, .55); background: rgba(40, 16, 6, .72); }
+.hw-eng .ico, .eng-chip .ico { width: 11px; height: 11px; color: var(--eng); }
+.chip.eng-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: #ffe1d2; background: rgba(120, 44, 10, .55); border-color: rgba(255, 122, 61, .6); white-space: nowrap; }
+.side-eng { flex: none; display: inline-grid; width: 13px; height: 13px; margin-right: 2px; color: var(--eng); filter: drop-shadow(0 0 4px rgba(255, 122, 61, .6)); }
+.side-eng .ico { width: 13px; height: 13px; }
+.card.eng-card { border-color: rgba(255, 122, 61, .45); box-shadow: 0 0 0 1px rgba(255, 122, 61, .15), 0 18px 50px rgba(0, 0, 0, .45), inset 0 -3px 0 var(--eng); }
+.card.eng-card:hover, .card.eng-card:focus-visible { border-color: rgba(255, 122, 61, .7); box-shadow: 0 0 0 1px rgba(255, 122, 61, .25), 0 22px 50px rgba(0, 0, 0, .55), inset 0 -3px 0 var(--eng); }
+.card.eng-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(0deg, rgba(255, 122, 61, .22), transparent); pointer-events: none; }
+.eng-band { display: flex; align-items: center; gap: 14px; padding: 14px 36px;
+  background: linear-gradient(90deg, rgba(255, 122, 61, .22), rgba(255, 122, 61, .07) 55%, rgba(255, 122, 61, .02));
+  border-top: 1px solid rgba(255, 122, 61, .45); border-bottom: 1px solid rgba(255, 122, 61, .25); }
+.eng-band[hidden] { display: none; }
+.eng-tile { width: 44px; height: 44px; border-radius: 11px; flex: none; display: grid; place-items: center; background: linear-gradient(145deg, #ff9a63, #e8551c); color: #1a0a03; box-shadow: 0 0 22px rgba(255, 122, 61, .45); }
+.eng-tile .ico { width: 24px; height: 24px; }
+.eng-text { min-width: 0; }
+.eng-k { font: 700 10.5px/1 "Segoe UI", Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--eng); }
+.eng-t { font-size: 13px; color: #f1dfd6; margin-top: 6px; line-height: 1.45; }
+.eng-t b { color: #fff; font-weight: 600; }
+.btn.eng-go { margin-left: auto; flex: none; border-color: rgba(255, 122, 61, .45); color: var(--eng-2); border-radius: 999px; }
 .eng-tags > .link-btn { margin-left: 4px; font-size: 12px; color: var(--eng-2); }
 
 /* ---------------------------------------------------------------- updates, in the title bar */
