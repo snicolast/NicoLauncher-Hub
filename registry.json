@@ -330,6 +330,7 @@
       "stage": "radar",
       "updated": "2026-12-03",
       "art": {
+        "hero": "art/soon/lamachineguns.jpg",
         "logo": "art/logos/lamachineguns.png"
       }
     }
