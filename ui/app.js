@@ -561,7 +561,9 @@ const ICONS = {
   disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
   code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
   box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',
-  nicoengine: '<path d="M12 2.2 20.5 7v10L12 21.8 3.5 17V7z" stroke-width="2.2"/><path d="M12 8.2l3.3 1.9v3.8L12 15.8l-3.3-1.9v-3.8z" fill="currentColor" stroke="none"/>',
+  // The Nico Engine mark as a flat shape, for the small places; the metal
+  // logo (img/nico-engine.png) is used where there is room
+  nicoengine: '<svg viewBox="-18 0 668 668" fill="currentColor" stroke="none"><path d="M0 369V290C0 160 70 93 200 93h88v154h-85q-40 0-40 40v82z"/><path class="eng-flag" d="M302 93h94V15q0-14 14-14h96l110 124q9 11 9 25v205q0 13-13 13H478v-81q0-40-40-40H302z"/><path d="M0 379h163v113q0 40 40 40h235q40 0 40-40V379h152v91c0 120-70 197-200 197H200C70 667 0 590 0 470z"/><path fill-rule="evenodd" d="M236 265h72v48h30v-48h72v48h48v154h-48v43h-72v-43h-30v43h-72v-43h-49V313h49zM254 372v40h41v-40zM350 372v40h41v-40z"/></svg>',
   engine: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   inbox: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
   scale: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>',
@@ -1454,6 +1456,8 @@ const previewFlag = (p, cls) => (!isSoon(p) && stageOf(p) === 'preview' ? el('sp
 const onEngine = (p) => !isSoon(p) && !!p.nico_engine;
 const engineParts = (p) => ((p.engine && p.engine.parts) || []).map((x) => (STR.en['eng_part_' + x] ? t('eng_part_' + x) : x));
 const engineTip = (p) => (engineParts(p).length ? t('eng_tip_parts', { parts: engineParts(p).join(', ') }) : t('eng_tip'));
+// The metal Nico Engine logo, for the places with room for it
+const engineLogo = () => el('img', { class: 'eng-logo', src: 'img/nico-engine.png', alt: '', draggable: 'false' });
 const engineChip = (p, cls) => (onEngine(p) ? el('span', { class: cls, title: engineTip(p) }, icon('nicoengine'), t('eng_badge')) : null);
 const stageMeter = (stage) => el('div', { class: 'meter ' + STAGES[stage][0] },
   ...[1, 2, 3, 4, 5].map((i) => el('i', { class: i <= STAGES[stage][1] ? 'on' : '' })));
@@ -1843,11 +1847,11 @@ function renderAbout() {
   $('ab-pipe').replaceChildren(step('disc', 1), step('code', 2), step('engine', 3), step('monitor', 4));
   const list = (key) => el('ul', {}, ...t(key).split('|').map((x) => el('li', {}, x)));
   const prod = (glow, ic, name, role, badge, ...body) => el('div', { class: 'ab-prod', style: '--glow:' + glow }, badge,
-    el('div', { class: 'tile' }, icon(ic)), el('h3', {}, name), el('div', { class: 'role' }, t(role)), ...body);
+    el('div', { class: 'tile' + (typeof ic === 'string' ? '' : ' logo') }, typeof ic === 'string' ? icon(ic) : ic), el('h3', {}, name), el('div', { class: 'role' }, t(role)), ...body);
   const onEngine = snap.projects.filter((p) => p.nico_engine).length;
   $('ab-eco').replaceChildren(
-    prod('#4f8cff', 'box', 'Nico Launcher', 'ab_launcher', el('span', { class: 'here' }, t('ab_here')), el('p', {}, t('ab_launcher_t')), list('ab_launcher_l')),
-    prod('#c79bff', 'engine', 'Nico Engine', 'ab_engine', el('span', { class: 'here wip' }, t('ab_wip')), el('p', {}, t('ab_engine_t')),
+    prod('#4f8cff', el('img', { src: 'img/mark.png', alt: '', draggable: 'false' }), 'Nico Launcher', 'ab_launcher', el('span', { class: 'here' }, t('ab_here')), el('p', {}, t('ab_launcher_t')), list('ab_launcher_l')),
+    prod('#ff7a3d', engineLogo(), 'Nico Engine', 'ab_engine', el('span', { class: 'here wip' }, t('ab_wip')), el('p', {}, t('ab_engine_t')),
       el('div', { class: 'ab-mig' },
         el('div', { class: 'ab-mig-h' }, el('span', {}, t('ab_engine_on')), el('b', {}, t('ab_engine_of', { n: onEngine, total: snap.projects.length }))),
         el('div', { class: 'ab-mig-row' }, ...snap.projects.map((p) => el('span', { class: p.nico_engine ? 'on' : '', title: p.name }, p.name.replace(/^Nico /, '').replace(/ Native$/, '')))),
@@ -2299,7 +2303,7 @@ function renderEngineBand(g) {
   const bold = el('b', {}, t(`eng_band_${kind}_b`, { parts: engineParts(g).join(', ') }));
   const text = t(`eng_band_${kind}`, { name: g.name, b: '\u0000' }).split('\u0000').flatMap((part, i) => (i ? [bold, part] : [part]));
   band.replaceChildren(
-    el('div', { class: 'eng-tile' }, icon('nicoengine')),
+    el('div', { class: 'eng-tile' }, engineLogo()),
     el('div', { class: 'eng-text' }, el('div', { class: 'eng-k' }, t(g.engine && g.engine.first ? 'eng_first' : 'eng_on')), el('div', { class: 'eng-t' }, ...text)),
     el('button', { class: 'btn ghost small eng-go', onclick: () => show('about') }, t('eng_how') + ' →'));
 }
