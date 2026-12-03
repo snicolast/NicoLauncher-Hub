@@ -327,7 +327,7 @@
       "description": "Not an emulator: the original arcade code, recompiled to run natively on today's PCs, from your own copy of the game.",
       "tags": ["Sega Model 3", "1998", "Shooter"],
       "hardware": "model3",
-      "stage": "research",
+      "stage": "radar",
       "updated": "2026-12-03"
     }
   ]
