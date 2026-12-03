@@ -53,7 +53,7 @@ Grouped by the machine each game first ran on.
 | [Nico TLW](https://github.com/snicolast/LostWorldNative) | The Lost World: Jurassic Park (1997) | Polished |
 | [Nico SR2](https://github.com/snicolast/SegaRally2Native) | Sega Rally 2 (1998) | Polished |
 | **Sega Model 2** | | |
-| [Nico VC2](https://github.com/snicolast/nicovc2) | Virtua Cop 2 (1995) | Preview |
+| [Nico VC2](https://github.com/snicolast/nicovc2) | Virtua Cop 2 (1995) | Playable |
 | **PC** | | |
 | Nico SB | Speed Busters: American Highways (1998) | Recompiling, not out yet |
 
