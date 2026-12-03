@@ -22,9 +22,30 @@
   ],
   "announcements": [
     {
+      "id": "2026-12-vc2-playable",
+      "date": "2026-12-04",
+      "expires": "2027-02-28",
+      "level": "important",
+      "label": "Out of preview",
+      "title": "Nico VC2 is out of preview",
+      "image": "art/announcements/2026-12-vc2-playable.jpg",
+      "body": [
+        "Virtua Cop 2 is no longer an early preview. After a week of fixes, the three cases play through to the staff roll and your rank, by one or two players.",
+        "- The final stage and the ending now play to the end",
+        "- English texts by default, with a blue crosshair for player 1 and a red one for player 2, as in the arcade",
+        "- Recoil outputs for light guns (Hook Of The Reaper, QMamehook), edge reload and your own crosshairs",
+        "- Each player's keys in Options, motion that follows your monitor's refresh rate, and better performance on slower PCs",
+        "A big thank you to everyone who opened issues and left comments: without you, Nico VC2 would not have got here so quickly.",
+        "Already playing? Press Update on Nico VC2. New to it? Open it in your Library, press Install and choose your own vcop2.zip."
+      ],
+      "buttons": [
+        { "label": "Watch the trailer", "url": "https://www.youtube.com/watch?v=oXcqRix9cSA" }
+      ]
+    },
+    {
       "id": "2026-11-vc2-out",
       "date": "2026-11-28",
-      "expires": "2027-01-31",
+      "expires": "2026-12-04",
       "level": "important",
       "label": "New recomp",
       "title": "Nico VC2 is out: Virtua Cop 2, native on PC",
