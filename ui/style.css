@@ -166,7 +166,10 @@ main { flex: 1; min-height: 0; position: relative; }
 .card.locked:hover { transform: none; border-color: var(--line); box-shadow: none; }
 .card.locked:hover .art { transform: none; }
 .card-top { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; }
-.card-logo { height: 76px; max-width: 46%; object-fit: contain; object-position: left top; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .7)); }
+/* Logos come in every shape, from badges to long banners: each one is given
+   the same area (--area, in px²) from its own proportions (--ar, set when it
+   loads), so none looks bigger than the rest */
+.card-logo { --area: 12000; height: calc(sqrt(var(--area) / var(--ar, 2)) * 1px); max-width: 52%; object-fit: contain; object-position: left top; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .7)); }
 .card-foot { position: absolute; left: 18px; right: 18px; bottom: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
 .card-foot h3 { font: 600 19px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; margin-bottom: 6px; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
 .card-foot .btn { min-width: 112px; }
@@ -831,8 +834,8 @@ main { isolation: isolate; }
 .soon-badge.lg { padding: 13px 24px; gap: 10px; font-size: 14px; border-radius: 12px; letter-spacing: .14em; cursor: default; }
 .soon-badge.lg .ico { width: 17px; height: 17px; }
 .card.soon .art, .soon-page .hero-bg, #ambient.soon, .gcard.soon .gcard-art, .rm-card.soon .rm-art { filter: grayscale(1) brightness(.6); }
-/* A game's logo can be square-ish, as a badge: given more height than a wide one */
-.card.soon .card-logo { height: 112px; }
+/* No status under it: the logo is the card's title, and larger */
+.card.soon .card-logo { --area: 22000; }
 .soon-page .hero-logo img { height: 150px; max-width: 280px; }
 /* Their logos in grey too, like the name when there is no logo (keeping each one's shadow) */
 .card.soon .card-logo, .gcard.soon .gcard-logo { filter: grayscale(1) drop-shadow(0 6px 14px rgba(0, 0, 0, .7)); }
@@ -1012,11 +1015,11 @@ main { isolation: isolate; }
 .gcard-top { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .gcard-year { font: 700 15px/1 "Nico Title", sans-serif; color: rgba(255, 255, 255, .8); letter-spacing: .06em; margin-left: auto; text-shadow: 0 1px 6px #000; }
 .gcard-in { position: absolute; left: 14px; right: 14px; bottom: 12px; }
-.gcard-logo { display: block; max-height: 44px; max-width: 64%; margin-bottom: 8px; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .7)); }
+.gcard-logo { --area: 4000; display: block; height: calc(sqrt(var(--area) / var(--ar, 2)) * 1px); max-width: 64%; margin-bottom: 8px; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .7)); }
 .gcard-title { --wm: 30px; margin-bottom: 6px; }
 .gcard-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .gcard-meta > span:first-child { font-size: 12px; color: #c6cde0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gcard.soon .gcard-logo { max-height: 70px; }
+.gcard.soon .gcard-logo { --area: 8000; }
 
 /* ---------------------------------------------------------------- News */
 
