@@ -834,6 +834,9 @@ main { isolation: isolate; }
 /* A game's logo can be square-ish, as a badge: given more height than a wide one */
 .card.soon .card-logo { height: 112px; }
 .soon-page .hero-logo img { height: 150px; max-width: 280px; }
+/* Their logos in grey too, like the name when there is no logo (keeping each one's shadow) */
+.card.soon .card-logo, .gcard.soon .gcard-logo { filter: grayscale(1) drop-shadow(0 6px 14px rgba(0, 0, 0, .7)); }
+.soon-page .hero-logo img { filter: grayscale(1) drop-shadow(0 8px 20px rgba(0, 0, 0, .7)); }
 .card.soon::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 14px, transparent 14px 28px); }
 .card.soon .card-title { filter: grayscale(1); opacity: .8; }
