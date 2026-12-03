@@ -642,7 +642,8 @@ const showsLogo = (p) => !!logoSrc(p) && !p.text_title;
 function gameMark(p, cls, textCls) {
   if (!showsLogo(p)) return titleText(p, textCls);
   const img = el('img', { src: logoSrc(p), alt: '', class: cls || '', draggable: 'false' });
-  img.addEventListener('load', () => img.classList.add('in'));
+  // Its proportions, for the places that size every logo to the same area
+  img.addEventListener('load', () => { img.style.setProperty('--ar', (img.naturalWidth / img.naturalHeight || 2).toFixed(3)); img.classList.add('in'); });
   img.addEventListener('error', () => img.replaceWith(titleText(p, textCls)));
   return img;
 }

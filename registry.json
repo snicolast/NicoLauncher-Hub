@@ -321,6 +321,20 @@
         "logo": "art/logos/speedbusters.png",
         "icon": "art/icons/speedbusters.png"
       }
+    },
+    {
+      "id": "lamachineguns",
+      "name": "Nico LAM",
+      "tagline": "An unofficial recomp of the 1998 arcade shooter L.A. Machineguns.",
+      "description": "Not an emulator: the original arcade code, recompiled to run natively on today's PCs, from your own copy of the game.",
+      "tags": ["Sega Model 3", "1998", "Shooter"],
+      "hardware": "model3",
+      "stage": "radar",
+      "updated": "2026-12-03",
+      "art": {
+        "hero": "art/soon/lamachineguns.jpg",
+        "logo": "art/logos/lamachineguns.png"
+      }
     }
   ]
 }
