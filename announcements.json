@@ -35,6 +35,7 @@
         "- English texts by default, with a blue crosshair for player 1 and a red one for player 2, as in the arcade",
         "- Recoil outputs for light guns (Hook Of The Reaper, QMamehook), edge reload and your own crosshairs",
         "- Each player's keys in Options, motion that follows your monitor's refresh rate, and better performance on slower PCs",
+        "A big thank you to everyone who opened issues and left comments: without you, Nico VC2 would not have got here so quickly.",
         "Already playing? Press Update on Nico VC2. New to it? Open it in your Library, press Install and choose your own vcop2.zip."
       ],
       "buttons": [
