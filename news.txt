@@ -18,6 +18,11 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[36] 2026-12-05
+- Launcher 0.4.7: a game's update now shows up right after it is published, instead of up to 20 minutes later
+- On Home, the latest video's title and date sit under the thumbnail, so they are always easy to read
+- On wide windows, the Home title, text and video card grow with the window
+
 [35] 2026-12-04
 - Launcher 0.4.6: Nico Engine has its own logo now, in metal on a game's page and in About Nico, and in orange in the sidebar and on the Library chips
 - In About Nico, the launcher's card shows the launcher's own icon
