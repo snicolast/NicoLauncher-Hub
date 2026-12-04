@@ -3603,7 +3603,10 @@ async function refresh() {
   try { selfUpdate = await invoke('check_launcher_update'); render(); } catch (e) { /* offline, or no release yet */ }
 }
 
-const refreshDue = () => snap && !working() && Date.now() - lastRefresh >= AUTO_REFRESH_MS;
+// Coming back to the window asks sooner: after pushing an update on GitHub,
+// say, its news show up as soon as the launcher is looked at again
+const FOCUS_REFRESH_MS = 2 * 60 * 1000;
+const refreshDue = (after = AUTO_REFRESH_MS) => snap && !working() && Date.now() - lastRefresh >= after;
 
 // A game that is open shows as Playing. Started from the launcher or not
 // (a shortcut, Explorer), it is seen whenever the launcher looks at the disk;
@@ -3633,9 +3636,9 @@ markIdle();
 
 // Back in the launcher after doing something else (deleting or moving a
 // folder in Explorer, say): look at the disk again, and at GitHub too if
-// the last look is old
+// the last look is a couple of minutes old
 window.addEventListener('focus', () => {
-  if (refreshDue()) refresh();
+  if (refreshDue(FOCUS_REFRESH_MS)) refresh();
   else if (snap && !working()) update('snapshot');
 });
 

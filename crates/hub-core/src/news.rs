@@ -113,10 +113,23 @@ pub fn fetch_launcher() -> Result<Vec<Entry>> {
 }
 
 /// The project's news as it is on GitHub now.
+///
+/// GitHub keeps a file of a branch in its cache for up to five minutes, query
+/// strings and all: asked for right after a push, the branch's address still
+/// gives the old news, and the new entry only showed at the next refresh. So
+/// the file is asked for at the branch's latest commit, an address no cache
+/// has seen yet. If that commit cannot be found, the branch's address as before.
 pub fn fetch(project: &Project) -> Result<Vec<Entry>> {
     let Some(file) = &project.news else { return Ok(Vec::new()) };
-    let url = project.raw_url(file);
-    Ok(parse(&http_get(&url)?.into_string().map_err(err("Bad news file"))?))
+    let fresh = crate::source::latest_commit(project).ok().and_then(|sha| get(&project.raw_url_at(&sha, file)).ok());
+    match fresh {
+        Some(entries) => Ok(entries),
+        None => get(&project.raw_url(file)),
+    }
+}
+
+fn get(url: &str) -> Result<Vec<Entry>> {
+    Ok(parse(&http_get(url)?.into_string().map_err(err("Bad news file"))?))
 }
 
 #[cfg(test)]
