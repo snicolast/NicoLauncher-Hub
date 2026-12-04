@@ -32,12 +32,16 @@ jobs:
         run: cargo test -p nico-inbox --locked
       - name: Build NicoLauncher.exe
         run: npx --yes @tauri-apps/cli@2 build --no-bundle -- --locked
-      # A convenience for trying a build, not a check: the account's artifact
-      # storage can be full, and that says nothing about the code
+      # A convenience for trying a pull request's build, not a check: the
+      # account's artifact storage can be full, and that says nothing about
+      # the code. Kept briefly and only for pull requests, because every
+      # stored hour counts against the account's small Actions storage
+      # (main's builds reach players through Releases, which do not count)
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
         continue-on-error: true
         with:
           name: NicoLauncher-windows
           path: target/release/nicolauncher.exe
           if-no-files-found: error
-          retention-days: 5
+          retention-days: 2
