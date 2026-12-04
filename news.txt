@@ -18,6 +18,11 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[35] 2026-12-04
+- Launcher 0.4.6: Nico Engine has its own logo now, in metal on a game's page and in About Nico, and in orange in the sidebar and on the Library chips
+- In About Nico, the launcher's card shows the launcher's own icon
+- Nico VC2 is out of preview: it is now a playable game in the Library
+
 [34] 2026-12-03
 - Launcher 0.4.5: Nico TLW is the first game on Nico Engine, and the launcher now shows it: a Nico Engine plate and a band on its page, a chip and an orange edge on its Library card, a small mark in the sidebar, and a line on Home
 - Logos on the Library and Home cards now look about the same size, whether they are long banners or square badges
