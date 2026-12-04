@@ -386,6 +386,11 @@ impl Project {
     pub fn raw_url(&self, rel: &str) -> String {
         format!("https://raw.githubusercontent.com/{}/{}/{}", self.repo, self.branch, rel)
     }
+
+    /// Where GitHub serves a file as it is at one commit.
+    pub fn raw_url_at(&self, commit: &str, rel: &str) -> String {
+        format!("https://raw.githubusercontent.com/{}/{}/{}", self.repo, commit, rel)
+    }
 }
 
 /// A GitHub login: letters, digits and single hyphens, at most 39.
