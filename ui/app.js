@@ -3136,9 +3136,9 @@ const PHASES = [
 // wanted, a call for testers, something important). They come from
 // announcements.json in the Hub; the Rust side leaves out those that have
 // expired or are for a game that is not installed, and says which ones the
-// user has already closed. One not seen yet makes the megaphone in the title
-// bar beat; closing the window marks what it showed as seen, so it stays
-// quiet until there is a new one. An important one opens by itself.
+// user has already seen. One not seen yet makes the megaphone in the title
+// bar beat; each one counts as seen as soon as the window shows it, so it
+// stays quiet until there is a new one. An important one opens by itself.
 let annClose = null;
 const annAll = () => (snap && snap.announcements) || [];
 const annUnseen = () => annAll().filter((a) => !a.seen);
@@ -3190,6 +3190,10 @@ function openAnnouncements(startId) {
   box.addEventListener('click', (e) => { if (e.target === box) annClose(); });
   const draw = () => {
     const a = all[i];
+    // Seen as soon as it is on screen, not when the window is closed: the
+    // title bar stays usable above it, and updating the launcher from there
+    // or closing it would otherwise bring the same one back on the next start
+    if (!shown.has(a.id) && !a.seen) call('mark_announcements_seen', { ids: [a.id] });
     shown.add(a.id);
     const p = a.game && snap.projects.find((x) => x.id === a.game);
     const head = el('div', { class: 'ann-head' });
