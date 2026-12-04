@@ -1534,7 +1534,8 @@ function renderHome() {
       el('span', { class: 'side-art side-icon' + (iconClear(p) ? ' clear' : ''), style: iconClear(p) ? '' : `background-image:${gradient(p)}` }, iconPicture(p)),
       p.name, engineParts(p).length ? el('i', {}, '· ' + engineParts(p).join(', ')) : null))] : []));
 
-  // The author's newest video: rebuilt only when it is another one. Without
+  // The author's newest video: rebuilt only when it is another one. Its title
+  // goes under the picture, where any thumbnail leaves it readable. Without
   // one (no connection) the card keeps only the link to the channel
   const video = snap.latest_video;
   $('home-video').hidden = !video;
@@ -1542,9 +1543,9 @@ function renderHome() {
     $('home-video').dataset.url = video.url;
     $('home-video').title = t('home_video_play');
     $('home-video').replaceChildren(
-      el('span', { class: 'video-art' }, videoPicture(video), el('span', { class: 'video-play' }, icon('play')),
-        el('span', { class: 'video-text' }, el('span', { class: 'video-over' }, t('social_latest')), el('strong', {}, video.title),
-          el('span', { class: 'small' }, [video.date && dayLabel(video.date), 'YouTube'].filter(Boolean).join(' · ')))));
+      el('span', { class: 'video-art' }, videoPicture(video), el('span', { class: 'video-play' }, icon('play'))),
+      el('span', { class: 'video-text' }, el('span', { class: 'video-over' }, t('social_latest')), el('strong', {}, video.title),
+        el('span', { class: 'small' }, [video.date && dayLabel(video.date), 'YouTube'].filter(Boolean).join(' · '))));
   }
 
   // Updates waiting are in the title bar (renderUpdates)
