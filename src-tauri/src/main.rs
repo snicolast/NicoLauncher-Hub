@@ -654,8 +654,8 @@ fn set_language(hub: tauri::State<Hub>, language: String) -> Result<Snapshot, St
     Ok(snapshot_of(&hub))
 }
 
-/// The user closed these announcements: they stop making the megaphone beat
-/// until there is one with a new id.
+/// The user has seen these announcements (the window showed them): they stop
+/// making the megaphone beat until there is one with a new id.
 #[tauri::command]
 fn mark_announcements_seen(hub: tauri::State<Hub>, ids: Vec<String>) -> Result<Snapshot, String> {
     change_config(&hub, |c| {

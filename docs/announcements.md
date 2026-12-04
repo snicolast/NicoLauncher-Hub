@@ -7,10 +7,12 @@ Refresh and every 20 minutes, the same as `news.txt`. Publishing one is a
 commit to this file; no launcher release is needed.
 
 A megaphone in the title bar beats while there is an announcement the user
-has not closed yet, with its label ("Help wanted"). Pressing it opens the
-announcement in the middle of the window. Closing it marks it as seen: the
-megaphone stays quiet until an announcement with a new `id` arrives. An
-`important` one also opens by itself when the launcher starts.
+has not seen yet, with its label ("Help wanted"). Pressing it opens the
+announcement in the middle of the window. Once it is shown it counts as seen,
+however the window is left (Close, a button, or updating or closing the
+launcher meanwhile): the megaphone stays quiet until an announcement with a
+new `id` arrives. An `important` one also opens by itself when the launcher
+starts.
 
 ```json
 {
@@ -39,7 +41,7 @@ megaphone stays quiet until an announcement with a new `id` arrives. An
 
 | Key | Required | Meaning |
 | --- | --- | --- |
-| `id` | yes | Unique and never reused. The launcher remembers the ids the user closed; a new id makes the megaphone beat again. To correct a typo without bothering anyone again, keep the id. |
+| `id` | yes | Unique and never reused. The launcher remembers the ids the user has seen; a new id makes the megaphone beat again. To correct a typo without bothering anyone again, keep the id. |
 | `date` | yes | YYYY-MM-DD, shown in the window. Newest first. |
 | `expires` | no | YYYY-MM-DD. From that day on it is not shown, so an old call does not reach new users. |
 | `level` | no | `info` (default): the megaphone beats. `important`: it also opens by itself at start, and the megaphone turns amber. |
