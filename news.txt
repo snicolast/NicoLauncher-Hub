@@ -18,6 +18,11 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[37] 2026-12-07
+- Launcher 0.4.8: Update all now updates every game one after another (it stopped after the first one). A game that is open is skipped and named at the end, so it can be updated afterwards
+- An announcement now counts as seen as soon as it is shown, so an important one no longer opens again on the next start if the launcher was closed or updated with it still open
+- Nico HOTD (The House of the Dead) joins the Roadmap, On the radar
+
 [36] 2026-12-05
 - Launcher 0.4.7: a game's update now shows up right after it is published, instead of up to 20 minutes later
 - On Home, the latest video's title and date sit under the thumbnail, so they are always easy to read
