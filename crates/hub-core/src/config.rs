@@ -179,6 +179,26 @@ impl Config {
         self.install_root().map(|root| root.join(id))
     }
 
+    /// Points a project at a folder the user already has it in (one they
+    /// moved or renamed, say). Their own file, when it was kept inside the
+    /// project's old folder and is no longer there, is taken from the same
+    /// place in the new one.
+    pub fn set_project_dir(&mut self, id: &str, path: PathBuf) {
+        let moved_input = match (self.project_dir(id), self.input(id)) {
+            (Some(old), Some(input)) if !input.is_file() => {
+                input.strip_prefix(&old).ok().map(|rel| path.join(rel)).filter(|p| p.is_file())
+            }
+            _ => None,
+        };
+        let dir = self.store(path);
+        let moved_input = moved_input.map(|p| self.store(p));
+        let pc = self.projects.entry(id.to_string()).or_default();
+        pc.dir = Some(dir);
+        if let Some(input) = moved_input {
+            pc.input = Some(input);
+        }
+    }
+
     pub fn input(&self, id: &str) -> Option<PathBuf> {
         self.projects.get(id).and_then(|p| p.input.as_deref()).map(|p| self.resolve(p))
     }
@@ -394,6 +414,32 @@ mod tests {
         // And reads them back as they were picked
         c.install_root = Some(c.store(inside.clone()));
         assert_eq!(c.install_root().unwrap(), inside);
+    }
+
+    #[test]
+    fn a_renamed_folder_brings_the_file_kept_inside_it() {
+        let base = std::env::temp_dir().join(format!("nl-moved-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (old, new) = (base.join("virtuacop2"), base.join("Virtua Cop 2"));
+        std::fs::create_dir_all(new.join("roms")).unwrap();
+        std::fs::write(new.join("roms/vcop2.zip"), "x").unwrap();
+        let mut c = Config { install_root: Some(base.clone()), ..Default::default() };
+        c.projects.entry("virtuacop2".into()).or_default().input = Some(old.join("roms/vcop2.zip"));
+        c.set_project_dir("virtuacop2", new.clone());
+        assert_eq!(c.project_dir("virtuacop2").unwrap(), new);
+        assert_eq!(c.input("virtuacop2").unwrap(), new.join("roms/vcop2.zip"));
+
+        // A file kept elsewhere, or still there, stays as it was
+        let rom = base.join("vcop2.zip");
+        std::fs::write(&rom, "x").unwrap();
+        c.projects.get_mut("virtuacop2").unwrap().input = Some(rom.clone());
+        c.set_project_dir("virtuacop2", base.join("other"));
+        assert_eq!(c.input("virtuacop2").unwrap(), rom);
+        let gone = base.join("other/gone.zip");
+        c.projects.get_mut("virtuacop2").unwrap().input = Some(gone.clone());
+        c.set_project_dir("virtuacop2", new.clone());
+        assert_eq!(c.input("virtuacop2").unwrap(), gone, "not in the new folder either");
+        std::fs::remove_dir_all(&base).unwrap();
     }
 
     #[test]
