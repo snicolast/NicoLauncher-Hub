@@ -335,6 +335,20 @@
         "hero": "art/soon/lamachineguns.jpg",
         "logo": "art/logos/lamachineguns.png"
       }
+    },
+    {
+      "id": "houseofthedead",
+      "name": "Nico HOTD",
+      "tagline": "An unofficial recomp of the 1996 arcade light-gun game The House of the Dead.",
+      "description": "Not an emulator: the original arcade code, recompiled to run natively on today's PCs, from your own copy of the game.",
+      "tags": ["Sega Model 2", "1996", "Light gun"],
+      "hardware": "model2",
+      "stage": "radar",
+      "updated": "2026-12-06",
+      "art": {
+        "hero": "art/soon/houseofthedead.jpg",
+        "logo": "art/logos/houseofthedead.png"
+      }
     }
   ]
 }
