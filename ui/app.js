@@ -118,6 +118,8 @@ const STR = {
     eng_line: 'Nico Engine · in development', eng_tags: 'On its way, one engine for every classic:',
     upd_label: 'Updates', upd_one: 'Update', upd_title: 'Updates ready', upd_all: 'Update all', upd_finish: 'Finish the update',
     upd_launcher: 'The launcher itself', upd_busy: 'Updating...',
+    upd_all_skipped: 'Not updated: {names}. A game that is open cannot be updated: close it and press Update.',
+    upd_all_stopped: '{name} did not update, so Update all stopped. {n} more to go: press Update all again once this one is sorted.',
     eng_editor: 'Level editor', eng_mods: 'Mods', eng_shared: 'Shared upgrades', eng_new: 'New games', eng_how: 'How it works',
     eng_badge: 'Nico Engine', eng_first: 'First on Nico Engine', eng_on: 'On Nico Engine', eng_already: 'Already on it:',
     eng_tip: 'Runs on Nico Engine', eng_tip_parts: 'On Nico Engine: {parts}', eng_part_renderer: 'renderer',
@@ -367,6 +369,8 @@ const STR = {
     eng_line: 'Nico Engine · en desarrollo', eng_tags: 'En camino, un motor para todos los clásicos:',
     upd_label: 'Actualizaciones', upd_one: 'Actualización', upd_title: 'Actualizaciones listas', upd_all: 'Actualizar todo', upd_finish: 'Terminar la actualización',
     upd_launcher: 'El propio launcher', upd_busy: 'Actualizando...',
+    upd_all_skipped: 'Sin actualizar: {names}. Un juego abierto no se puede actualizar: ciérralo y pulsa Actualizar.',
+    upd_all_stopped: '{name} no se actualizó y Actualizar todo se ha parado. Quedan {n}: vuelve a pulsar Actualizar todo cuando este esté arreglado.',
     eng_editor: 'Editor de niveles', eng_mods: 'Mods', eng_shared: 'Mejoras compartidas', eng_new: 'Juegos nuevos', eng_how: 'Cómo funciona',
     eng_badge: 'Nico Engine', eng_first: 'El primero en Nico Engine', eng_on: 'En Nico Engine', eng_already: 'Ya en el motor:',
     eng_tip: 'Funciona con Nico Engine', eng_tip_parts: 'En Nico Engine: {parts}', eng_part_renderer: 'renderer',
@@ -787,11 +791,12 @@ function newTask(p, action) {
   timer = setInterval(renderDock, 1000);
 }
 
+// True when the task started
 async function startTask(p, action, fix) {
   if (action === 'setup' && !snap.install_root && !p.dir) {
-    if (!(await pickInstallRoot())) return;
+    if (!(await pickInstallRoot())) return false;
   }
-  if (badFolder(p.dir)) { toast(t('bad_folder', { path: p.dir })); return; }
+  if (badFolder(p.dir)) { toast(t('bad_folder', { path: p.dir })); return false; }
   newTask(p, action);
   task.own = true;
   task.fresh = action === 'setup' && p.state === 'not_installed';
@@ -803,6 +808,7 @@ async function startTask(p, action, fix) {
   const started = await call('start_task', { id: p.id, action, fix: fix || null });
   if (started === undefined) { task = null; clearInterval(timer); }
   await update('snapshot');
+  return started !== undefined;
 }
 
 // The file dialog for a project's own file: titled with what is asked for and
@@ -3302,6 +3308,7 @@ function changelog({ head, title, from, to, entries, actions, all, ready, close 
 // one brings; with more, a list of them, and each opens the same window.
 // "Update all" updates the games one after another
 let updQueue = [];        // ids of the games still to update after this one
+let updAll = null;        // while Update all runs: { skipped: names of the games passed over }
 let updPop = null;
 const freshGames = () => listed().filter(hasUpdate);
 function renderUpdates() {
@@ -3311,7 +3318,7 @@ function renderUpdates() {
   b.hidden = !n;
   if (!n) { closeUpdates(); return; }
   const installing = selfUpdate && selfUpdate.installing;
-  $('tb-upd-label').textContent = installing || updQueue.length ? t('upd_busy') : t(n === 1 ? 'upd_one' : 'upd_label');
+  $('tb-upd-label').textContent = installing || updAll ? t('upd_busy') : t(n === 1 ? 'upd_one' : 'upd_label');
   $('tb-upd-n').textContent = String(n);
   b.disabled = !!installing;
   b.setAttribute('aria-expanded', String(!!updPop));
@@ -3351,7 +3358,7 @@ function fillUpdates() {
   }
   updPop.replaceChildren(
     el('div', { class: 'upd-head' }, el('span', {}, t('upd_title')),
-      games.length > 1 ? el('button', { class: 'link-btn', disabled: busy || updQueue.length > 0, onclick: () => { closeUpdates(); updateAll(); } }, t('upd_all')) : null),
+      games.length > 1 ? el('button', { class: 'link-btn', disabled: busy || !!updAll, onclick: () => { closeUpdates(); updateAll(); } }, t('upd_all')) : null),
     ...items);
   // Under the button, its right edge on the button's; in the window's pixels
   // turned into the page's own (the page is zoomed on big screens)
@@ -3367,20 +3374,40 @@ document.addEventListener('pointerdown', (e) => { if (updPop && !updPop.contains
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUpdates(); });
 
 // Every game with an update, one after another (a task runs one at a time).
-// A failed or cancelled one stops the rest
+// A game that is open, or that does not start (the engine says no), is
+// passed over and named at the end: the others still update. Cancel stops
+// the rest. A failed one stops them too, so its log and what to do about it
+// stay on screen, and says how many are left for Update all to go on with
 function updateAll() {
-  const ids = freshGames().filter((p) => !p.running).map((p) => p.id);
-  if (!ids.length || snap.busy) return;
-  updQueue = ids.slice(1);
-  startTask(snap.projects.find((p) => p.id === ids[0]), 'update');
+  if (updAll || snap.busy) return;
+  updQueue = freshGames().map((p) => p.id);
+  if (!updQueue.length) return;
+  updAll = { skipped: [] };
+  nextInQueue(null);
 }
-function nextInQueue(ok) {
-  if (!ok) { updQueue = []; render(); return; }
-  while (updQueue.length) {
-    const p = snap.projects.find((x) => x.id === updQueue.shift());
-    if (p && hasUpdate(p) && !p.running) { startTask(p, 'update'); return; }
+// After each game (finished: its task; null at the start)
+async function nextInQueue(finished) {
+  if (!updAll) return;
+  if (finished && !finished.ok) {
+    const left = updQueue.filter((id) => snap.projects.some((p) => p.id === id && hasUpdate(p))).length;
+    updQueue = [];
+    updAll = null;
+    render();
+    if (left && !finished.cancelled) toast(t('upd_all_stopped', { name: finished.name, n: left }));
+    return;
   }
+  while (updQueue.length) {
+    // Taken off the queue once (inside find, it would take one per game looked at)
+    const id = updQueue.shift();
+    const p = snap.projects.find((x) => x.id === id);
+    if (!p || !hasUpdate(p)) continue;
+    if (!p.running && (await startTask(p, 'update'))) { render(); return; }
+    updAll.skipped.push(p.name);
+  }
+  const { skipped } = updAll;
+  updAll = null;
   render();
+  if (skipped.length) toast(t('upd_all_skipped', { names: skipped.join(', ') }));
 }
 
 // Update pressed on a game: first what GitHub has that the installed copy
@@ -3682,7 +3709,7 @@ T.event.listen('task', async ({ payload }) => {
     else if (payload.ok && finished.own && !finished.wasReady && p && p.state === 'ready') celebrate(p);
     else if (!payload.ok && finished.own && finished.fresh && finished.cancelled && p && p.state !== 'not_installed' && p.state !== 'ready') abandon(p);
     // "Update all": the next game
-    if (finished.own && finished.action === 'update' && (updQueue.length || !payload.ok)) nextInQueue(payload.ok);
+    if (finished.own && finished.action === 'update' && updAll) nextInQueue(finished);
   }
 });
 
