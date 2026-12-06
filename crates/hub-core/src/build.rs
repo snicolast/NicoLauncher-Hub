@@ -9,6 +9,7 @@
 
 use crate::kit::{self, Kit};
 use crate::manifest::{expand, Fetch, Manifest, Step};
+use crate::registry::is_plain_relative;
 use crate::requirements::{at_least, find_cmake, find_python, find_visual_studio};
 use crate::runner::{self, Cancel};
 use crate::{agent, err, http_error, Result};
@@ -323,7 +324,7 @@ pub fn run(manifest: &Manifest, dir: &Path, tools: &Tools, cancel: &Cancel, log:
             continue;
         }
         if let Some(build_dir) = cmake_build_dir(step) {
-            forget_stale_cmake_setup(&dir.join(build_dir), tools, log)?;
+            forget_stale_cmake_setup(dir, build_dir, tools, log)?;
         }
         match run_step(step, dir, tools, cancel, log) {
             Ok(()) => {}
@@ -409,13 +410,63 @@ fn stale_cmake_cache(cache: &str, cmake: Option<&Path>) -> Option<String> {
     None
 }
 
+/// The folder a `CMakeCache.txt` was made in, when it is not `build`, where
+/// it is now: the project's folder was moved or renamed since it was set up
+/// (or copied, and the old one is still there). CMake then refuses to run:
+/// "The current CMakeCache.txt directory ... is different than the directory
+/// ... where CMakeCache.txt was created".
+fn moved_cmake_cache(cache: &str, build: &Path) -> Option<String> {
+    let made_in = cache.lines().find_map(|line| {
+        let (name, value) = line.split_once('=')?;
+        (name.split_once(':').map_or(name, |(n, _)| n) == "CMAKE_CACHEFILE_DIR").then(|| value.trim())
+    })?;
+    let path = Path::new(made_in);
+    if made_in.is_empty() || !path.is_absolute() {
+        return None;
+    }
+    if !path.exists() {
+        return Some(made_in.to_string());
+    }
+    // In the same spelling: CMake writes / and may write a short (RUNNER~1)
+    // or differently cased form of the same folder
+    match (fs::canonicalize(path), fs::canonicalize(build)) {
+        (Ok(a), Ok(b)) if a != b => Some(made_in.to_string()),
+        _ => None,
+    }
+}
+
 /// Before a CMake configure step: a build folder set up with tools that are
 /// no longer the ones in use is set up again from scratch, as `cmake --fresh`
 /// does (its `CMakeCache.txt` and `CMakeFiles` go; everything is compiled
 /// again). Otherwise CMake would keep looking for the old ones.
-fn forget_stale_cmake_setup(build: &Path, tools: &Tools, log: &mut dyn FnMut(&str)) -> Result<()> {
+///
+/// One set up in another folder (the project's folder was moved or renamed)
+/// goes whole: every part of it names the old folder, the libraries CMake
+/// downloads into `_deps` have caches of their own, and everything has to be
+/// compiled again anyway. Only CMake's own files go when `build_dir` is the
+/// project's folder itself.
+fn forget_stale_cmake_setup(dir: &Path, build_dir: &str, tools: &Tools, log: &mut dyn FnMut(&str)) -> Result<()> {
+    let build = dir.join(build_dir);
     let cache = build.join("CMakeCache.txt");
     let Ok(text) = fs::read_to_string(&cache) else { return Ok(()) };
+    if let Some(made_in) = moved_cmake_cache(&text, &build) {
+        log(&format!("  The game's folder was moved or renamed since its last build (the build folder was made in {made_in}): starting the build folder again."));
+        if is_plain_relative(build_dir) {
+            return fs::remove_dir_all(&build).map_err(|e| format!("Could not remove {}: {e}", build.display()));
+        }
+        for part in ["CMakeCache.txt", "CMakeFiles", "_deps"] {
+            let path = build.join(part);
+            let gone = if path.is_dir() {
+                fs::remove_dir_all(&path)
+            } else if path.exists() {
+                fs::remove_file(&path)
+            } else {
+                Ok(())
+            };
+            gone.map_err(|e| format!("Could not remove {}: {e}", path.display()))?;
+        }
+        return Ok(());
+    }
     let Some(why) = stale_cmake_cache(&text, tools.cmake.as_deref()) else { return Ok(()) };
     log(&format!("  The build folder was made with other tools ({why}): starting it again."));
     fs::remove_file(&cache).map_err(|e| format!("Could not remove {}: {e}", cache.display()))?;
@@ -627,15 +678,48 @@ mod tests {
         fs::write(build.join("keep.txt"), "").unwrap();
         let tools = Tools { cmake: Some(cmake.clone()), ..Default::default() };
         let (seen, mut log) = lines();
-        forget_stale_cmake_setup(&build, &tools, &mut log).unwrap();
+        forget_stale_cmake_setup(&dir, "build", &tools, &mut log).unwrap();
         assert!(!build.join("CMakeCache.txt").exists() && !build.join("CMakeFiles").exists() && build.join("keep.txt").exists());
         assert!(seen.borrow().iter().any(|l| l.contains("starting it again")));
         // A good one is left alone
         fs::write(build.join("CMakeCache.txt"), cache(&kit)).unwrap();
         let (seen, mut log) = lines();
-        forget_stale_cmake_setup(&build, &tools, &mut log).unwrap();
+        forget_stale_cmake_setup(&dir, "build", &tools, &mut log).unwrap();
         assert!(build.join("CMakeCache.txt").exists() && seen.borrow().is_empty());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_cmake_setup_made_in_another_folder_goes_whole() {
+        let base = temp("moved");
+        let cache = |made_in: &Path| format!("# This is the CMakeCache file.\nCMAKE_CACHEFILE_DIR:INTERNAL={}\nCMAKE_HOME_DIRECTORY:INTERNAL=x\n", made_in.to_string_lossy().replace('\\', "/"));
+        let (old, new) = (base.join("virtuacop2"), base.join("Virtua Cop 2"));
+        let build = new.join("build/kit");
+        fs::create_dir_all(build.join("_deps/sdl3-subbuild")).unwrap();
+        fs::create_dir_all(build.join("CMakeFiles")).unwrap();
+        fs::write(new.join("CMakeLists.txt"), "").unwrap();
+        // Made here: left alone
+        assert_eq!(moved_cmake_cache(&cache(&build), &build), None);
+        assert_eq!(moved_cmake_cache("CMAKE_CACHEFILE_DIR:INTERNAL=build/kit\n", &build), None, "not a whole path");
+        assert_eq!(moved_cmake_cache("CMAKE_HOME_DIRECTORY:INTERNAL=/x\n", &build), None, "says nowhere");
+        // The folder was renamed: the old one is gone
+        assert!(moved_cmake_cache(&cache(&old.join("build/kit")), &build).unwrap().ends_with("virtuacop2/build/kit"));
+        // Copied: the old one is still there, but it is another folder
+        fs::create_dir_all(old.join("build/kit")).unwrap();
+        assert!(moved_cmake_cache(&cache(&old.join("build/kit")), &build).is_some());
+
+        fs::write(build.join("CMakeCache.txt"), cache(&old.join("build/kit"))).unwrap();
+        let tools = Tools::default();
+        let (seen, mut log) = lines();
+        forget_stale_cmake_setup(&new, "build/kit", &tools, &mut log).unwrap();
+        assert!(!build.exists() && new.join("CMakeLists.txt").is_file() && old.join("build/kit").is_dir());
+        assert!(seen.borrow().iter().any(|l| l.contains("moved or renamed")));
+        // The project's folder itself as the build folder: only CMake's files go
+        fs::create_dir_all(new.join("CMakeFiles")).unwrap();
+        fs::write(new.join("CMakeCache.txt"), cache(&old)).unwrap();
+        forget_stale_cmake_setup(&new, ".", &tools, &mut log).unwrap();
+        assert!(!new.join("CMakeCache.txt").exists() && !new.join("CMakeFiles").exists() && new.join("CMakeLists.txt").is_file());
+        let _ = fs::remove_dir_all(&base);
     }
 
     /// The whole kit for real: downloaded, unpacked, and a C++ program built
@@ -716,6 +800,58 @@ run = ["./hello.exe"]
     #[cfg(unix)]
     mod steps {
         use super::*;
+
+        /// With the CMake and compiler of this PC, when it has them: a project
+        /// built, its folder renamed (with a space), and built again, with a
+        /// library CMake unpacks into `_deps` (as SDL3 is in the games).
+        #[test]
+        fn builds_again_after_the_folder_is_renamed() {
+            let have = |p: &str| Command::new(p).arg("--version").output().is_ok_and(|o| o.status.success());
+            if !have("cmake") || !have("cc") {
+                eprintln!("no cmake or cc here: skipped");
+                return;
+            }
+            let base = temp("renamed");
+            let lib = base.join("src/sub");
+            fs::create_dir_all(&lib).unwrap();
+            fs::write(lib.join("CMakeLists.txt"), "cmake_minimum_required(VERSION 3.20)\nproject(sub C)\nadd_library(sub STATIC s.c)\n").unwrap();
+            fs::write(lib.join("s.c"), "int s(void) { return 1; }\n").unwrap();
+            let game = base.join("virtuacop2");
+            fs::create_dir_all(game.join("third_party")).unwrap();
+            let tar = Command::new("tar").arg("czf").arg(game.join("third_party/sub.tar.gz")).arg("-C").arg(base.join("src")).arg("sub").status().unwrap();
+            assert!(tar.success());
+            fs::write(game.join("CMakeLists.txt"), "cmake_minimum_required(VERSION 3.20)\nproject(g C)\ninclude(FetchContent)\nFetchContent_Declare(sub URL ${CMAKE_SOURCE_DIR}/third_party/sub.tar.gz DOWNLOAD_EXTRACT_TIMESTAMP TRUE)\nFetchContent_MakeAvailable(sub)\nadd_executable(g m.c)\ntarget_link_libraries(g sub)\nset_target_properties(g PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR})\n").unwrap();
+            fs::write(game.join("m.c"), "int s(void);\nint main(void) { return s() - 1; }\n").unwrap();
+            let m = Manifest::parse(
+                r#"
+schema = 1
+exe = "g"
+[requires]
+cmake = "3.20"
+[[step]]
+name = "Configuring"
+run = ["{cmake}", "-S", ".", "-B", "build/kit", "-DCMAKE_BUILD_TYPE=Release"]
+[[step]]
+name = "Compiling"
+run = ["{cmake}", "--build", "build/kit"]
+"#,
+            )
+            .unwrap();
+            let tools = Tools::find(&m, None, &base).unwrap();
+            let (seen, mut log) = lines();
+            let result = run(&m, &game, &tools, &Cancel::new(), &mut log);
+            assert!(result.is_ok(), "{result:?}\n{:#?}", seen.borrow());
+
+            let renamed = base.join("Virtua Cop 2");
+            fs::rename(&game, &renamed).unwrap();
+            fs::remove_file(renamed.join("g")).unwrap();
+            let (seen, mut log) = lines();
+            let result = run(&m, &renamed, &tools, &Cancel::new(), &mut log);
+            assert!(result.is_ok(), "{result:?}\n{:#?}", seen.borrow());
+            assert!(seen.borrow().iter().any(|l| l.contains("moved or renamed")), "{:#?}", seen.borrow());
+            assert!(renamed.join("g").is_file());
+            let _ = fs::remove_dir_all(&base);
+        }
 
         fn manifest(steps: &str) -> Manifest {
             Manifest::parse(&format!("schema = 1\nexe = \"game.bin\"\n[input]\nlabel = \"rom.zip\"\n{steps}")).unwrap()

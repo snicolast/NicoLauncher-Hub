@@ -812,10 +812,7 @@ fn set_project_dir(hub: tauri::State<Hub>, id: String, path: PathBuf) -> Result<
     if let Some(problem) = config::folder_problem(&path) {
         return Err(problem);
     }
-    change_config(&hub, |c| {
-        let path = c.store(path);
-        c.projects.entry(id).or_default().dir = Some(path);
-    })?;
+    change_config(&hub, |c| c.set_project_dir(&id, path))?;
     Ok(snapshot_of(&hub))
 }
 
