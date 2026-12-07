@@ -18,6 +18,10 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[38] 2026-12-08
+- Launcher 0.4.9: a game whose folder was renamed or moved (and picked again with Use a folder I already have) now updates and rebuilds again, instead of stopping at Configuring. Its first build after the move compiles everything again
+- If your ROM was kept inside the game's old folder, the launcher now finds it in the new one
+
 [37] 2026-12-07
 - Launcher 0.4.8: Update all now updates every game one after another (it stopped after the first one). A game that is open is skipped and named at the end, so it can be updated afterwards
 - An announcement now counts as seen as soon as it is shown, so an important one no longer opens again on the next start if the launcher was closed or updated with it still open
