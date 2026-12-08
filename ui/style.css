@@ -997,7 +997,6 @@ main { isolation: isolate; }
   radial-gradient(600px 300px at 10% 120%, rgba(255, 184, 77, .10), transparent 60%),
   repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 56px),
   repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 56px); }
-.mission .spot-refresh { position: absolute; top: 16px; right: 22px; left: auto; z-index: 2; }
 /* On a wide window the title, the text and the video card grow with it, so
    the space between them does not */
 .mission-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(400px, 32%, 620px); gap: clamp(40px, 5vw, 120px); align-items: center; }
@@ -1302,6 +1301,12 @@ main { isolation: isolate; }
 .topnav .nav.small .ico { width: 15px; height: 15px; }
 .topnav .nav.small::after { left: 10px; right: 10px; }
 .topnav-gap { flex: 1; }
+/* Refresh is not a page: no underline, and its arrow turns while it works */
+.topnav .nav-refresh::after { content: none; }
+.topnav .nav-refresh.busy { color: var(--text); pointer-events: none; }
+.topnav .nav-refresh.busy .ico { animation: spin .9s linear infinite; }
+/* Narrow windows keep the page tabs on one line: Refresh shows only its arrow */
+@media (max-width: 1180px) { .topnav .nav-refresh [data-i18n] { display: none; } .topnav .nav-refresh { padding: 0 10px; } }
 
 /* ---------------------------------------------------------------- the sidebar's games
    Search, pinned (moved by dragging), played last, and the way to all of them */
