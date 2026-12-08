@@ -3492,6 +3492,7 @@ function render() {
   lang = STR[snap.language] ? snap.language : lang;
   document.documentElement.lang = lang;
   for (const n of document.querySelectorAll('[data-i18n]')) n.textContent = t(n.dataset.i18n);
+  $('nav-refresh').title = t('refresh');
   // A game's page belongs to the Library, wherever it was opened from (Back
   // still returns there)
   for (const n of document.querySelectorAll('.nav, .tb-btn')) n.classList.toggle('on', n.dataset.view === (view === 'project' ? 'library' : view));
@@ -3552,7 +3553,7 @@ function showNews() {
 }
 
 for (const n of document.querySelectorAll('[data-icon]')) n.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[n.dataset.icon]}</svg>`;
-for (const n of document.querySelectorAll('.nav, .tb-btn[data-view]')) n.addEventListener('click', () => show(n.dataset.view));
+for (const n of document.querySelectorAll('.nav[data-view], .tb-btn[data-view]')) n.addEventListener('click', () => show(n.dataset.view));
 for (const n of document.querySelectorAll('[data-url]')) n.addEventListener('click', () => openLink(n.dataset.url));
 $('back').addEventListener('click', goBack);
 $('first-run-pick').addEventListener('click', pickInstallRoot);
@@ -3563,8 +3564,7 @@ $('s-pick').addEventListener('click', pickInstallRoot);
 let selfUpdate = null;
 $('tb-updates').addEventListener('click', (e) => { e.stopPropagation(); openUpdates(); });
 $('announce').addEventListener('click', () => openAnnouncements());
-$('lib-refresh').addEventListener('click', () => refresh());
-$('home-refresh').addEventListener('click', () => refresh());
+$('nav-refresh').addEventListener('click', () => refresh());
 $('home-video').addEventListener('click', () => { if (snap && snap.latest_video) watchVideo(snap.latest_video); });
 $('home-more').addEventListener('click', () => { homeDays += HOME_DAYS_MORE; renderNews(); });
 $('ab-contact').addEventListener('click', () => show('feedback'));
@@ -3626,10 +3626,11 @@ const working = () => (task && !task.done) || (snap && snap.busy);
 async function refresh() {
   if (refreshing) return;
   refreshing = true;
+  $('nav-refresh').classList.add('busy');
   try {
     await update('refresh');
     lastRefresh = Date.now();
-  } finally { refreshing = false; }
+  } finally { refreshing = false; $('nav-refresh').classList.remove('busy'); }
   collectReplies();
   if (selfUpdate && selfUpdate.installing) return;
   try { selfUpdate = await invoke('check_launcher_update'); render(); } catch (e) { /* offline, or no release yet */ }
