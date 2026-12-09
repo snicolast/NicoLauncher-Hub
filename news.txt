@@ -18,6 +18,9 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[40] 2026-12-09
+- Launcher 0.4.11: a game kept as a git clone updates again with git pull when the game no longer has an update.bat
+
 [39] 2026-12-08
 - Launcher 0.4.10: Refresh moved to the top bar, next to Settings, on every page. On Home it no longer sits on top of the latest video, and its arrow turns while it refreshes
 
