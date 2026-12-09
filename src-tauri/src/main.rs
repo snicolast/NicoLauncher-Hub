@@ -301,7 +301,9 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                     (Some(d), true) => achievements::read(d),
                     _ => Vec::new(),
                 },
-                can_update: installed && p.scripts.update.is_some(),
+                // The launcher updates a project that keeps an update record itself,
+                // with or without an update script of its own
+                can_update: installed && (p.scripts.update.is_some() || p.update_state.is_some()),
                 rebuild_pending: state == State::Ready && dir.as_deref().is_some_and(|d| update::rebuild_pending(p, d)),
                 can_rebuild: state == State::Ready && p.scripts.build.is_some(),
                 is_clone: dir.as_ref().is_some_and(|d| d.join(".git").exists()),
@@ -1092,7 +1094,17 @@ fn run_task(
             }
         }
         "build" => Script::Build,
-        // A git clone is still updated by the project's own script (git pull)
+        // A git clone is still updated with git pull: by the project's own
+        // script when its folder has one, otherwise by the launcher (projects
+        // installed with the launcher no longer bring an update.bat)
+        _ if dir.join(".git").exists() && !project::has_script(p, dir, Script::Update) => {
+            git_pull(dir, cancel, log)?;
+            if cancel.was_asked() {
+                return Ok(());
+            }
+            log("Rebuilding...");
+            Script::Build
+        }
         _ if p.update_state.is_none() || dir.join(".git").exists() => Script::Update,
         _ => {
             let outcome = update::update(p, dir, false, cancel, log)?;
@@ -1148,6 +1160,19 @@ fn run_task(
     }
     if script != Script::Update && project::is_built(p, dir) {
         built(p, dir, log);
+    }
+    Ok(())
+}
+
+/// `git pull --ff-only` in a git clone of the project. Local changes and
+/// commits are kept: git refuses to pull over them.
+fn git_pull(dir: &std::path::Path, cancel: &Cancel, log: &mut dyn FnMut(&str)) -> Result<(), String> {
+    log("> git pull --ff-only");
+    let code = runner::run(project::git_pull_command(dir), cancel, log).map_err(|e| {
+        format!("This folder is a git clone, and git could not be started ({e}). Install git, or update it with git pull yourself.")
+    })?;
+    if code != 0 && !cancel.was_asked() {
+        return Err("git pull did not work (see above). Your changes and commits are kept: sort them out with git and update again.".into());
     }
     Ok(())
 }

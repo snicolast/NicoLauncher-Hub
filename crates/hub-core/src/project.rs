@@ -96,6 +96,26 @@ pub fn script_command(
     Ok(cmd)
 }
 
+/// Whether the project names a script for this and its folder has it.
+pub fn has_script(project: &Project, dir: &Path, which: Script) -> bool {
+    let s = &project.scripts;
+    match which {
+        Script::Install => &s.install,
+        Script::Build => &s.build,
+        Script::Update => &s.update,
+    }
+    .as_ref()
+    .is_some_and(|rel| is_plain_relative(rel) && dir.join(rel).is_file())
+}
+
+/// `git pull --ff-only` in the project's folder, for a git clone whose own
+/// update script is gone.
+pub fn git_pull_command(dir: &Path) -> Command {
+    let mut cmd = Command::new("git");
+    cmd.args(["pull", "--ff-only"]).current_dir(dir);
+    cmd
+}
+
 /// Starts the built program in its folder and leaves it running.
 pub fn launch(project: &Project, dir: &Path) -> Result<()> {
     let exe = project.exe.as_ref().ok_or("This project has nothing to start.")?;
@@ -370,6 +390,8 @@ mod tests {
         let cmd = script_command(p, &dir, Script::Install, Some(&rom)).unwrap();
         assert_eq!(cmd.get_args().last().unwrap(), rom.as_os_str());
         assert!(script_command(p, &dir, Script::Update, None).is_err(), "update.bat is not there");
+        assert!(has_script(p, &dir, Script::Install) && !has_script(p, &dir, Script::Update));
+        assert!(git_pull_command(&dir).get_args().eq(["pull", "--ff-only"]));
 
         fs::write(dir.join("StarWarsTrilogy.exe"), "x").unwrap();
         assert_eq!(state(p, Some(&dir), None), State::Ready);

@@ -115,7 +115,6 @@
         "label": "lostwsga.zip"
       },
       "scripts": {
-        "install": "install.bat",
         "build": "build.bat",
         "update": "update.bat"
       },
