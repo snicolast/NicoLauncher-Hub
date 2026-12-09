@@ -43,7 +43,6 @@
         "label": "swtrilgy.zip (Rev. A)"
       },
       "scripts": {
-        "install": "install.bat",
         "build": "build.bat",
         "update": "update.bat"
       },
