@@ -372,7 +372,8 @@ mod tests {
     #[test]
     fn follows_a_project_from_nothing_to_ready() {
         let reg = Registry::bundled();
-        let p = reg.find("swtrilogy").unwrap();
+        // A project that still has an install.bat (Nico SWT, TLW and SR2 dropped theirs)
+        let p = reg.find("virtuacop2").unwrap();
         let dir = std::env::temp_dir().join(format!("nl-state-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         assert_eq!(state(p, None, None), State::NotInstalled);
@@ -393,7 +394,7 @@ mod tests {
         assert!(has_script(p, &dir, Script::Install) && !has_script(p, &dir, Script::Update));
         assert!(git_pull_command(&dir).get_args().eq(["pull", "--ff-only"]));
 
-        fs::write(dir.join("StarWarsTrilogy.exe"), "x").unwrap();
+        fs::write(dir.join("VirtuaCop2.exe"), "x").unwrap();
         assert_eq!(state(p, Some(&dir), None), State::Ready);
 
         fs::write(dir.join("news.txt"), "[3] t\n- a\n").unwrap();
