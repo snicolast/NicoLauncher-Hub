@@ -30,6 +30,7 @@
     {
       "id": "swtrilogy",
       "name": "Nico SWT",
+      "size_mb": 517,
       "tagline": "An unofficial recomp of the 1998 arcade game Star Wars Trilogy Arcade.",
       "description": "Not an emulator: the original code, recompiled to C++, with a modern Vulkan renderer. True widescreen, ray-traced shadows, HD text and modern controls.",
       "tags": ["Sega Model 3", "1998", "Vulkan", "Widescreen"],
@@ -99,6 +100,7 @@
     {
       "id": "lostworld",
       "name": "Nico TLW",
+      "size_mb": 556,
       "tagline": "An unofficial recomp of the 1997 arcade light-gun game The Lost World: Jurassic Park.",
       "description": "Not an emulator: the original code, recompiled to C++, with a modern Vulkan renderer. True widescreen, ray-traced shadows, HD text and modern controls.",
       "tags": ["Sega Model 3", "1997", "Vulkan", "Light gun"],
@@ -160,6 +162,7 @@
     {
       "id": "segarally2",
       "name": "Nico SR2",
+      "size_mb": 993,
       "tagline": "An unofficial recomp of the 1998 arcade rally game Sega Rally 2.",
       "description": "Not an emulator: the original code, recompiled to C++, with a modern Vulkan renderer. True widescreen, ray tracing, real dust, HD liveries and modern controls.",
       "tags": ["Sega Model 3", "1998", "Vulkan", "Racing"],
@@ -222,6 +225,7 @@
     {
       "id": "virtuacop2",
       "name": "Nico VC2",
+      "size_mb": 268,
       "tagline": "An unofficial recomp of the 1995 arcade light-gun game Virtua Cop 2.",
       "description": "Not an emulator: the original code, recompiled to C++, with a modern Vulkan renderer. True widescreen, smooth motion, an HD HUD, light guns and two players.",
       "tags": ["Sega Model 2", "1995", "Light gun", "Vulkan"],
