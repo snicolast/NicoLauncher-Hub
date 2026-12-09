@@ -22,6 +22,24 @@
   ],
   "announcements": [
     {
+      "id": "2026-12-swt-dogfight",
+      "date": "2026-12-09",
+      "expires": "2027-03-01",
+      "level": "important",
+      "game": "swtrilogy",
+      "label": "New mode",
+      "title": "Dogfight: X-wings vs TIE fighters in Nico SWT",
+      "body": [
+        "Dogfight is a new game mode made for this port, in preview: space combat in first person, from the cockpit of an X-wing, with the game's own ships, sounds and music.",
+        "Its first mode is SQUADRON BATTLE, a team deathmatch in waves: a squadron of X-wings against the TIE fighters, and for now you fly one of the X-wings.",
+        "- Three waves, each bigger and harder than the last, with aces among the TIEs",
+        "- Keep your wingmen alive and chain kills for the multiplier",
+        "- A local ranking: enter your initials in the TOP 5",
+        "- A short tutorial before your first battle, with a gamepad (with rumble), keyboard and mouse, or a flight stick",
+        "Press Update on Nico SWT, then choose PLAY > DOGFIGHT. This first version is a foundation: if the mode proves fun, it will grow from here."
+      ]
+    },
+    {
       "id": "2026-12-vc2-playable",
       "date": "2026-12-04",
       "expires": "2027-02-28",
