@@ -36,7 +36,7 @@
         "- Keep your wingmen alive and chain kills for the multiplier",
         "- A local ranking: enter your initials in the TOP 5",
         "- A short tutorial before your first battle, with a gamepad (with rumble), keyboard and mouse, or a flight stick",
-        "Press Update on Nico SWT, then choose PLAY > DOGFIGHT. It is a first version, with more to come: tell us on GitHub how it flies."
+        "Press Update on Nico SWT, then choose PLAY > DOGFIGHT. This first version is a foundation: if the mode proves fun, it will grow from here. Tell us on GitHub how it flies."
       ],
       "buttons": [
         { "label": "Tell us how it flies", "url": "https://github.com/snicolast/StarWarsTrilogyNative/issues" }
