@@ -255,6 +255,11 @@ pub struct Project {
     pub engine: Option<Engine>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub about: Option<About>,
+    /// About how many MB its folder takes once installed and built (the
+    /// source, the user's file and the build), told before it is installed.
+    /// Launchers older than 0.4.13 skip it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size_mb: Option<u64>,
 }
 
 /// A game's place on Nico Engine (with `nico_engine`).

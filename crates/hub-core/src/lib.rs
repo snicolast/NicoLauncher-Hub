@@ -13,6 +13,7 @@ pub mod build;
 pub mod cache;
 pub mod config;
 pub mod diagnose;
+pub mod disk;
 pub mod feedback;
 pub mod kit;
 pub mod manifest;

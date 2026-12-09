@@ -42,6 +42,10 @@ pub struct Tool {
     /// The programs a manifest reaches by placeholder: `python`, `cmake`.
     #[serde(default)]
     pub provides: BTreeMap<String, String>,
+    /// About how many MB it takes unpacked (what `skip` leaves out not
+    /// counted): told before a first install, with the game's own size.
+    #[serde(default)]
+    pub size_mb: u64,
 }
 
 #[derive(Debug, Clone, Deserialize, PartialEq)]
@@ -387,6 +391,7 @@ mod tests {
             skip: vec!["docs/".into()],
             path: vec!["bin".into()],
             provides: BTreeMap::new(),
+            size_mb: 0,
         }
     }
 
@@ -416,6 +421,10 @@ mod tests {
         let kit = Kit::builtin();
         for name in ["llvm-mingw", "cmake", "ninja", "python"] {
             assert!(kit.tool(name).is_some(), "{name}");
+        }
+        // Told before a first install: a tool with no size would be missed
+        for t in &kit.tools {
+            assert!(t.size_mb > 0, "{} has no size_mb", t.name);
         }
         let root = Path::new("kit");
         assert!(kit.tool("python").unwrap().program(root, "python").unwrap().ends_with("python-3.12.16/python.exe"));

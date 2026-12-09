@@ -3,6 +3,7 @@
     {
       "name": "llvm-mingw",
       "version": "20251104",
+      "size_mb": 445,
       "about": "C and C++ compiler for Windows: clang, lld, libc++ and the MinGW-w64 headers and libraries",
       "license": "Apache-2.0 with LLVM exceptions (LLVM), ZPL-2.1 and others (MinGW-w64)",
       "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20251104/llvm-mingw-20251104-ucrt-x86_64.zip",
@@ -14,6 +15,7 @@
     {
       "name": "cmake",
       "version": "3.31.9",
+      "size_mb": 72,
       "about": "CMake",
       "license": "BSD-3-Clause",
       "url": "https://github.com/Kitware/CMake/releases/download/v3.31.9/cmake-3.31.9-windows-x86_64.zip",
@@ -26,6 +28,7 @@
     {
       "name": "ninja",
       "version": "1.13.1",
+      "size_mb": 1,
       "about": "Ninja",
       "license": "Apache-2.0",
       "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.1/ninja-win.zip",
@@ -35,6 +38,7 @@
     {
       "name": "python",
       "version": "3.12.16",
+      "size_mb": 61,
       "about": "Python (python-build-standalone)",
       "license": "PSF-2.0",
       "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.12.16%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",

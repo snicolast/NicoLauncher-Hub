@@ -1430,3 +1430,24 @@ main { isolation: isolate; }
 .get-game p { margin-bottom: 12px; font-size: 13px; line-height: 1.5; color: #d6dcec; }
 .get-game .btn { display: inline-flex; align-items: center; gap: 8px; }
 .get-game small { display: block; margin-top: 10px; font-size: 11.5px; line-height: 1.45; color: var(--dim); }
+
+/* Space on disk: the game page's Details and Settings, Storage */
+.size-short { color: var(--warn); }
+.size-short .ico, .state .size-short .ico { color: var(--warn); width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+#p-details dd .small { margin-top: 2px; font-size: 12px; }
+#p-details .note .ico { color: var(--accent-2); }
+.row.storage > div { flex: 1; min-width: 0; }
+.st-list { margin-top: 14px; display: flex; flex-direction: column; gap: 2px; }
+.st-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.st-row + .st-row { border-top: 1px solid var(--line); }
+.st-row .side-art.side-icon { width: 34px; margin: 0; border-radius: 8px; }
+.st-ico { width: 34px; aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); color: var(--dim); flex: none; }
+.st-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.st-name b { font-size: 13.5px; font-weight: 600; }
+.st-name .small { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.06); overflow: hidden; margin-top: 2px; }
+.st-bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+.st-row.kit .st-bar i { background: var(--dim); }
+.st-size { font-variant-numeric: tabular-nums; font-size: 13.5px; font-weight: 600; min-width: 64px; text-align: right; }
+.st-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; }
+.st-empty { padding: 6px 0; }
