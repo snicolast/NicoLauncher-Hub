@@ -52,6 +52,15 @@ const STR = {
     installed_title: 'All installed!', installed_body: 'You have just built {name} on your own PC, and it is ready to play. Press Play whenever you want.',
     installed_ask: 'Do you also want a shortcut on your desktop?', shortcut_yes: 'Yes, add it', shortcut_no: 'No, thanks', do_github: 'View on GitHub', do_existing: 'Use a folder I already have',
     details: 'Details', folder: 'Folder', your_file: 'Your file', source: 'Source',
+    size_used: 'Size on disk', size_needed: 'Space needed', size_measuring: 'Measuring…', size_free: 'Free on {drive}', size_free_here: 'Free space',
+    size_about: 'About {size}', size_kit: '+ {size} of build tools, once for every game', size_kit_only: '{size} of build tools, once for every game',
+    size_kit_on: '+ {size} of build tools on {drive}, once for every game', size_short: 'Not enough space', size_status: 'About {size}',
+    size_note: 'The game is built on your PC: the space is its code, your file, the HD pack and the build.',
+    space_title: 'Not enough free space', space_body: 'Installing {name} takes about {need} on {drive}, and {drive} has {free} free.',
+    space_hint: 'Free up some space first, or choose an install folder on another drive in Settings.', space_go: 'Install anyway', space_cancel: 'Cancel',
+    storage: 'Storage', storage_help: 'What the installed games and the build tools take on this PC.', storage_kit: 'Build tools',
+    storage_kit_sub: 'Compiler, CMake, Ninja and Python, shared by every game', storage_total: 'Total', storage_none: 'No games installed yet.',
+    storage_free: '{size} free on {drive}',
     manage: 'More options', m_open_folder: 'Open game folder', m_shortcut: 'Add desktop shortcut', m_rename: 'Rename…',
     m_change_file: 'Change game file…', m_rebuild: 'Rebuild game', m_rebuild_sub: 'Builds it again from the code', m_uninstall: 'Uninstall…',
     version: 'Version', version_short: 'Version {n}', version_out: 'version {n} is out', commit_title: 'The exact code installed, on GitHub',
@@ -304,6 +313,15 @@ const STR = {
     installed_title: '¡Todo instalado!', installed_body: 'Acabas de montar {name} en tu propio PC, y ya está listo para jugar. Pulsa Jugar cuando quieras.',
     installed_ask: '¿Quieres también un acceso directo en el escritorio?', shortcut_yes: 'Sí, añádelo', shortcut_no: 'No, gracias', do_github: 'Ver en GitHub', do_existing: 'Usar una carpeta que ya tengo',
     details: 'Detalles', folder: 'Carpeta', your_file: 'Tu archivo', source: 'Código',
+    size_used: 'Tamaño en disco', size_needed: 'Espacio necesario', size_measuring: 'Midiendo…', size_free: 'Libre en {drive}', size_free_here: 'Espacio libre',
+    size_about: 'Unos {size}', size_kit: '+ {size} de herramientas de compilación, una sola vez para todos los juegos', size_kit_only: '{size} de herramientas de compilación, una sola vez para todos los juegos',
+    size_kit_on: '+ {size} de herramientas de compilación en {drive}, una sola vez para todos los juegos', size_short: 'No hay espacio suficiente', size_status: 'Unos {size}',
+    size_note: 'El juego se compila en tu PC: el espacio es su código, tu archivo, el pack HD y la compilación.',
+    space_title: 'No hay espacio suficiente', space_body: 'Instalar {name} ocupa unos {need} en {drive}, y en {drive} quedan {free} libres.',
+    space_hint: 'Libera espacio antes, o elige en Ajustes una carpeta de instalación en otra unidad.', space_go: 'Instalar igualmente', space_cancel: 'Cancelar',
+    storage: 'Almacenamiento', storage_help: 'Lo que ocupan en este PC los juegos instalados y las herramientas de compilación.', storage_kit: 'Herramientas de compilación',
+    storage_kit_sub: 'Compilador, CMake, Ninja y Python, compartidas por todos los juegos', storage_total: 'Total', storage_none: 'Aún no hay juegos instalados.',
+    storage_free: '{size} libres en {drive}',
     manage: 'Más opciones', m_open_folder: 'Abrir la carpeta del juego', m_shortcut: 'Crear acceso directo', m_rename: 'Renombrar…',
     m_change_file: 'Cambiar el archivo del juego…', m_rebuild: 'Recompilar el juego', m_rebuild_sub: 'Lo vuelve a compilar desde el código', m_uninstall: 'Desinstalar…',
     version: 'Versión', version_short: 'Versión {n}', version_out: 'ya está la versión {n}', commit_title: 'El código exacto instalado, en GitHub',
@@ -576,6 +594,8 @@ const ICONS = {
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   pin: '<path d="M9 3h6l-1 6 3.5 3.5h-11L10 9z"/><path d="M12 12.5V21"/>',
   chevd: '<path d="M6 9l6 6 6-6"/>',
+  alert: '<path d="M12 3.5l9.500 16.500h-19z"/><path d="M12 10v4.500M12 17.300v.200"/>',
+  hdd: '<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M5 13l2.500-8h9l2.500 8M7 16.500h.2M10.500 16.500h.2"/>',
   external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
 };
 const icon = (name) => {
@@ -771,6 +791,8 @@ async function call(cmd, args) {
 
 async function update(cmd, args) {
   const s = await call(cmd, args);
+  // Folders came or went: what the disk holds is measured again
+  if (s && DISK_MOVES.includes(cmd)) diskAt = 0;
   if (s) { snap = s; render(); watchRunning(); }
   return s;
 }
@@ -793,11 +815,65 @@ function newTask(p, action) {
   timer = setInterval(renderDock, 1000);
 }
 
+// Room on disk: measured by the engine when a page that shows it opens (a
+// game's folder holds thousands of files), then kept for a minute
+let disk = null, diskAt = 0, diskAsking = null;
+const DISK_MOVES = ['uninstall', 'set_install_root', 'set_project_dir'];
+function measureDisk(force) {
+  if (diskAsking) return diskAsking;
+  if (!force && Date.now() - diskAt < 60000) return Promise.resolve(disk);
+  diskAt = Date.now();
+  diskAsking = invoke('disk_usage').then((d) => { disk = d; diskAt = Date.now(); render(); return d; })
+    .catch(() => disk).finally(() => { diskAsking = null; });
+  return diskAsking;
+}
+const diskOf = (id) => (disk ? disk.projects.find((x) => x.id === id) : null);
+
+// "2.4 GB", "580 MB" (as Windows counts them: 1 GB = 1024 MB)
+function bytes(n) {
+  const mb = n / 1048576;
+  if (mb < 1000) return `${Math.max(1, Math.round(mb)).toLocaleString(lang)} MB`;
+  const gb = mb / 1024;
+  return `${gb.toLocaleString(lang, { maximumFractionDigits: gb < 10 ? 1 : 0 })} GB`;
+}
+
+// What installing a game for the first time takes: the game itself (when
+// the registry says), and the build kit while it is not there. `here` is
+// what lands on the game's drive, `kit` what lands on the kit's other drive
+function installNeeds(p) {
+  const d = diskOf(p.id);
+  if (!d || p.state !== 'not_installed') return null;
+  const kit = disk.kit_missing || 0;
+  const game = d.needs || 0;
+  return { game, kit, here: game + (d.with_kit ? kit : 0), apart: d.with_kit ? 0 : kit, total: game + kit, d };
+}
+
+// Before a first install: when a drive is short of what it takes, say so
+// and let the user decide (the estimate is only an estimate)
+async function roomToInstall(p) {
+  const d = await measureDisk(true);
+  if (!d) return true;
+  const n = installNeeds(p);
+  if (!n) return true;
+  const short = [];
+  if (n.here && n.d.free != null && n.d.free < n.here) short.push({ need: n.here, drive: n.d.drive, free: n.d.free });
+  if (n.apart && d.kit_free != null && d.kit_free < n.apart) short.push({ need: n.apart, drive: d.kit_drive, free: d.kit_free });
+  if (!short.length) return true;
+  return ask({
+    title: t('space_title'),
+    body: [...short.map((x) => el('p', {}, t('space_body', { name: p.name, need: bytes(x.need), drive: x.drive || '', free: bytes(x.free) }))),
+      el('p', { class: 'dim' }, t('space_hint'))],
+    go: [t('space_go')], later: t('space_cancel'),
+  });
+}
+
 // True when the task started
 async function startTask(p, action, fix) {
   if (action === 'setup' && !snap.install_root && !p.dir) {
     if (!(await pickInstallRoot())) return false;
+    p = snap.projects.find((x) => x.id === p.id) || p;
   }
+  if (action === 'setup' && p.state === 'not_installed' && !(await roomToInstall(p))) return false;
   if (badFolder(p.dir)) { toast(t('bad_folder', { path: p.dir })); return false; }
   newTask(p, action);
   task.own = true;
@@ -2215,7 +2291,13 @@ function renderProject() {
   const busy = !!snap.busy;
   // Beside the state, the number only; the date and commit are in Details
   const vn = p.version?.number;
-  $('p-status').replaceChildren(...stateLine(p), ...(vn != null ? [el('span', { class: 'sep' }, '·'), el('span', { class: 'nowrap' }, t('version_short', { n: vn }))] : []));
+  measureDisk();
+  // Not installed yet: how much it takes, next to Install
+  const need = installNeeds(p);
+  const short = need && ((need.here && need.d.free != null && need.d.free < need.here) || (need.apart && disk.kit_free != null && disk.kit_free < need.apart));
+  $('p-status').replaceChildren(...stateLine(p), ...(vn != null ? [el('span', { class: 'sep' }, '·'), el('span', { class: 'nowrap' }, t('version_short', { n: vn }))] : []),
+    ...(need && need.game ? [el('span', { class: 'sep' }, '·'), el('span', { class: 'nowrap' + (short ? ' size-short' : ''), title: short ? t('size_short') : '' },
+      short ? icon('alert') : null, t('size_status', { size: bytes(need.total) }))] : []));
 
   const btn = (ic, label, fn, cls = '') => el('button', { class: 'btn ' + cls, disabled: busy, onclick: fn }, ic ? icon(ic) : null, label);
   const actions = [primaryButton(p, true)];
@@ -2245,6 +2327,7 @@ function renderProject() {
     el('dt', {}, t('source')), el('dd', {}, el('a', { class: 'source', href: '#', title: t('do_github'),
       onclick: (e) => { e.preventDefault(); openLink(p.url); } }, p.url.replace('https://', ''), icon('external'))));
   if (installed && p.version) details.append(el('dt', {}, t('version')), versionDetail(p));
+  details.append(...sizeDetails(p, installed));
   if (p.input_label) {
     details.append(el('dt', {}, t('your_file')), el('dd', {}, p.input || `${p.input_label} · ${t('not_chosen')}`));
     details.append(el('div', { class: 'note' }, icon('shield'), t('input_note')));
@@ -2296,6 +2379,38 @@ function renderProject() {
   }
   renderPlatforms(p);
   renderAchievements(p);
+}
+
+// The Details rows on space: what the game takes now, or what it will take
+// and what the drive has free
+function sizeDetails(p, installed) {
+  const d = diskOf(p.id);
+  if (!d) return disk ? [] : [el('dt', {}, t(installed ? 'size_used' : 'size_needed')), el('dd', { class: 'dim' }, t('size_measuring'))];
+  const rows = [];
+  const free = (bytesFree, drive, need) => {
+    if (bytesFree == null) return;
+    const short = need && bytesFree < need;
+    rows.push(el('dt', {}, drive ? t('size_free', { drive }) : t('size_free_here')),
+      el('dd', { class: short ? 'size-short' : '' }, short ? icon('alert') : null, bytes(bytesFree), short ? ` · ${t('size_short')}` : ''));
+  };
+  if (installed) {
+    if (d.used != null) rows.push(el('dt', {}, t('size_used')), el('dd', {}, bytes(d.used)));
+    free(d.free, d.drive, 0);
+    return rows;
+  }
+  const n = installNeeds(p);
+  if (!n) return rows;
+  const kitLine = n.kit ? (n.game ? t(n.apart ? 'size_kit_on' : 'size_kit', { size: bytes(n.kit), drive: disk.kit_drive || '' }) : t('size_kit_only', { size: bytes(n.kit) })) : '';
+  if (n.game) {
+    rows.push(el('dt', {}, t('size_needed')), el('dd', {}, el('b', {}, t('size_about', { size: bytes(n.game) })),
+      kitLine ? el('div', { class: 'dim small' }, kitLine) : null));
+  } else if (n.kit) {
+    rows.push(el('dt', {}, t('size_needed')), el('dd', {}, kitLine));
+  }
+  free(d.free, d.drive, n.here);
+  if (n.apart) free(disk.kit_free, disk.kit_drive, n.apart);
+  if (n.game) rows.push(el('div', { class: 'note' }, icon('hdd'), t('size_note')));
+  return rows;
 }
 
 // What the game is: from the registry's "about" when it has one, or else its
@@ -2669,6 +2784,33 @@ function noticeAchievements() {
 function renderSettings() {
   $('s-root').textContent = snap.install_root || (snap.missing_root ? `${snap.missing_root} · ${t('not_found')}` : t('not_chosen'));
   for (const b of $('s-lang').children) b.classList.toggle('on', b.dataset.lang === lang);
+  renderStorage();
+}
+
+// Settings, Storage: each installed game, the build kit, and what is left
+// free on the drives they are on
+function renderStorage() {
+  const box = $('s-storage');
+  if (view === 'settings') measureDisk();
+  if (!disk) { box.replaceChildren(el('p', { class: 'dim' }, t('size_measuring'))); return; }
+  const games = snap.projects.map((p) => ({ p, d: diskOf(p.id) })).filter((x) => x.d && x.d.used != null)
+    .sort((a, b) => b.d.used - a.d.used);
+  const total = games.reduce((sum, x) => sum + x.d.used, 0) + disk.kit_used;
+  const max = Math.max(1, ...games.map((x) => x.d.used), disk.kit_used);
+  const line = (art, name, sub, size, cls) => el('div', { class: 'st-row ' + (cls || '') }, art,
+    el('div', { class: 'st-name' }, el('b', {}, name), sub ? el('span', { class: 'dim small' }, sub) : null,
+      el('span', { class: 'st-bar' }, el('i', { style: `width:${Math.max(1.5, (size / max) * 100)}%` }))),
+    el('span', { class: 'st-size' }, bytes(size)));
+  const rows = games.map(({ p, d }) => line(el('span', { class: 'side-art side-icon' + (iconClear(p) ? ' clear' : ''), style: iconClear(p) ? '' : `background-image:${gradient(p)}` }, iconPicture(p)), p.name, p.dir, d.used));
+  if (!games.length) rows.push(el('p', { class: 'dim st-empty' }, t('storage_none')));
+  if (disk.kit_used) rows.push(line(el('span', { class: 'st-ico' }, icon('box')), t('storage_kit'), t('storage_kit_sub'), disk.kit_used, 'kit'));
+  // Every drive once, with what is free on it
+  const drives = new Map();
+  for (const { d } of games) if (d.drive && d.free != null) drives.set(d.drive, d.free);
+  if (disk.kit_drive && disk.kit_free != null && disk.kit_used) drives.set(disk.kit_drive, disk.kit_free);
+  box.replaceChildren(...rows,
+    el('div', { class: 'st-foot' }, el('span', { class: 'dim' }, [...drives].map(([drive, free]) => t('storage_free', { size: bytes(free), drive })).join(' · ')),
+      el('span', {}, t('storage_total'), ' ', el('b', {}, bytes(total)))));
 }
 
 // One card per project: its repository, snicolast first as its creator, then
@@ -3704,6 +3846,7 @@ T.event.listen('task', async ({ payload }) => {
     task.dx = payload.ok ? null : payload.diagnosis || null;
     if (!payload.ok) logOpen = !task.dx;
     const finished = task;
+    diskAt = 0;
     await update('snapshot');
     const l = $('dock-log'); l.scrollTop = l.scrollHeight;
     // An install this window started that now waits for the user's own file:

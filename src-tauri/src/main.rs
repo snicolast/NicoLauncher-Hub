@@ -8,7 +8,9 @@ use hub_core::build;
 use hub_core::cache::{self, Cache};
 use hub_core::config::{self, Config, Sort};
 use hub_core::diagnose::{self, Diagnosis, Fix};
+use hub_core::disk;
 use hub_core::feedback;
+use hub_core::kit::Kit;
 use hub_core::news::{self, Entry};
 use hub_core::portable::{self, Places};
 use hub_core::project::{self, Script, State};
@@ -945,6 +947,69 @@ fn running(hub: tauri::State<Hub>) -> Vec<String> {
         .collect()
 }
 
+/// How much room the games take and how much is free, for the game pages
+/// and Settings.
+#[derive(Serialize)]
+struct DiskView {
+    projects: Vec<ProjectDisk>,
+    /// What the build kit's folder takes now.
+    kit_used: u64,
+    /// What of the kit a first install still has to unpack (0 once it is
+    /// all there): shared by every game, downloaded once.
+    kit_missing: u64,
+    kit_drive: Option<String>,
+    kit_free: Option<u64>,
+}
+
+#[derive(Serialize)]
+struct ProjectDisk {
+    id: String,
+    /// What its folder takes now, when it is installed.
+    used: Option<u64>,
+    /// About what it will take once installed and built (`size_mb`).
+    needs: Option<u64>,
+    /// The drive its folder is or will be on, and what is free there. None
+    /// before an install folder is chosen.
+    drive: Option<String>,
+    free: Option<u64>,
+    /// The build kit is on the same drive: the space a first install needs
+    /// there is the game's and the kit's together.
+    with_kit: bool,
+}
+
+const MB: u64 = 1024 * 1024;
+
+/// Measured when asked (a game's folder holds thousands of files), off the
+/// window's thread.
+#[tauri::command(async)]
+fn disk_usage(hub: tauri::State<Hub>) -> DiskView {
+    let projects = hub.registry.lock().unwrap().projects.clone();
+    let config = hub.config.lock().unwrap().clone();
+    let kit_root = hub.places.kit.clone();
+    let kit_missing = Kit::builtin().tools.iter().filter(|t| !t.is_installed(&kit_root)).map(|t| t.size_mb * MB).sum();
+    DiskView {
+        projects: projects
+            .iter()
+            .map(|p| {
+                let dir = config.project_dir(&p.id);
+                let installed = dir.as_deref().is_some_and(|d| project::is_installed(p, d));
+                ProjectDisk {
+                    id: p.id.clone(),
+                    used: dir.as_deref().filter(|_| installed).map(disk::folder_size),
+                    needs: p.size_mb.map(|mb| mb * MB),
+                    drive: dir.as_deref().and_then(disk::drive_of),
+                    free: dir.as_deref().and_then(disk::free_space),
+                    with_kit: dir.as_deref().is_some_and(|d| disk::same_drive(d, &kit_root)),
+                }
+            })
+            .collect(),
+        kit_used: disk::folder_size(&kit_root),
+        kit_missing,
+        kit_drive: disk::drive_of(&kit_root),
+        kit_free: disk::free_space(&kit_root),
+    }
+}
+
 /// A shortcut to the built game on the desktop.
 #[tauri::command]
 fn desktop_shortcut(hub: tauri::State<Hub>, id: String) -> Result<(), String> {
@@ -1301,6 +1366,7 @@ fn main() {
             desktop_shortcut,
             uninstall,
             running,
+            disk_usage,
             cancel_task,
             start_task
         ])

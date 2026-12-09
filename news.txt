@@ -18,6 +18,10 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[42] 2026-12-10
+- Launcher 0.4.13: a game's page now tells how much space it needs before you install it, the build tools included the first time, and how much is free on that drive. If there is not enough, Install asks first
+- Once a game is installed, its page shows how much it takes on disk, and Settings has a new Storage section with every game, the build tools and the space left
+
 [41] 2026-12-09
 - Launcher 0.4.12: Update all also shows when the launcher itself has an update. The games update first and the launcher last, since installing it restarts the window. If a game is skipped or fails, the launcher waits in Updates
 

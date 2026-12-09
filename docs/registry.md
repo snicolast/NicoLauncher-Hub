@@ -68,6 +68,23 @@ with `nico_engine`) says how far onto the engine it is:
 
 Launchers older than 0.4.5 skip `engine`.
 
+## Space on disk
+
+`size_mb` is about how many MB a game's folder takes once it is installed and
+built: its source, the user's own file and everything the build makes. Measure
+it on a fresh install, after a full build: the game's page says it under
+Details, as "Size on disk".
+
+```json
+"size_mb": 2400
+```
+
+Before a game is installed, its page tells this with the build kit's size (once
+for every game, from `kit.json`, while the kit is not there yet) and the space
+free on the drive it will go on, and Install asks first when that is not
+enough. Left out, the page tells only the kit and the free space. Launchers
+older than 0.4.13 skip it.
+
 ## About the game
 
 `about` says what the original game is. A game page without it shows the
