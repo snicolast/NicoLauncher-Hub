@@ -18,6 +18,9 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[41] 2026-12-09
+- Launcher 0.4.12: Update all also shows when the launcher itself has an update. The games update first and the launcher last, since installing it restarts the window. If a game is skipped or fails, the launcher waits in Updates
+
 [40] 2026-12-09
 - Launcher 0.4.11: a game kept as a git clone updates again with git pull when the game no longer has an update.bat
 
