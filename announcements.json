@@ -28,14 +28,15 @@
       "level": "important",
       "game": "swtrilogy",
       "label": "New mode",
-      "title": "Dogfight: X-wing space combat, new in Nico SWT",
+      "title": "Dogfight: X-wings vs TIE fighters in Nico SWT",
       "body": [
-        "A new game mode made for this port, in preview: first-person space combat from the cockpit of an X-wing, with the game's own ships, sounds and music.",
-        "- SQUADRON BATTLE: your squadron against the TIE fighters over three rounds, each bigger and harder, with aces among them",
-        "- Keep your wingmen alive, chain kills for the multiplier and enter your initials in the TOP 5",
-        "- A short tutorial teaches the controls before your first battle",
-        "- Gamepad with rumble, keyboard and mouse, or a flight stick",
-        "Press Update on Nico SWT, then choose PLAY > DOGFIGHT. It is a first version: tell us on GitHub how it flies."
+        "Dogfight is a new game mode made for this port, in preview: space combat in first person, from the cockpit of an X-wing, with the game's own ships, sounds and music.",
+        "Its first mode is SQUADRON BATTLE, a team deathmatch in waves: a squadron of X-wings against the TIE fighters, and for now you fly one of the X-wings.",
+        "- Three waves, each bigger and harder than the last, with aces among the TIEs",
+        "- Keep your wingmen alive and chain kills for the multiplier",
+        "- A local ranking: enter your initials in the TOP 5",
+        "- A short tutorial before your first battle, with a gamepad (with rumble), keyboard and mouse, or a flight stick",
+        "Press Update on Nico SWT, then choose PLAY > DOGFIGHT. It is a first version, with more to come: tell us on GitHub how it flies."
       ],
       "buttons": [
         { "label": "Tell us how it flies", "url": "https://github.com/snicolast/StarWarsTrilogyNative/issues" }
