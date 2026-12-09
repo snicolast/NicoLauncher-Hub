@@ -120,6 +120,7 @@ const STR = {
     upd_launcher: 'The launcher itself', upd_busy: 'Updating...',
     upd_all_skipped: 'Not updated: {names}. A game that is open cannot be updated: close it and press Update.',
     upd_all_stopped: '{name} did not update, so Update all stopped. {n} more to go: press Update all again once this one is sorted.',
+    upd_all_launcher_waits: 'The launcher has not updated yet either: it waits in Updates.',
     eng_editor: 'Level editor', eng_mods: 'Mods', eng_shared: 'Shared upgrades', eng_new: 'New games', eng_how: 'How it works',
     eng_badge: 'Nico Engine', eng_first: 'First on Nico Engine', eng_on: 'On Nico Engine', eng_already: 'Already on it:',
     eng_tip: 'Runs on Nico Engine', eng_tip_parts: 'On Nico Engine: {parts}', eng_part_renderer: 'renderer',
@@ -371,6 +372,7 @@ const STR = {
     upd_launcher: 'El propio launcher', upd_busy: 'Actualizando...',
     upd_all_skipped: 'Sin actualizar: {names}. Un juego abierto no se puede actualizar: ciérralo y pulsa Actualizar.',
     upd_all_stopped: '{name} no se actualizó y Actualizar todo se ha parado. Quedan {n}: vuelve a pulsar Actualizar todo cuando este esté arreglado.',
+    upd_all_launcher_waits: 'El launcher tampoco se ha actualizado todavía: espera en Actualizaciones.',
     eng_editor: 'Editor de niveles', eng_mods: 'Mods', eng_shared: 'Mejoras compartidas', eng_new: 'Juegos nuevos', eng_how: 'Cómo funciona',
     eng_badge: 'Nico Engine', eng_first: 'El primero en Nico Engine', eng_on: 'En Nico Engine', eng_already: 'Ya en el motor:',
     eng_tip: 'Funciona con Nico Engine', eng_tip_parts: 'En Nico Engine: {parts}', eng_part_renderer: 'renderer',
@@ -3306,9 +3308,9 @@ function changelog({ head, title, from, to, entries, actions, all, ready, close 
 // One button beside Feedback while something can be updated: the games with
 // an update waiting, and the launcher itself. With one, it opens what that
 // one brings; with more, a list of them, and each opens the same window.
-// "Update all" updates the games one after another
+// "Update all" updates the games one after another, and then the launcher
 let updQueue = [];        // ids of the games still to update after this one
-let updAll = null;        // while Update all runs: { skipped: names of the games passed over }
+let updAll = null;        // while Update all runs: { skipped: names of the games passed over, launcher: it goes last }
 let updPop = null;
 const freshGames = () => listed().filter(hasUpdate);
 function renderUpdates() {
@@ -3358,7 +3360,7 @@ function fillUpdates() {
   }
   updPop.replaceChildren(
     el('div', { class: 'upd-head' }, el('span', {}, t('upd_title')),
-      games.length > 1 ? el('button', { class: 'link-btn', disabled: busy || !!updAll, onclick: () => { closeUpdates(); updateAll(); } }, t('upd_all')) : null),
+      games.length + (selfUpdate ? 1 : 0) > 1 ? el('button', { class: 'link-btn', disabled: busy || !!updAll || !!(selfUpdate && selfUpdate.installing), onclick: () => { closeUpdates(); updateAll(); } }, t('upd_all')) : null),
     ...items);
   // Under the button, its right edge on the button's; in the window's pixels
   // turned into the page's own (the page is zoomed on big screens)
@@ -3377,19 +3379,25 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUpdat
 // A game that is open, or that does not start (the engine says no), is
 // passed over and named at the end: the others still update. Cancel stops
 // the rest. A failed one stops them too, so its log and what to do about it
-// stay on screen, and says how many are left for Update all to go on with
+// stay on screen, and says how many are left for Update all to go on with.
+// The launcher goes last: installing it closes this window and starts the
+// new version, which would cut the queue short. It only goes once every game
+// is done: with one passed over or failed, it waits in Updates, so the word
+// about that one stays on screen. Its news were not read before, so the new
+// version shows them when it starts
 function updateAll() {
-  if (updAll || snap.busy) return;
+  if (updAll || snap.busy || (selfUpdate && selfUpdate.installing)) return;
   updQueue = freshGames().map((p) => p.id);
-  if (!updQueue.length) return;
-  updAll = { skipped: [] };
+  const launcher = !!selfUpdate;
+  if (!updQueue.length && !launcher) return;
+  updAll = { skipped: [], launcher };
   nextInQueue(null);
 }
 // After each game (finished: its task; null at the start)
 async function nextInQueue(finished) {
   if (!updAll) return;
   if (finished && !finished.ok) {
-    const left = updQueue.filter((id) => snap.projects.some((p) => p.id === id && hasUpdate(p))).length;
+    const left = updQueue.filter((id) => snap.projects.some((p) => p.id === id && hasUpdate(p))).length + (updAll.launcher && selfUpdate ? 1 : 0);
     updQueue = [];
     updAll = null;
     render();
@@ -3404,10 +3412,11 @@ async function nextInQueue(finished) {
     if (!p.running && (await startTask(p, 'update'))) { render(); return; }
     updAll.skipped.push(p.name);
   }
-  const { skipped } = updAll;
+  const { skipped, launcher } = updAll;
   updAll = null;
   render();
-  if (skipped.length) toast(t('upd_all_skipped', { names: skipped.join(', ') }));
+  if (skipped.length) toast(t('upd_all_skipped', { names: skipped.join(', ') }) + (launcher && selfUpdate ? ' ' + t('upd_all_launcher_waits') : ''));
+  else if (launcher && selfUpdate && !selfUpdate.installing) installLauncher(false);
 }
 
 // Update pressed on a game: first what GitHub has that the installed copy
