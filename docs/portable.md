@@ -8,7 +8,7 @@ AppData.
 | --- | --- | --- |
 | Settings | `%APPDATA%\NicoLauncher\config.json` | `config.json` |
 | Last news read (shown at start) | `%APPDATA%\NicoLauncher\cache.json` | `cache.json` |
-| Build kit | `%LOCALAPPDATA%\NicoLauncher\kit` | `kit\` |
+| Build kit | `NicoLauncher-kit\` in the games folder | `kit\` |
 | Window data (WebView2) | `%LOCALAPPDATA%\io.github.snicolast.nicolauncher` | `webview\` |
 | Updates | `NicoLauncher-setup.exe` | `NicoLauncher-portable.zip` |
 
@@ -50,6 +50,20 @@ the old one becomes `NicoLauncher.exe.old` and is deleted on the next start.
 - A folder the user can write to, without `[` `]` or `;` in its path (the
   build tools cannot work from one).
 - No Start menu entry or uninstaller: deleting the folder removes it.
+
+## Uninstalling
+
+The installed launcher's uninstaller removes everything the launcher made:
+the build kit, the settings and pictures in `%APPDATA%\NicoLauncher`, the
+window data, and the installers its self-updates left in `%TEMP%`. The games,
+their saves and the user's own files stay. A newer setup that removes the old
+copy before installing itself ("Uninstall before installing") keeps the
+settings and the kit.
+
+Up to version 0.4.13 the installed launcher kept the build kit in
+`%LOCALAPPDATA%\NicoLauncher\kit`. A newer one moves it next to the games when
+it starts (or deletes it, if the games are on another drive, and downloads it
+again for the next build).
 
 ## Older portable copies
 

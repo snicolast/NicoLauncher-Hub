@@ -11,6 +11,7 @@ pub mod announcements;
 pub mod art;
 pub mod build;
 pub mod cache;
+pub mod cleanup;
 pub mod config;
 pub mod diagnose;
 pub mod disk;

@@ -74,9 +74,11 @@ cmake = "3.27"
 
 A project that names tools in `kit` is built with the launcher's own copies of
 them instead of whatever is on the PC. The launcher downloads each one once
-into `%LOCALAPPDATA%\NicoLauncher\kit`, checks its SHA256 and unpacks it there.
-Nothing is installed on the system, no administrator permission is asked, and
-deleting that folder removes all of it.
+into `NicoLauncher-kit` in the folder where games are installed (its own `kit\`
+when it runs portable), checks its SHA256 and unpacks it there. Nothing is
+installed on the system, no administrator permission is asked, and deleting
+that folder removes all of it. The launcher deletes it itself once no game is
+installed, and when it is uninstalled.
 
 | Tool | |
 | --- | --- |
