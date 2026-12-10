@@ -373,6 +373,9 @@ html.idle *, html.idle *::before, html.idle *::after { animation-play-state: pau
 .modal.license { z-index: 50; }
 .modal.license .modal-box { width: min(760px, calc(100vw - 48px)); max-height: calc(100vh - 48px); display: flex; flex-direction: column; }
 .modal.license .rules { margin: 12px 0 16px; }
+.modal .rules.kit { margin: 14px 0 18px; }
+.rules.kit .ico { color: var(--accent-2); }
+.rules.kit span { overflow-wrap: anywhere; }
 .modal.license h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin-bottom: 8px; }
 .license-text { flex: 1 1 auto; min-height: 120px; max-height: 300px; overflow: auto; margin: 0; padding: 14px 16px; border-radius: 10px; background: rgba(0, 0, 0, .28); border: 1px solid var(--line); font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 12px; line-height: 1.5; white-space: pre-wrap; user-select: text; color: var(--dim); }
 .license-text { overflow-y: scroll; outline: none; }

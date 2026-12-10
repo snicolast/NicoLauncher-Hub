@@ -18,6 +18,12 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[43] 2026-12-10
+- Launcher 0.4.14: the build tools (about 580 MB) now live in your games folder instead of AppData, and are moved there the first time you start this version
+- They are removed when you uninstall your last game, and uninstalling the launcher now removes everything it made: build tools, settings, pictures and cached data. Your games and saves stay
+- Before the first install the launcher tells you what the build tools are, how much they take and where they go
+- Leftover installers from earlier launcher updates are cleaned up
+
 [42] 2026-12-10
 - Launcher 0.4.13: a game's page now tells how much space it needs before you install it, the build tools included the first time, and how much is free on that drive. If there is not enough, Install asks first
 - Once a game is installed, its page shows how much it takes on disk, and Settings has a new Storage section with every game, the build tools and the space left

@@ -78,3 +78,77 @@ Var NicoWebView2Exit
     ${EndIf}
   ${EndIf}
 !macroend
+
+; Uninstalling leaves nothing of the launcher behind. Tauri's uninstaller
+; deletes only the files it installed, and the window's data only when its
+; "Delete the application data" box is ticked. Everything else the launcher
+; made stayed: the build kit (about 580 MB, inside the install folder, which
+; then could not be removed either), the settings and the user's pictures in
+; %APPDATA%\NicoLauncher, and the installers of its self-updates in %TEMP%.
+;
+; The launcher itself deletes those (`--uninstall-cleanup`, hub-core
+; cleanup.rs): only it knows where the user's games and game files are, and
+; it keeps them, even when they sit inside one of its folders. The games are
+; not the launcher's: they stay. It runs from a copy in the uninstaller's
+; temporary folder, after Tauri's uninstaller has closed a launcher that was
+; still open and deleted the installed exe.
+;
+; Not on an update (/UPDATE), and not when the uninstaller runs in place
+; ($EXEDIR is the install folder): that is a newer setup removing the old
+; copy before it installs itself ("Uninstall before installing"), and the
+; settings and the kit are still wanted. Uninstalling from Windows' settings
+; or from uninstall.exe runs a copy in %TEMP%.
+
+!define NICO_CLEANUP_EXE "$PLUGINSDIR\nicolauncher-cleanup.exe"
+
+Var NicoCleanup
+Var NicoCleanupExit
+
+!macro NSIS_HOOK_PREUNINSTALL
+  StrCpy $NicoCleanup ""
+  ${If} $UpdateMode <> 1
+  ${AndIf} $EXEDIR != $INSTDIR
+    StrCpy $NicoCleanup "1"
+    InitPluginsDir
+    CopyFiles /SILENT "$INSTDIR\${MAINBINARYNAME}.exe" "${NICO_CLEANUP_EXE}"
+  ${EndIf}
+!macroend
+
+!macro NSIS_HOOK_POSTUNINSTALL
+  ${If} $NicoCleanup == "1"
+    SetShellVarContext current
+    DetailPrint "Removing the build tools, settings and pictures of ${PRODUCTNAME} (your games stay)..."
+    StrCpy $NicoCleanupExit "not started"
+    ClearErrors
+    ExecWait '"${NICO_CLEANUP_EXE}" --uninstall-cleanup' $NicoCleanupExit
+    ${If} ${Errors}
+      ; No launcher to ask: its own files only, by name
+      DetailPrint "The launcher could not be started; removing its known files."
+      RmDir /r "$LOCALAPPDATA\${PRODUCTNAME}\kit"
+      RmDir /r "$LOCALAPPDATA\${PRODUCTNAME}\kit.removing"
+      Delete "$APPDATA\${PRODUCTNAME}\config.json"
+      Delete "$APPDATA\${PRODUCTNAME}\config.json.tmp"
+      Delete "$APPDATA\${PRODUCTNAME}\cache.json"
+      Delete "$APPDATA\${PRODUCTNAME}\cache.json.tmp"
+      Delete "$APPDATA\${PRODUCTNAME}\feedback.json"
+      Delete "$APPDATA\${PRODUCTNAME}\feedback.json.tmp"
+      Delete "$APPDATA\${PRODUCTNAME}\registry.local.json"
+      RmDir /r "$APPDATA\${PRODUCTNAME}\art"
+      RMDir "$APPDATA\${PRODUCTNAME}"
+    ${ElseIf} $NicoCleanupExit != 0
+      DetailPrint "Some files were in use and could not be removed."
+    ${EndIf}
+    Delete "${NICO_CLEANUP_EXE}"
+    ; The window's data (WebView2), with or without the box ticked
+    RmDir /r "$APPDATA\${BUNDLEID}"
+    RmDir /r "$LOCALAPPDATA\${BUNDLEID}"
+    ; Where it was installed and in which language
+    DeleteRegKey SHCTX "${MANUPRODUCTKEY}"
+    DeleteRegKey /ifempty SHCTX "${MANUKEY}"
+    DeleteRegKey HKCU "${MANUPRODUCTKEY}"
+    DeleteRegKey /ifempty HKCU "${MANUKEY}"
+    ; The install folder, now that the kit is out of it
+    RMDir "$INSTDIR"
+    RMDir "$LOCALAPPDATA\${PRODUCTNAME}"
+  ${EndIf}
+!macroend

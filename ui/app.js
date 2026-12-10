@@ -58,6 +58,13 @@ const STR = {
     size_note: 'The game is built on your PC: the space is its code, your file, the HD pack and the build.',
     space_title: 'Not enough free space', space_body: 'Installing {name} takes about {need} on {drive}, and {drive} has {free} free.',
     space_hint: 'Free up some space first, or choose an install folder on another drive in Settings.', space_go: 'Install anyway', space_cancel: 'Cancel',
+    kit_title: 'The build tools come first',
+    kit_lead: 'Games are built on this PC from their source code. Before the first one, the launcher downloads its build tools: a compiler, CMake, Ninja and Python.',
+    kit_size: 'About {size}, downloaded once and shared by every game.',
+    kit_where: 'Kept in {path}, nowhere else on your PC.',
+    kit_gone: 'Removed by the launcher when you uninstall your last game, or the launcher itself.',
+    kit_gone_portable: 'Removed by the launcher when you uninstall your last game. Deleting the launcher\'s folder removes them too.',
+    kit_go: 'Continue',
     storage: 'Storage', storage_help: 'What the installed games and the build tools take on this PC.', storage_kit: 'Build tools',
     storage_kit_sub: 'Compiler, CMake, Ninja and Python, shared by every game', storage_total: 'Total', storage_none: 'No games installed yet.',
     storage_free: '{size} free on {drive}',
@@ -319,6 +326,13 @@ const STR = {
     size_note: 'El juego se compila en tu PC: el espacio es su código, tu archivo, el pack HD y la compilación.',
     space_title: 'No hay espacio suficiente', space_body: 'Instalar {name} ocupa unos {need} en {drive}, y en {drive} quedan {free} libres.',
     space_hint: 'Libera espacio antes, o elige en Ajustes una carpeta de instalación en otra unidad.', space_go: 'Instalar igualmente', space_cancel: 'Cancelar',
+    kit_title: 'Primero, las herramientas de compilación',
+    kit_lead: 'Los juegos se compilan en este PC a partir de su código. Antes del primero, el launcher descarga sus herramientas de compilación: un compilador, CMake, Ninja y Python.',
+    kit_size: 'Unos {size}, se descargan una sola vez y las comparten todos los juegos.',
+    kit_where: 'Se guardan en {path}, en ningún otro sitio de tu PC.',
+    kit_gone: 'El launcher las borra cuando desinstalas tu último juego, o el propio launcher.',
+    kit_gone_portable: 'El launcher las borra cuando desinstalas tu último juego. Borrar la carpeta del launcher también las elimina.',
+    kit_go: 'Continuar',
     storage: 'Almacenamiento', storage_help: 'Lo que ocupan en este PC los juegos instalados y las herramientas de compilación.', storage_kit: 'Herramientas de compilación',
     storage_kit_sub: 'Compilador, CMake, Ninja y Python, compartidas por todos los juegos', storage_total: 'Total', storage_none: 'Aún no hay juegos instalados.',
     storage_free: '{size} libres en {drive}',
@@ -867,12 +881,30 @@ async function roomToInstall(p) {
   });
 }
 
+// Before the first game: what the build tools are, what they take, where
+// they go and when they go away again, so nobody finds 580 MB they did not
+// expect. Only while the kit is not there.
+async function kitNotice() {
+  const d = disk || (await measureDisk());
+  if (!d || !d.kit_missing || d.kit_used) return true;
+  return ask({
+    title: t('kit_title'),
+    body: [el('p', { class: 'dim' }, t('kit_lead')),
+      el('ul', { class: 'rules kit' },
+        el('li', {}, icon('box'), el('span', {}, t('kit_size', { size: bytes(d.kit_missing) }))),
+        el('li', {}, icon('folder'), el('span', {}, t('kit_where', { path: snap.kit_dir }))),
+        el('li', {}, icon('trash'), el('span', {}, t(snap.portable ? 'kit_gone_portable' : 'kit_gone'))))],
+    go: [t('kit_go')], later: t('cancel'),
+  });
+}
+
 // True when the task started
 async function startTask(p, action, fix) {
   if (action === 'setup' && !snap.install_root && !p.dir) {
     if (!(await pickInstallRoot())) return false;
     p = snap.projects.find((x) => x.id === p.id) || p;
   }
+  if (action === 'setup' && p.state === 'not_installed' && !(await kitNotice())) return false;
   if (action === 'setup' && p.state === 'not_installed' && !(await roomToInstall(p))) return false;
   if (badFolder(p.dir)) { toast(t('bad_folder', { path: p.dir })); return false; }
   newTask(p, action);

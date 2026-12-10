@@ -6,6 +6,7 @@ use hub_core::announcements::{self, Announcement};
 use hub_core::art::{self, Art};
 use hub_core::build;
 use hub_core::cache::{self, Cache};
+use hub_core::cleanup;
 use hub_core::config::{self, Config, Sort};
 use hub_core::diagnose::{self, Diagnosis, Fix};
 use hub_core::disk;
@@ -51,6 +52,9 @@ struct Hub {
 
 /// The launcher's license, shown on first run and in Credits.
 const LICENSE: &str = include_str!("../../LICENSE");
+/// `productName` in tauri.conf.json: the self-updater names its folders in
+/// %TEMP% after it.
+const PRODUCT: &str = "NicoLauncher";
 /// Raised when the terms change, so the agreement is shown again.
 const LICENSE_VERSION: u32 = 2;
 
@@ -347,7 +351,7 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
     Snapshot {
         version: env!("CARGO_PKG_VERSION"),
         portable: hub.places.portable.clone(),
-        kit_dir: hub.places.kit.clone(),
+        kit_dir: portable::kit_root(&hub.places, &config),
         install_root: config.install_root(),
         missing_root,
         language: config.language.clone(),
@@ -648,7 +652,13 @@ fn set_install_root(hub: tauri::State<Hub>, path: PathBuf) -> Result<Snapshot, S
     if let Some(problem) = config::folder_problem(&path) {
         return Err(problem);
     }
+    if hub.task.lock().unwrap().is_some() {
+        return Err("A task is still running: wait for it to end first.".into());
+    }
+    let old_kit = kit_root(&hub);
     change_config(&hub, |c| c.install_root = Some(c.store(path)))?;
+    // The build kit goes with the games
+    move_kit(&hub, &old_kit, &kit_root(&hub));
     Ok(snapshot_of(&hub))
 }
 
@@ -985,7 +995,7 @@ const MB: u64 = 1024 * 1024;
 fn disk_usage(hub: tauri::State<Hub>) -> DiskView {
     let projects = hub.registry.lock().unwrap().projects.clone();
     let config = hub.config.lock().unwrap().clone();
-    let kit_root = hub.places.kit.clone();
+    let kit_root = portable::kit_root(&hub.places, &config);
     let kit_missing = Kit::builtin().tools.iter().filter(|t| !t.is_installed(&kit_root)).map(|t| t.size_mb * MB).sum();
     DiskView {
         projects: projects
@@ -1067,7 +1077,73 @@ fn uninstall(hub: tauri::State<Hub>, id: String) -> Result<Snapshot, String> {
         })?;
     }
     result?;
+    remove_kit_if_unused(&hub);
     Ok(snapshot_of(&hub))
+}
+
+/// The build kit's folder now: next to the games (see `portable::kit_root`).
+fn kit_root(hub: &Hub) -> PathBuf {
+    portable::kit_root(&hub.places, &hub.config.lock().unwrap())
+}
+
+/// Once no game is installed the build kit is of no use: its ~580 MB go,
+/// after the last uninstall and on a start with no game (one uninstalled by
+/// an older launcher). The next install downloads it again. A folder of the
+/// user's that happens to be inside it stays.
+fn remove_kit_if_unused(hub: &Hub) {
+    let projects = hub.registry.lock().unwrap().projects.clone();
+    let config = hub.config.lock().unwrap().clone();
+    let kits = [hub.places.kit.clone(), portable::kit_root(&hub.places, &config)];
+    let keep = cleanup::users_own(&config, &[&kits[0], &kits[1]]);
+    let aside: Vec<PathBuf> = {
+        // Decided and moved aside while no task can start
+        let task = hub.task.lock().unwrap();
+        if task.is_some() {
+            return;
+        }
+        let in_use = projects.iter().any(|p| config.project_dir(&p.id).is_some_and(|d| project::is_installed(p, &d)))
+            // A game in a folder of its own, maybe on a drive not plugged in now
+            || config.projects.values().any(|pc| pc.dir.is_some())
+            // Games on a drive not plugged in now, or one the registry here
+            // does not know yet
+            || config.install_root().is_some_and(|root| {
+                !root.is_dir() || std::fs::read_dir(root).into_iter().flatten().flatten().any(|e| e.path().join(hub_core::manifest::FILE).is_file())
+            });
+        if in_use {
+            return;
+        }
+        kits.iter().filter_map(|kit| cleanup::set_kit_aside(kit, &keep)).collect()
+    };
+    for dir in aside {
+        cleanup::remove_dir_except(&dir, &keep);
+    }
+}
+
+/// Moves the build kit to where it belongs now: from AppData, where
+/// launchers up to 0.4.13 kept it, or from the folder the games were in
+/// before the user picked another one. In one step on the same drive; from
+/// another drive it is deleted instead, and the next build downloads it
+/// again (as fast as copying it). Never while a task runs.
+fn move_kit(hub: &Hub, from: &Path, to: &Path) {
+    if from == to || !from.exists() {
+        return;
+    }
+    let config = hub.config.lock().unwrap().clone();
+    let keep = cleanup::users_own(&config, &[from, to]);
+    let aside = {
+        let task = hub.task.lock().unwrap();
+        if task.is_some() {
+            return;
+        }
+        let movable = !to.exists() && !keep.iter().any(|k| cleanup::is_within(k, from));
+        if movable && to.parent().is_some_and(|dir| std::fs::create_dir_all(dir).is_ok()) && std::fs::rename(from, to).is_ok() {
+            return;
+        }
+        cleanup::set_kit_aside(from, &keep)
+    };
+    if let Some(aside) = aside {
+        std::thread::spawn(move || cleanup::remove_dir_except(&aside, &keep));
+    }
 }
 
 #[tauri::command]
@@ -1098,7 +1174,7 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
     if action != "setup" && project::is_running(&p, &dir) {
         return Err(format!("{} is running: close it first.", p.name));
     }
-    let kit_root = hub.places.kit.clone();
+    let kit_root = kit_root(&hub);
     let cancel = Cancel::new();
     {
         let mut task = hub.task.lock().unwrap();
@@ -1258,6 +1334,12 @@ fn main() {
     if std::env::args().nth(1).as_deref() == Some("--has-webview2") {
         std::process::exit(if tauri::webview_version().is_ok() { 0 } else { 1 });
     }
+    // The uninstaller asks the launcher to take its own files off the PC
+    // before it deletes the exe (windows/hooks.nsh): only the launcher knows
+    // where the user's games are, and keeps them
+    if std::env::args().nth(1).as_deref() == Some("--uninstall-cleanup") {
+        std::process::exit(if cleanup::uninstall(&Places::here(), PRODUCT) == 0 { 0 } else { 1 });
+    }
     // Without WebView2 there is no window to show anything in. Tauri's own
     // message sends people to a page where most downloads install nothing:
     // this one names the right one (hub-core webview.rs).
@@ -1291,6 +1373,8 @@ fn main() {
     if let Ok(exe) = std::env::current_exe() {
         std::thread::spawn(move || portable::remove_old_exe(&exe));
     }
+    // The installers earlier self-updates left in %TEMP%
+    std::thread::spawn(|| cleanup::remove_updater_leftovers(&std::env::temp_dir(), PRODUCT));
     tauri::Builder::default()
         .setup(move |app| {
             for window in app.config().app.windows.clone() {
@@ -1309,7 +1393,14 @@ fn main() {
             }
             // Pictures left from a launcher closed while one was picked
             let handle = app.handle().clone();
-            std::thread::spawn(move || prune_art(&handle.state::<Hub>()));
+            std::thread::spawn(move || {
+                let hub = handle.state::<Hub>();
+                prune_art(&hub);
+                if hub.places.portable.is_none() {
+                    move_kit(&hub, &hub.places.kit, &kit_root(&hub));
+                }
+                remove_kit_if_unused(&hub);
+            });
             Ok(())
         })
         .register_asynchronous_uri_scheme_protocol("art", |ctx, request, responder| {

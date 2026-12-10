@@ -22,7 +22,10 @@ pub struct Places {
     /// The folder the launcher runs portable from, if it does.
     pub portable: Option<PathBuf>,
     pub config: PathBuf,
-    /// The build kit's tools.
+    /// The build kit's tools when the launcher runs portable. Installed, the
+    /// kit is next to the games (`kit_root`): this is where launchers up to
+    /// 0.4.13 kept it, in `%LOCALAPPDATA%`, and where it goes while no folder
+    /// for the games was chosen.
     pub kit: PathBuf,
     /// The window's own data (WebView2). None: where Tauri puts it, in
     /// `%LOCALAPPDATA%`.
@@ -51,6 +54,19 @@ impl Places {
                 webview: None,
             },
         }
+    }
+}
+
+/// The build kit's folder in the folder where games are installed.
+pub const KIT_IN_GAMES: &str = "NicoLauncher-kit";
+
+/// Where the build kit is: in the portable launcher's folder, or in the
+/// folder the user picked for the games, on the drive they chose for big
+/// things, and never in AppData.
+pub fn kit_root(places: &Places, config: &crate::config::Config) -> PathBuf {
+    match (&places.portable, config.install_root()) {
+        (None, Some(root)) => root.join(KIT_IN_GAMES),
+        _ => places.kit.clone(),
     }
 }
 
@@ -121,6 +137,19 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn kit_next_to_the_games_unless_portable() {
+        let dir = temp("kit");
+        let installed = Places::for_exe_dir(Some(&dir));
+        let mut config = crate::config::Config::default();
+        assert_eq!(kit_root(&installed, &config), crate::kit::default_root(), "no games folder yet");
+        config.install_root = Some(dir.join("Games"));
+        assert_eq!(kit_root(&installed, &config), dir.join("Games").join(KIT_IN_GAMES));
+        std::fs::write(dir.join(MARKER), "").unwrap();
+        assert_eq!(kit_root(&Places::for_exe_dir(Some(&dir)), &config), dir.join("kit"));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
