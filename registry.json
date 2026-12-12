@@ -334,7 +334,8 @@
       "updated": "2026-12-13",
       "art": {
         "hero": "art/soon/lamachineguns.jpg",
-        "logo": "art/logos/lamachineguns.png"
+        "logo": "art/logos/lamachineguns.png",
+        "icon": "art/icons/lamachineguns.png"
       }
     },
     {
