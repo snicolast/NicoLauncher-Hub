@@ -332,6 +332,29 @@
       "hardware": "model3",
       "stage": "recompiling",
       "updated": "2026-12-13",
+      "about": {
+        "original": "L.A. Machineguns: Rage of the Machines",
+        "released": "1998 · Arcade",
+        "genre": "Gun shooter",
+        "hook": "Hoverbikes over a 2025 Los Angeles: Sega AM3's 1998 machine-gun shooter, where every kill in a row keeps your combo and your score climbing.",
+        "story": [
+          "L.A. Machineguns came from Sega AM3 in 1998, on the Model 3 board, as the follow-up to Gunblade NY. It is 2025, twenty years later: an army of androids, the Rage of the Machines, strikes the West Coast, and two agents of the anti-terror force S.I.F.A.T. ride hoverbikes to stop them.",
+          "Downtown Los Angeles, Alcatraz, the Las Vegas Strip and an underground base below Yosemite: four stages, each against the clock, with the sky full of jetpacks, missiles and gunships, more fliers than Gunblade ever had. Clear them all in time for one last battle high in the sky.",
+          "Its home version came out on the Wii in 2010, in one pack with Gunblade NY. Nico LAM is still being recompiled: this page will fill in as it comes together."
+        ],
+        "plays": [
+          { "title": "Chain combos", "text": "Keep the kills coming without a pause to grow your combo and your score." },
+          { "title": "Shoot everything", "text": "Barrels, cars and incoming missiles count too, and keep the chain alive." },
+          { "title": "Against the clock", "text": "Each stage has a time limit: run out and the final battle stays locked." },
+          { "title": "Two players", "text": "Two machine guns side by side, as on the cabinet." }
+        ],
+        "facts": [
+          { "label": "Developer", "value": "Sega AM3" },
+          { "label": "Stages", "value": "Four, plus a final one" },
+          { "label": "Players", "value": "One or two at once" },
+          { "label": "Before it", "value": "Gunblade NY (1995)" }
+        ]
+      },
       "art": {
         "hero": "art/soon/lamachineguns.jpg",
         "logo": "art/logos/lamachineguns.png",
