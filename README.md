@@ -52,6 +52,7 @@ Grouped by the machine each game first ran on.
 | [Nico SWT](https://github.com/snicolast/StarWarsTrilogyNative) | Star Wars Trilogy Arcade (1998) | Polished |
 | [Nico TLW](https://github.com/snicolast/LostWorldNative) | The Lost World: Jurassic Park (1997) | Polished |
 | [Nico SR2](https://github.com/snicolast/SegaRally2Native) | Sega Rally 2 (1998) | Polished |
+| Nico LAM | L.A. Machineguns (1998) | Recompiling, not out yet |
 | **Sega Model 2** | | |
 | [Nico VC2](https://github.com/snicolast/nicovc2) | Virtua Cop 2 (1995) | Playable |
 | **PC** | | |
