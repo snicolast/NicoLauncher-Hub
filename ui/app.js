@@ -643,6 +643,9 @@ function gradient(p) {
 }
 function picture(src, cls) {
   const img = el('img', { src, alt: '', class: cls || '', draggable: 'false' });
+  // One this window has already shown is there at once: it does not fade in
+  // again each time the page is drawn anew
+  if (img.complete && img.naturalWidth) img.classList.add('in');
   img.addEventListener('load', () => img.classList.add('in'));
   img.addEventListener('error', () => img.remove());
   return img;
@@ -2061,11 +2064,11 @@ function renderLibrary() {
   const cards = $('cards');
   cards.classList.toggle('movable', movable);
   if (!games.length) {
-    cards.replaceChildren(el('div', { class: 'empty-lib' }, el('p', { class: 'dim' }, t('all_hidden')),
-      el('button', { class: 'btn ghost', onclick: () => { showHidden = true; render(); } }, icon('eye'), t('show_hidden', { n: hidden }))));
+    fillCards(movable, [el('div', { class: 'empty-lib' }, el('p', { class: 'dim' }, t('all_hidden')),
+      el('button', { class: 'btn ghost', onclick: () => { showHidden = true; render(); } }, icon('eye'), t('show_hidden', { n: hidden })))]);
     return;
   }
-  cards.replaceChildren();
+  const nodes = [];
   for (const p of games) {
     const art = el('div', { class: 'art', style: `background-image:${gradient(p)}` });
     const cover = artPicture(p, 'cover');
@@ -2099,7 +2102,7 @@ function renderLibrary() {
     node.dataset.id = p.id;
     if (!locked) node.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProject(p.id); else if (movable && e.ctrlKey && /^Arrow(Left|Right|Up|Down)$/.test(e.key)) { e.preventDefault(); nudge(p.id, /Left|Up/.test(e.key) ? -1 : 1); } });
     if (movable && !locked) node.addEventListener('pointerdown', (e) => startDrag(e, node));
-    cards.append(node);
+    nodes.push(node);
   }
   // Then the ones to come: their page only, nothing to move or hide
   for (const s of teasers()) {
@@ -2112,8 +2115,21 @@ function renderLibrary() {
       el('div', { class: 'card-foot' },
         el('div', {}, el('h3', {}, s.name), el('div', { class: 'state' }, el('span', { class: 'dot' }), t('soon_state')))));
     node.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProject(s.id); });
-    cards.append(node);
+    nodes.push(node);
   }
+  fillCards(movable, nodes);
+}
+
+// The cards are put on screen again only when something on them changed:
+// coming back to the window looks at the disk again, and cards made anew for
+// nothing would flash. `cards.drawn` is what they were made from; dragging
+// moves them by hand, so after a drag they are always made anew
+function fillCards(movable, nodes) {
+  const cards = $('cards');
+  const drawn = movable + '|' + nodes.map((n) => n.outerHTML).join('');
+  if (cards.drawn === drawn) return;
+  cards.drawn = drawn;
+  cards.replaceChildren(...nodes);
 }
 
 function playedText(p) {
@@ -2225,6 +2241,7 @@ function startDrag(e, node) {
     node.classList.remove('dragging');
     $('cards').classList.remove('sorting');
     dragging = null;
+    $('cards').drawn = null;
     dragged = true;
     setTimeout(() => { dragged = false; }, 0);
     const ids = [...$('cards').children].map((n) => n.dataset.id).filter(Boolean);
