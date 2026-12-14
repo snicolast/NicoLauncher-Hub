@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/home.jpg" alt="Nico Launcher's Home: what Nico is, the latest video, the collection and the news, with your games on the left and updates at the top" width="900">
+  <img src="docs/img/home.jpg" alt="Nico Launcher's Home: the latest video, Nico Engine, the collection by machine and the latest news, with your games on the left and updates at the top" width="900">
 </p>
 
 ## The mission
@@ -34,7 +34,7 @@ Classic 3D games are disappearing with the machines they ran on. Arcade boards w
    Browser says *"Virus detected"*? False alarm: the launcher is open source but not code-signed. Use the installer, not the portable zip.
 2. The first time, **accept the license** and **choose a folder** for your games.
 3. **Pick a game** and press **Install**.
-4. **Choose your own ROM file** when it asks.
+4. **Choose your own copy** when it asks: the ROM file for an arcade game, the game's exe for a PC game.
 5. **Wait** a few minutes while it builds the game on your PC.
 6. Press **Play**.
 
@@ -62,11 +62,11 @@ Every game is an unofficial recomp. Follow the ones still to come on the launche
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/game.jpg" alt="A game's page: About the game, the Experience box, What's new and Preservation"></td>
+    <td width="50%"><img src="docs/img/game.jpg" alt="A game's page: About the game, screenshots, What's new and Preservation"></td>
     <td width="50%"><img src="docs/img/roadmap.jpg" alt="The Roadmap: the games to come and their stage"></td>
   </tr>
   <tr>
-    <td align="center">Each game's page: what it was, Arcade Original or PC Edition, its news and its preservation record</td>
+    <td align="center">Each game's page: what it was, its screenshots, its news and its preservation record</td>
     <td align="center">The Roadmap: what is on the way, and how far along it is</td>
   </tr>
 </table>
@@ -74,7 +74,7 @@ Every game is an unofficial recomp. Follow the ones still to come on the launche
 ## You need
 
 - Windows 10 or 11 (64-bit), internet and a few GB free.
-- **Your own copy of each game** (the ROM file, for the arcade games). Not included, and we can't tell you where to get one.
+- **Your own copy of each game**: the ROM file for the arcade games, and the GOG edition for Nico SB. Not included, and we can't tell you where to get a ROM.
 
 Nothing else: no Visual Studio, no Python. The launcher brings its own tools.
 
