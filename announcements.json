@@ -22,6 +22,27 @@
   ],
   "announcements": [
     {
+      "id": "2026-12-sb-out",
+      "date": "2026-12-14",
+      "expires": "2027-03-14",
+      "level": "important",
+      "label": "New recomp",
+      "title": "Nico SB is out: Speed Busters, native on PC",
+      "image": "art/announcements/2026-12-sb-out.jpg",
+      "body": [
+        "The fifth recomp is here as a preview, and the first PC game in the collection: Speed Busters: American Highways, the 1998 racer, recompiled to C++ and running natively on your PC.",
+        "- True widescreen up to 32:9, with an HD HUD redrawn for this port",
+        "- Sun light and shadows, HDR lighting and bloom, sharp at any resolution",
+        "- Gamepads and steering wheels, with vibration and force feedback",
+        "- New menus over the game, or the 1998 original as it was",
+        "- And more...",
+        "You need your own GOG edition of Speed Busters. Open Nico SB in your Library, press Install and choose the SpeedBusters.exe in your GOG folder."
+      ],
+      "buttons": [
+        { "label": "Get it on GOG", "url": "https://www.gog.com/en/game/speed_busters" }
+      ]
+    },
+    {
       "id": "2026-12-swt-dogfight",
       "date": "2026-12-09",
       "expires": "2027-03-01",
