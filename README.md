@@ -56,7 +56,7 @@ Grouped by the machine each game first ran on.
 | **Sega Model 2** | | |
 | [Nico VC2](https://github.com/snicolast/nicovc2) | Virtua Cop 2 (1995) | Playable |
 | **PC** | | |
-| Nico SB | Speed Busters: American Highways (1998) | Recompiling, not out yet |
+| [Nico SB](https://github.com/snicolast/nicosb) | Speed Busters: American Highways (1998) | Playable |
 
 Every game is an unofficial recomp. Follow the ones still to come on the launcher's **Roadmap**.
 

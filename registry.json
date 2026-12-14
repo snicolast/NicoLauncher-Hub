@@ -282,17 +282,27 @@
         "hub_icon": "art/icons/virtuacop2.png",
         "screens": ["docs/img/stage1_street_aim.jpg", "docs/img/stage2_harbor.jpg", "docs/img/stage1_car_chase.jpg"]
       }
-    }
-  ],
-  "coming_soon": [
+    },
     {
       "id": "speedbusters",
       "name": "Nico SB",
       "tagline": "An unofficial recomp of the 1998 PC racing game Speed Busters: American Highways.",
-      "description": "Not an emulator: the original PC code, recompiled to run natively on today's Windows, from your own copy of the game.",
-      "tags": ["PC", "1998", "Racing"],
+      "description": "Not an emulator: the original program, recompiled to C++ from your own GOG copy, with a modern Vulkan renderer. True widescreen, sun shadows and HDR, an HD HUD, gamepads and steering wheels.",
+      "tags": ["PC", "1998", "Racing", "Vulkan"],
       "hardware": "pc",
-      "stage": "recompiling",
+      "stage": "playable",
+      "repo": "snicolast/nicosb",
+      "branch": "main",
+      "exe": "SpeedBusters.exe",
+      "news": "news.txt",
+      "input": {
+        "label": "SpeedBusters.exe"
+      },
+      "scripts": {
+        "build": "build.bat"
+      },
+      "requires": { "python": "3.10", "cmake": "3.20", "msvc": true },
+      "update_state": "out/update",
       "about": {
         "original": "Speed Busters: American Highways",
         "released": "1998 · PC",
@@ -301,13 +311,21 @@
         "story": [
           "Speed Busters: American Highways came out for Windows PCs in 1998, made by Ubi Soft's Montreal studio for the 3dfx Voodoo cards of the time. Its stars are its roads, each one full of traps, shortcuts and radars.",
           "Six tracks cross North America, from a movie studio back lot and the streets of San Francisco to Mexican temples, Louisiana bayous, Colorado avalanches, the Nevada desert and the sawmills of Canada, plus a hidden seventh. Radar traps wait along the way, as police cars, motorbikes and helicopters: pass them above their speed to bust them, finish high to take the prize money, and spend it in the shop on new cars, nitro, spoilers, tuning and repairs.",
-          "Its Dreamcast version, Speed Devils, followed in 1999. Nico SB is still being recompiled: this page will fill in as it comes together."
+          "Its Dreamcast version, Speed Devils, followed in 1999."
         ],
         "plays": [
           { "title": "Bust the radars", "text": "Pass each speed trap above its limit for cash and ranking." },
           { "title": "Championship", "text": "Two blocks of tracks: finish in the top three to open the next." },
           { "title": "Shop and garage", "text": "Cars, nitro, spoilers, tuning and repairs, paid with your winnings." },
           { "title": "Shortcuts and traps", "text": "Every track hides both, and runs reversed or mirrored too." }
+        ],
+        "adds": [
+          { "title": "True widescreen", "text": "16:9, 21:9 and 32:9: more of each road at the sides, the HUD at the corners." },
+          { "title": "Sun light and HDR", "text": "Sun shadows, HDR lighting, ambient occlusion and bloom." },
+          { "title": "HD HUD", "text": "Redrawn for this port, in four sizes, sharp at any resolution." },
+          { "title": "Smooth frame pacing", "text": "VSYNC, MAX FPS and SYNC TO MONITOR, at 60, 120 Hz and above." },
+          { "title": "Gamepads and wheels", "text": "Plugged in at any time, with vibration, trigger rumble and force feedback." },
+          { "title": "1998 Original", "text": "The game as it was, with its own main menu, or the new menus over it." }
         ],
         "facts": [
           { "label": "Developer", "value": "Ubi Soft Montreal" },
@@ -318,11 +336,14 @@
         "store": { "name": "GOG", "url": "https://www.gog.com/en/game/speed_busters" }
       },
       "art": {
-        "hero": "art/soon/speedbusters.jpg",
-        "logo": "art/logos/speedbusters.png",
-        "icon": "art/icons/speedbusters.png"
+        "hero": "docs/img/california_beach.jpg",
+        "hub_logo": "art/logos/speedbusters.png",
+        "hub_icon": "art/icons/speedbusters.png",
+        "screens": ["docs/img/california_beach.jpg", "docs/img/jungle_road.jpg", "docs/img/stone_tunnel.jpg"]
       }
-    },
+    }
+  ],
+  "coming_soon": [
     {
       "id": "lamachineguns",
       "name": "Nico LAM",
