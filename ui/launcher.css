@@ -255,16 +255,12 @@ summary:hover { color: white; }
 #view-project .block, .record, .rows, .panel, .rm-col, .rm-card {
   background: transparent; border: none; border-radius: 0; box-shadow: none; padding: 0;
 }
-#view-project .block + .block, .game-facts, .game-facts + .block { border-top: var(--rule); padding-top: 18px; }
+#view-project .block:not([hidden]) + .block { border-top: var(--rule); padding-top: 18px; }
 #view-project .block > h2 { font-size: 23px; }
 #view-project .col-side h2 { font: 700 12px DM; letter-spacing: .1em; color: var(--dim); }
 #p-story p { font-size: 15px; line-height: 1.65; color: #d0d9e8; }
-#p-story details, .game-facts { margin-block: 16px; }
-.game-facts[open] summary, #p-story details[open] summary { margin-bottom: 14px; }
-#p-xp { display: flex; flex-direction: column; gap: 16px; }
-#p-xp > div { background: none; padding: 0 0 0 12px; border: 0; border-left: 2px solid #495b79; border-radius: 0; }
-#p-xp .on { order: -1; border-left-color: var(--accent); }
-#p-xp ul { color: #bfccdf; }
+#p-story details { margin-top: 16px; }
+#p-story details[open] summary { margin-bottom: 14px; }
 @media (max-width: 1100px) {
   #view-project .body { gap: 24px; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); }
   #p-actions .lg { padding: 10px 12px; }
