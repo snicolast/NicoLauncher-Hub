@@ -661,102 +661,120 @@ main { isolation: isolate; }
 .menu-sep { height: 1px; background: var(--line); margin: 5px 8px; }
 
 /* ------------------------------------------------------ artwork */
-.modal-box.aw-box { width: min(900px, calc(100vw - 48px)); max-height: calc(100vh - 48px); overflow-y: auto; padding: 24px 26px 20px; transition: box-shadow .2s, border-color .2s; }
-.art-modal.drop .aw-box { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(79, 140, 255, .35), 0 30px 80px rgba(0, 0, 0, .6); }
-.aw-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
-.aw-head h2 { margin: 0; display: flex; align-items: baseline; gap: 10px; }
-.aw-of { font-size: 14px; font-weight: 400; color: var(--dim); }
-.aw-seg { display: flex; padding: 4px; gap: 4px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 12px; }
-.aw-seg button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 16px; border: 0; border-radius: 9px; background: none; color: var(--dim); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
-.aw-seg button small { font-size: 11px; font-weight: 400; color: var(--dim); opacity: .8; }
-.aw-seg button:hover { color: var(--text); }
-.aw-seg button.on { background: rgba(255, 255, 255, .1); color: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
-.aw-stage { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 20px; align-items: start; }
-.aw-card, .aw-hero { position: relative; border-radius: 14px; overflow: hidden; isolation: isolate; border: 1px solid var(--line-2); background-size: cover; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); user-select: none; touch-action: none; }
-.aw-card.movable, .aw-hero.movable { cursor: grab; }
-.aw-card.dragging, .aw-hero.dragging { cursor: grabbing; }
-.aw-card { aspect-ratio: 16 / 9; }
-.aw-hero { aspect-ratio: 2.6 / 1; }
-.aw-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.aw-card-shade, .aw-hero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.aw-card-shade { background: linear-gradient(180deg, rgba(8, 11, 20, .15) 0%, rgba(8, 11, 20, .1) 35%, rgba(8, 11, 20, .92) 100%), linear-gradient(90deg, rgba(8, 11, 20, .88) 0%, rgba(8, 11, 20, .6) 22%, rgba(8, 11, 20, 0) 52%); }
-.aw-hero-shade { background: linear-gradient(90deg, rgba(8, 11, 20, .85) 0%, rgba(8, 11, 20, .35) 45%, rgba(8, 11, 20, 0) 70%), linear-gradient(180deg, rgba(8, 11, 20, 0) 50%, rgba(8, 11, 20, .8) 100%); }
-.aw-card-logo { position: absolute; top: 14px; left: 16px; height: 64px; max-width: 46%; object-fit: contain; object-position: left top; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .6)); pointer-events: none; }
-.aw-card-foot { position: absolute; left: 18px; bottom: 14px; pointer-events: none; }
-.aw-card-foot h3 { font-size: 19px; }
-.aw-card-foot .state { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--dim); margin-top: 3px; }
-.aw-hero-content { position: absolute; left: 20px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
-.aw-hero-logo { height: 58px; max-width: 170px; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .7)); }
-.aw-hero-btns { display: flex; gap: 8px; }
-.aw-fake-play { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 9px; background: linear-gradient(180deg, #4be3a4, #20b978); color: #03261a; font-size: 13px; font-weight: 600; }
-.aw-fake-gear { display: inline-grid; place-items: center; width: 32px; border-radius: 9px; background: rgba(10, 13, 22, .45); border: 1px solid var(--line-2); }
-.aw-fake-play .ico, .aw-fake-gear .ico { width: 14px; height: 14px; }
-.aw-hint, .aw-wait { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(8, 11, 20, .72); border: 1px solid rgba(255, 255, 255, .22); font-size: 13px; color: #fff; white-space: nowrap; backdrop-filter: blur(6px); pointer-events: none; transition: opacity .2s; }
-.aw-hint .ico { width: 16px; height: 16px; }
-.aw-card.dragging .aw-hint, .aw-hero.dragging .aw-hint { opacity: 0; }
-.aw-also { display: flex; flex-direction: column; gap: 8px; }
-.aw-also-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin-top: 6px; }
-.aw-also-label:first-child { margin-top: 0; }
-.aw-side { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 10px; background: rgba(255, 255, 255, .06); font-size: 13px; min-width: 0; }
-.aw-side .side-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.aw-side .dot { margin-left: auto; flex: none; }
-.aw-pick { width: 120px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background-size: cover; border: 2px solid rgba(255, 255, 255, .5); box-shadow: 0 8px 22px rgba(0, 0, 0, .5); }
-.aw-pick img, .aw-side .side-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.side-art.side-icon { width: 30px; aspect-ratio: 1; border-radius: 7px; margin: 0 7px; }
-.aw-home { position: relative; aspect-ratio: 16 / 8; border-radius: 10px; overflow: hidden; isolation: isolate; background-size: cover; border: 1px solid var(--line-2); }
-.aw-home > img.aw-shown { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.aw-home-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(8, 11, 20, .8), rgba(8, 11, 20, 0) 70%); }
-.aw-home-logo { position: absolute; left: 10px; bottom: 10px; height: 30px; max-width: 90px; object-fit: contain; object-position: left bottom; }
-.aw-also-note { margin-top: 2px; line-height: 1.4; }
-.aw-src { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
-.aw-src-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
-.aw-label { font-size: 13px; font-weight: 600; }
-.aw-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(100px, 152px); gap: 10px; overflow-x: auto; padding: 4px 4px 8px; margin: -4px -4px 0; }
-.aw-thumb { position: relative; aspect-ratio: 16 / 9; padding: 0; border-radius: 10px; overflow: hidden; border: 2px solid transparent; background: rgba(255, 255, 255, .04); cursor: pointer; outline: 1px solid var(--line); outline-offset: -1px; transition: border-color .15s; }
-.aw-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .72; transition: opacity .15s; }
-.aw-thumb:hover:not(:disabled) img, .aw-thumb.on img { opacity: 1; }
-.aw-thumb.on { border-color: var(--accent-2); outline: none; box-shadow: 0 0 0 3px rgba(79, 140, 255, .28); }
+/* Artwork editor. Only the middle scrolls, leaving the tabs and actions in reach. */
+.art-modal { container-type: size; padding-top: 34px; grid-template: minmax(0,1fr) / minmax(0,1fr); }
+.modal-box.aw-box {
+  --g: clamp(18px, 2.2vw, 32px);
+  width: min(992px, 94%); max-height: 94%; padding: 0; border-radius: 14px;
+  background: #131821; display: grid; grid-template-rows: auto minmax(0,1fr) auto;
+}
+.art-modal.drop .aw-box { outline: 2px solid var(--accent-2); }
+.aw-head, .aw-head h2, .aw-seg, .aw-actions, .aw-check, .aw-src, .aw-list, .aw-film, .aw-side, .aw-status span, .aw-icon-stage, .aw-desk { display: flex; align-items: center; gap: 12px; }
+.aw-head { justify-content: space-between; border-bottom: 1px solid var(--line); padding: 0 var(--g); }
+.aw-head h2 { min-width: 0; margin: 0; font-size: 18px; }
+.aw-of { font-size: 14px; font-weight: 400; color: var(--dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.aw-seg { gap: 22px; }
+.aw-seg button { padding: 20px 0; color: var(--dim); border-bottom: 2px solid transparent; }
+.aw-seg button[aria-selected=true] { color: white; border-color: var(--accent); }
+.aw-seg button:focus-visible { outline-offset: -1px; }
+.aw-scroll { padding: 20px var(--g) 17px; overflow: auto; scrollbar-width: thin; }
+.aw-stage { display: grid; grid-template-columns: minmax(0, 1fr) 27%; gap: var(--g); }
+.aw-main, .aw-also { min-width: 0; }
+.aw-also { border-left: 1px solid var(--line); padding-left: var(--g); }
+.aw-label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--dim); font-weight: 700; margin-bottom: 9px; }
+.aw-label:not(:first-child) { margin-top: 20px; }
+.aw-frame { border-radius: 7px; position: relative; isolation: isolate; overflow: hidden; container-type: inline-size; }
+.aw-frame > img:first-child:not(.cover-logo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.aw-frame.movable { touch-action: none; cursor: grab; }
+.aw-frame.dragging { cursor: grabbing; }
+.aw-frame.movable:hover, .aw-frame.dragging { outline: 1px solid var(--accent-2); outline-offset: 2px; }
+.aw-card, .aw-list-art { aspect-ratio: 16/9; }
+.aw-card::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+.aw-card .card-top { inset: 0; }
+.aw-card .wordmark { --wm: 13cqw; }
+.aw-stage .cover-link { aspect-ratio: .78; width: min(74%, 154px); }
+.aw-stage.logo .cover-link { width: min(63%, 132px); }
+.aw-list-art { flex: none; width: 44%; }
+.aw-list b, .aw-side .side-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.aw-hero { aspect-ratio: var(--aw-ratio, 3); }
+.aw-banner-logo { position: absolute; left: 4%; bottom: 34%; width: 26%; height: 44%; display: flex; align-items: end; }
+.aw-banner-logo img { object-fit: contain; width: 100%; height: 100%; object-position: left bottom; filter: drop-shadow(0 4px 10px #0008); }
+.aw-banner-logo .page-title { --wm: 6cqw; max-width: 165%; }
+.aw-film { gap: 6px; }
+.aw-film .aw-list-art { width: calc((100% - 12px) / 3); border-radius: 4px; }
+.aw-film .aw-list-art:first-child { outline: 1px solid var(--accent-2); outline-offset: 1px; }
+.aw-news { aspect-ratio: var(--aw-news-ratio, 2.25); }
+.aw-status { display: grid; min-height: 40px; align-items: center; font-size: 12px; color: var(--accent-2); }
+.aw-status span { gap: 7px; }
+.aw-status:empty { min-height: 16px; }
+.aw-status .ico { width: 15px; height: 15px; }
+.aw-problem { color: var(--bad); overflow-wrap: anywhere; }
+.aw-src { border-top: 1px solid var(--line); padding: 11px 0 4px; gap: 20px; justify-content: space-between; }
+.aw-strip { position: relative; display: flex; padding: 4px; margin-left: -4px; gap: 10px; overflow-x: auto; scrollbar-width: thin; }
+.aw-thumb {
+  padding: 0; position: relative; flex: none; width: clamp(104px, 10vw, 132px); aspect-ratio: 16/9; overflow: hidden; border-radius: 6px;
+  background: var(--surface-2); cursor: pointer; border: 0; opacity: .7; display: grid; place-items: center;
+}
+.aw-thumb:hover, .aw-thumb[aria-pressed=true], .aw-thumb:focus-visible { opacity: 1; }
+.aw-thumb[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 2px; }
 .aw-thumb:disabled { cursor: default; }
-.aw-badge { position: absolute; left: 6px; top: 6px; padding: 2px 7px; border-radius: 6px; background: rgba(8, 11, 20, .78); font-size: 10.5px; color: var(--text); }
-.aw-own { border: 2px dashed var(--line-2); outline: none; display: grid; place-items: center; color: var(--text); font: inherit; }
-.aw-own:hover:not(:disabled) { border-color: var(--accent-2); }
-.aw-own-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
-.aw-own-label .ico { width: 15px; height: 15px; }
-.aw-problem { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 13px; color: var(--bad); }
-.aw-problem .ico { width: 16px; height: 16px; flex: none; margin-top: 1px; }
-.aw-actions { align-items: center; margin-top: 18px; flex-wrap: wrap; }
+.aw-thumb img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.aw-icon-thumb .aw-badge { font-size: 9px; padding: 1px 3px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.aw-badge { position: absolute; left: 4px; bottom: 4px; padding: 2px 6px; border-radius: 4px; background: #080b14d9; font: 600 10px DM; color: white; }
+.aw-logo-thumb img { object-fit: contain; padding: 4px 8px 18px; }
+.aw-logo-thumb .wordmark { --wm: 20px; margin-bottom: 16px; }
+.aw-icon-thumb { width: clamp(66px, 6vw, 82px); aspect-ratio: 1; }
+.aw-icon-thumb:has(.aw-badge) img { object-fit: contain; padding: 5px 6px 18px; }
+.aw-own { flex: none; }
+.aw-actions { margin: 0; padding: 14px var(--g); border-top: 1px solid var(--line); }
+.aw-actions .btn:first-child { padding-left: 0; }
+.aw-actions .btn.primary { min-width: 108px; }
 .aw-gap { flex: 1; }
-.aw-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--dim); margin-left: 6px; cursor: pointer; }
+.aw-check { font-size: 13px; color: var(--dim); gap: 7px; cursor: pointer; }
 .aw-check input { width: 16px; height: 16px; accent-color: var(--accent); }
-/* The icon tab: the icon big (it is framed there) and at the sizes Windows uses */
-.aw-icon-stage { display: flex; align-items: center; gap: 34px; padding: 26px 30px; border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(120% 140% at 0% 0%, rgba(79, 140, 255, .1), transparent 60%), rgba(255, 255, 255, .025); aspect-ratio: 16 / 9; }
-.aw-icon-big { position: relative; flex: none; height: 100%; aspect-ratio: 1; border-radius: 22%; overflow: hidden; isolation: isolate; background-size: cover; border: 1px solid var(--line-2); box-shadow: 0 14px 34px rgba(0, 0, 0, .45); user-select: none; touch-action: none; }
-.aw-icon-big.movable { cursor: grab; }
-.aw-icon-big.dragging { cursor: grabbing; }
-.aw-icon-big > img.aw-shown { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
-.aw-icon-big.dragging .aw-hint { opacity: 0; }
-.aw-icon-sizes { display: flex; flex-direction: column; gap: 14px; }
-.aw-icon-row { display: flex; align-items: flex-end; gap: 18px; }
-.aw-icon-s { flex: none; overflow: hidden; background-size: cover; box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
-.aw-icon-s img, .aw-desk-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.aw-icon-s.s64 { width: 64px; height: 64px; border-radius: 14px; }
-.aw-icon-s.s48 { width: 48px; height: 48px; border-radius: 10px; }
-.aw-icon-s.s32 { width: 32px; height: 32px; border-radius: 7px; }
-.aw-icon-s.s16 { width: 16px; height: 16px; border-radius: 3px; }
-.aw-desk { display: flex; padding: 14px 0 10px 14px; border-radius: 10px; border: 1px solid var(--line-2); background: radial-gradient(90% 120% at 85% 110%, #2f6be0 0%, rgba(47, 107, 224, 0) 60%), radial-gradient(70% 90% at 100% 0%, #6aa2ff 0%, rgba(106, 162, 255, 0) 55%), linear-gradient(160deg, #0d2a6b, #071534); }
-.aw-desk-item { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 82px; padding: 6px 4px; border-radius: 4px; background: rgba(255, 255, 255, .14); outline: 1px solid rgba(255, 255, 255, .28); }
-.aw-desk-icon { position: relative; width: 48px; height: 48px; border-radius: 10px; overflow: visible; background-size: cover; }
-.aw-desk-icon img { border-radius: 10px; }
-.aw-desk-arrow { position: absolute; left: -2px; bottom: -2px; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 3px; background: #fff; color: #1d5fd6; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
-.aw-desk-arrow svg { width: 13px; height: 13px; stroke-width: 2.6; }
-.aw-desk-name { font-family: "Segoe UI", var(--font, sans-serif); font-size: 12px; line-height: 1.25; text-align: center; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); word-break: break-word; }
-.aw-icon-thumb { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a2140, #0d1120); }
-.aw-icon-thumb img { width: auto !important; height: 70% !important; aspect-ratio: 1; border-radius: 22%; object-fit: cover; margin-top: 6px; }
-/* An icon with see-through parts: as it is, with nothing behind it */
+.aw-icon-stage { justify-content: space-evenly; min-height: 240px; background: linear-gradient(145deg,#1b253b,#10141b); border-radius: 8px; }
+.aw-icon-big { flex: none; width: min(35%, 192px); aspect-ratio: 1; border-radius: 22%; }
+.aw-icon-row { display: flex; align-items: flex-end; gap: 14px; }
+.aw-icon-s { width: var(--size); height: var(--size); overflow: hidden; border-radius: 22%; }
+.aw-icon-s.s64 { --size: 64px; }
+.aw-icon-s.s48 { --size: 48px; }
+.aw-icon-s.s32 { --size: 32px; }
+.aw-icon-s.s16 { --size: 16px; }
+.aw-icon-s img, .aw-desk-icon img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.aw-desk { background: linear-gradient(125deg,#153674,#1c5ac5); border-radius: 7px; padding: 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.aw-desk-icon { position: relative; flex: none; width: 44px; height: 44px; border-radius: 22%; }
+.aw-desk-arrow { position: absolute; left: -2px; bottom: -2px; display: grid; place-items: center; border-radius: 3px; background: white; color: #1d5fd6; }
+.aw-desk-arrow .ico { width: 14px; height: 14px; }
 .side-art.side-icon.clear, .aw-icon-big.clear, .aw-icon-s.clear, .aw-desk-icon.clear { background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
-.side-icon.clear img, .aw-icon-big.clear > img.aw-shown, .aw-icon-s.clear img, .aw-desk-icon.clear img { object-fit: contain; border-radius: 0; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45)); }
-.aw-icon-thumb.clear img { border-radius: 0; object-fit: contain; }
-@media (max-width: 1000px) { .aw-stage { grid-template-columns: 1fr; } .aw-also { display: none; } }
+.side-icon.clear img, .aw-frame.clear > img:first-child:not(.cover-logo), .aw-icon-s.clear img, .aw-desk-icon.clear img { object-fit: contain; border-radius: 0; filter: drop-shadow(0 2px 6px #0007); }
+@container (max-height: 760px) {
+  .modal-box.aw-box { width: min(880px, 94%); }
+  .aw-seg button { padding-block: 13px; }
+  .aw-scroll { padding-block: 12px; }
+  .aw-actions { padding-block: 10px; }
+  .aw-stage .cover-link { width: 106px; }
+  .aw-stage.logo .cover-link { width: 75px; }
+  .aw-stage .aw-label:not(:first-child) { margin-top: 12px; }
+  .aw-icon-stage { min-height: 195px; }
+  .aw-thumb { width: 106px; }
+  .aw-icon-thumb { width: 60px; }
+}
+@container (max-height: 650px) {
+  .modal-box.aw-box { width: min(94%, clamp(700px, 125cqh, 820px)); --g: 18px; }
+  .aw-stage { grid-template-columns: minmax(0,1fr) 30%; }
+  .aw-check { font-size: 12px; }
+  .aw-status { min-height: 30px; }
+  .aw-src { padding-block: 6px 2px; }
+  .aw-actions { gap: 8px; }
+  .aw-actions .btn { padding-block: 8px; }
+  .aw-scroll { padding-block: 10px; }
+  .aw-icon-row { gap: 8px; }
+  .aw-icon-big { width: 34%; }
+  .aw-icon-stage { min-height: 180px; }
+  .aw-stage .cover-link { width: 94px; }
+  .aw-thumb { width: 94px; }
+  .aw-icon-thumb { width: 62px; }
+}
 
 /* ---------------------------------------------------------------- a game's name as its title
    In place of its logo: condensed capitals in a light gradient, a short accent
@@ -777,22 +795,9 @@ main { isolation: isolate; }
 .card-title { --wm: 46px; max-width: 64%; }
 .card.titled .card-foot h3 { display: none; }
 .ann-title { --wm: 36px; position: absolute; z-index: 1; right: 22px; bottom: 18px; max-width: 60%; align-items: flex-end; text-align: right; }
-.aw-card-logo-text { --wm: 38px; position: absolute; top: 14px; left: 16px; max-width: 62%; }
-.aw-hero-logo-text { --wm: 42px; max-width: 260px; }
-.aw-home-logo-text { --wm: 20px; position: absolute; left: 10px; bottom: 10px; max-width: 70%; }
 .check { display: flex; align-items: center; gap: 9px; font-size: 13.5px; cursor: pointer; }
 .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 .rename-text { margin-top: 14px; }
-/* The logo tab: logos lie whole on a dark tile, the name as a small title */
-.aw-logo-thumb { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a2140, #0d1120); }
-.aw-logo-thumb img { object-fit: contain !important; padding: 30px 14px 10px; }
-.aw-logo-thumb .aw-thumb-title { margin-top: 18px; }
-.aw-thumb-title { --wm: 26px; max-width: 86%; filter: none; }
-.aw-thumb-title::after { margin-top: 3px; }
-.aw-lib { aspect-ratio: 16 / 9; }
-.aw-lib-logo { position: absolute; top: 10px; left: 10px; height: 34px; max-width: 55%; object-fit: contain; object-position: left top; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .6)); }
-.aw-lib-logo-text { --wm: 24px; position: absolute; top: 10px; left: 10px; max-width: 70%; }
-
 /* ---------------------------------------------------------------- coming soon */
 /* Projects on the way: their pictures greyed out, with a quiet "Coming soon"
    where the others have Play */

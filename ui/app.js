@@ -87,19 +87,16 @@ const STR = {
     rename_text: 'Show this name instead of the logo',
     m_text_title: 'Show name instead of logo', m_logo: 'Show logo instead of name',
     m_artwork: 'Change artwork…', art_title: 'Artwork', art_save: 'Save', art_saved: 'Artwork saved.',
-    art_cover: 'Cover', art_cover_sub: 'Library, Home strip', art_bg: 'Background', art_bg_sub: 'Game page, Home',
-    art_drag: 'Drag to choose what shows', art_preparing: 'Preparing the picture…',
-    art_side: 'Sidebar', art_strip: 'Home strip', art_home: 'Home', art_blur: 'Also far behind the whole window, blurred, while this game is open.',
-    art_pick: 'Pick a picture', art_pick_hint: 'One of the game\'s screenshots, or any JPG, PNG or WebP from your PC. You can also drop one here.',
-    art_default: 'Default', art_yours: 'Your picture', art_from_pc: 'From your PC…', art_files: 'Pictures',
-    art_same_cover: 'Use it for the background too', art_same_bg: 'Same as the cover', art_reset: 'Back to default',
-    art_logo: 'Logo', art_logo_sub: 'Instead of the name', art_logo_pick: 'Pick a logo',
-    art_logo_hint: 'A PNG with a see-through background looks best. Pick one from your PC, or drop it here.',
-    art_logo_name: 'The name', art_card: 'Library', art_yours_logo: 'Your logo',
-    art_icon: 'Icon', art_icon_sub: 'Sidebar, desktop shortcut', art_icon_pick: 'Pick an icon',
-    art_icon_hint: 'A screenshot, or any JPG, PNG, WebP or ICO from your PC. A square picture fits best. You can also drop one here.',
-    art_icon_game: 'Game icon', art_yours_icon: 'Your icon', art_desk: 'Desktop shortcut', art_sizes: 'Small sizes',
-    art_desk_note: 'The shortcut on your desktop changes too. The game\'s own window keeps its icon.',
+    art_cover: 'Cover', art_bg: 'Background', art_logo: 'Logo', art_icon: 'Icon',
+    art_drag: 'Drag a preview to adjust the crop', art_preparing: 'Preparing the picture…',
+    art_side: 'Sidebar', art_game: 'Game page', art_film: 'Filmstrip',
+    art_pick: 'Choose an image', art_pick_hint: 'Pick a screenshot or drop a JPG, PNG or WebP here.',
+    art_default: 'Default', art_yours: 'Your image', art_from_pc: 'From your PC…', art_files: 'Pictures',
+    art_same_cover: 'Use as background too', art_same_bg: 'Same as the cover', art_reset: 'Restore default',
+    art_logo_pick: 'Choose a logo', art_logo_hint: 'Drop a logo here. A transparent PNG works best.',
+    art_icon_pick: 'Choose an icon', art_icon_hint: 'Pick a screenshot or drop a JPG, PNG, WebP or ICO here.',
+    art_desk: 'Desktop shortcut', art_sizes: 'Small sizes',
+    art_desk_note: 'The shortcut changes too. The game window keeps its own icon.',
     installed_title: 'All installed!', installed_body: 'You have just built {name} on your own PC, and it is ready to play. Press Play whenever you want.',
     installed_ask: 'Do you also want a shortcut on your desktop?', shortcut_yes: 'Yes, add it', shortcut_no: 'No, thanks', do_github: 'View on GitHub', do_existing: 'Use a folder I already have',
     details: 'Details', folder: 'Folder', your_file: 'Your file', source: 'Source',
@@ -401,19 +398,16 @@ const STR = {
     rename_text: 'Mostrar este nombre en vez del logo',
     m_text_title: 'Mostrar el nombre en vez del logo', m_logo: 'Mostrar el logo en vez del nombre',
     m_artwork: 'Cambiar imágenes…', art_title: 'Imágenes', art_save: 'Guardar', art_saved: 'Imágenes guardadas.',
-    art_cover: 'Portada', art_cover_sub: 'Biblioteca, tira de Inicio', art_bg: 'Fondo', art_bg_sub: 'Ficha del juego, Inicio',
-    art_drag: 'Arrastra para elegir qué se ve', art_preparing: 'Preparando la imagen…',
-    art_side: 'Barra lateral', art_strip: 'Tira de Inicio', art_home: 'Inicio', art_blur: 'También detrás de toda la ventana, difuminada, mientras este juego está abierto.',
-    art_pick: 'Elige una imagen', art_pick_hint: 'Una captura del juego, o cualquier JPG, PNG o WebP de tu PC. También puedes soltarla aquí.',
+    art_cover: 'Portada', art_bg: 'Fondo', art_logo: 'Logo', art_icon: 'Icono',
+    art_drag: 'Arrastra una vista previa para ajustar el encuadre', art_preparing: 'Preparando la imagen…',
+    art_side: 'Barra lateral', art_game: 'Ficha del juego', art_film: 'Miniaturas',
+    art_pick: 'Elegir imagen', art_pick_hint: 'Elige una captura o suelta aquí un JPG, PNG o WebP.',
     art_default: 'De serie', art_yours: 'Tu imagen', art_from_pc: 'Desde tu PC…', art_files: 'Imágenes',
-    art_same_cover: 'Usarla también de fondo', art_same_bg: 'La misma que la portada', art_reset: 'Volver a la de serie',
-    art_logo: 'Logo', art_logo_sub: 'En vez del nombre', art_logo_pick: 'Elige un logo',
-    art_logo_hint: 'Queda mejor un PNG con el fondo transparente. Elígelo desde tu PC o suéltalo aquí.',
-    art_logo_name: 'El nombre', art_card: 'Biblioteca', art_yours_logo: 'Tu logo',
-    art_icon: 'Icono', art_icon_sub: 'Barra lateral, acceso directo', art_icon_pick: 'Elige un icono',
-    art_icon_hint: 'Una captura, o cualquier JPG, PNG, WebP o ICO de tu PC. Queda mejor una imagen cuadrada. También puedes soltarla aquí.',
-    art_icon_game: 'Icono del juego', art_yours_icon: 'Tu icono', art_desk: 'Acceso directo', art_sizes: 'En pequeño',
-    art_desk_note: 'El acceso directo del escritorio también cambia. La ventana del juego mantiene su icono.',
+    art_same_cover: 'Usar también como fondo', art_same_bg: 'Igual que la portada', art_reset: 'Restaurar original',
+    art_logo_pick: 'Elegir logo', art_logo_hint: 'Suelta aquí el logo. Queda mejor un PNG transparente.',
+    art_icon_pick: 'Elegir icono', art_icon_hint: 'Elige una captura o suelta aquí un JPG, PNG, WebP o ICO.',
+    art_desk: 'Acceso directo', art_sizes: 'Tamaños pequeños',
+    art_desk_note: 'El acceso directo también cambia. La ventana del juego conserva su icono.',
     installed_title: '¡Todo instalado!', installed_body: 'Acabas de montar {name} en tu propio PC, y ya está listo para jugar. Pulsa Jugar cuando quieras.',
     installed_ask: '¿Quieres también un acceso directo en el escritorio?', shortcut_yes: 'Sí, añádelo', shortcut_no: 'No, gracias', do_github: 'Ver en GitHub', do_existing: 'Usar una carpeta que ya tengo',
     details: 'Detalles', folder: 'Carpeta', your_file: 'Tu archivo', source: 'Código',
@@ -1083,9 +1077,15 @@ function artwork(p) {
   let tab = 'cover';
   let working = false;
   let problem = null;
-  const box = el('div', { class: 'modal art-modal', role: 'dialog', 'aria-modal': 'true' });
+  const box = el('div', { class: 'modal art-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'aw-title' });
+  const hero = $('p-hero');
+  const resize = new ResizeObserver(() => {
+    if (hero.clientHeight) box.style.setProperty('--aw-ratio', hero.clientWidth / hero.clientHeight);
+    checkFrames();
+  });
+  resize.observe(hero);
 
-  // What a tab shows now: null is the project's own picture (the hero)
+  // A null draft uses the game's built-in artwork.
   const shown = (kind) => (kind === 'background' && linked ? draft.cover : draft[kind]);
   const set = (kind, art) => {
     if (kind === 'background' && linked) { linked = false; }
@@ -1112,14 +1112,27 @@ function artwork(p) {
     prepare({ path }, (art) => { set(kind, art); own[kind] = copy(art); });
   };
   const choose = async () => {
-    const path = await T.dialog.open({ directory: false, multiple: false, title: t('art_pick'), filters: [{ name: t('art_files'), extensions: ART_EXTENSIONS }] });
-    if (path) pickFile(path);
+    if (working) return;
+    working = true;
+    const title = t(tab === 'logo' ? 'art_logo_pick' : tab === 'icon' ? 'art_icon_pick' : 'art_pick');
+    try {
+      const path = await T.dialog.open({ directory: false, multiple: false, title,
+        filters: [{ name: t('art_files'), extensions: ART_EXTENSIONS }] });
+      working = false;
+      if (path) pickFile(path);
+    } catch (e) {
+      working = false; problem = String(e); draw();
+    }
   };
   const close = (saved) => {
+    if (working && !saved) return;
+    resize.disconnect();
     closeAsk = null; artDrop = null; box.remove();
+    manageButton.focus({ preventScroll: true });
     if (!saved) call('discard_art');
   };
   const save = async () => {
+    if (working) return;
     const strip = (a) => (a ? { file: a.file, focus: a.focus, clear: !!a.clear } : null);
     const cover = strip(draft.cover);
     const background = linked ? cover : strip(draft.background);
@@ -1128,6 +1141,7 @@ function artwork(p) {
     working = true; draw();
     try {
       snap = await invoke('set_project_art', { id: p.id, cover, background, logo, icon });
+      if (!same(background, p.background)) heroSlide = 0;
       close(true);
       render();
       toast(t('art_saved'), true);
@@ -1136,184 +1150,191 @@ function artwork(p) {
     }
   };
 
-  // Dragging the picture moves the part of it in sight. The frame shows it
-  // filling it (cover), so it can only move the way it overflows: a picture
-  // of the frame's own shape does not move at all.
-  const overflow = (frame, img) => {
-    if (!img.naturalWidth) return [0, 0];
-    const r = frame.getBoundingClientRect();
+  // One focus is shared across previews, including the narrow Home cover.
+  // A default screenshot only needs a local copy if its focus actually changes.
+  const heroIndex = p.hero ? p.screens.indexOf(p.hero) : -1;
+  function overflow(img) {
+    if (!img.naturalWidth || getComputedStyle(img).objectFit !== 'cover') return [0, 0];
+    const r = img.getBoundingClientRect();
     const scale = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight);
     return [img.naturalWidth * scale - r.width, img.naturalHeight * scale - r.height];
-  };
-  function dragFocus(frame, img, e) {
-    if (tab === 'logo') return;
-    const a = shown(tab);
-    const over = overflow(frame, img);
-    if (!a || working || !over.some((v) => v > 2)) return;
+  }
+  function checkFrames() {
+    // Home shows a single news image at its natural ratio up to 24vh.
+    const news = box.querySelector('.aw-news img');
+    if (news?.naturalHeight) {
+      const width = hero.clientWidth * 0.51 - 2 * parseFloat(getComputedStyle(hero).paddingLeft);
+      const ratio = Math.max(news.naturalWidth / news.naturalHeight, width / (innerHeight * 0.24));
+      news.parentElement.style.setProperty('--aw-news-ratio', ratio);
+    }
+    let any = false;
+    for (const frame of box.querySelectorAll('.aw-frame')) {
+      const image = frame.querySelector('.aw-focus');
+      const movable = !!image && !working && overflow(image).some((v) => v > 2);
+      frame.classList.toggle('movable', movable);
+      any ||= movable;
+    }
+    const hint = box.querySelector('.aw-hint');
+    if (hint) hint.hidden = !any;
+  }
+  function dragFocus(e) {
+    const frame = e.target.closest('.aw-frame.movable');
+    if (!frame || working || e.button !== 0 || !e.isPrimary) return;
+    const over = overflow(frame.querySelector('.aw-focus'));
+    const kind = tab === 'background' && linked ? 'cover' : tab;
+    const start = draft[kind]?.focus || [50, 50];
+    let focus = start;
     e.preventDefault();
     frame.setPointerCapture(e.pointerId);
-    const start = [e.clientX, e.clientY, ...a.focus];
     frame.classList.add('dragging');
     const move = (ev) => {
-      const d = [ev.clientX - start[0], ev.clientY - start[1]];
-      a.focus = [0, 1].map((i) => (over[i] > 1 ? Math.round(Math.min(100, Math.max(0, start[2 + i] - (d[i] / over[i]) * 100))) : a.focus[i]));
-      const pos = `${a.focus[0]}% ${a.focus[1]}%`;
-      box.querySelectorAll('.aw-shown').forEach((n) => { n.style.objectPosition = pos; });
+      const d = [ev.clientX - e.clientX, ev.clientY - e.clientY];
+      focus = start.map((v, i) => over[i] > 2 ? Math.round(Math.min(100, Math.max(0, v - d[i] * 100 / over[i]))) : v);
+      for (const img of box.querySelectorAll('.aw-focus')) img.style.objectPosition = focus[0] + '% ' + focus[1] + '%';
     };
     const up = () => {
       frame.classList.remove('dragging');
       frame.removeEventListener('pointermove', move);
-      frame.removeEventListener('pointerup', up);
-      frame.removeEventListener('pointercancel', up);
+      if (!frame.isConnected || focus.every((v, i) => v === start[i])) return;
+      if (draft[kind]) draft[kind].focus = focus;
+      else prepare({ screen: heroIndex }, (art) => set(kind, { ...art, screen: heroIndex, focus }));
     };
     frame.addEventListener('pointermove', move);
-    frame.addEventListener('pointerup', up);
-    frame.addEventListener('pointercancel', up);
+    frame.addEventListener('lostpointercapture', up, { once: true });
   }
+  box.addEventListener('pointerdown', dragFocus);
 
   function draw() {
-    // On the logo tab, the logo is shown over the background
-    const a = shown(tab === 'logo' ? 'background' : tab);
-    const src = a ? artUrl(a.file) : tab === 'icon' && p.hub_icon ? p.hub_icon : p.hero;
-    const pos = a ? `${a.focus[0]}% ${a.focus[1]}%` : '';
-    const img = (cls) => {
-      const n = el('img', { src: src || '', alt: '', class: 'aw-shown ' + (cls || ''), draggable: 'false' });
-      n.style.objectPosition = pos;
-      if (!src) n.hidden = true;
-      return n;
+    const logoTab = tab === 'logo', iconTab = tab === 'icon';
+    const a = shown(tab);
+    const pv = { ...p, cover: draft.cover, background: shown('background'), icon: draft.icon, logo_art: draft.logo,
+      text_title: draft.logo && draft.logo.file !== p.logo_art?.file ? false : p.text_title };
+    const image = (kind) => {
+      const img = kind === 'icon' ? iconPicture(pv) : artPicture(pv, kind);
+      if (img && kind === tab && (a || (!iconTab && heroIndex >= 0))) {
+        img.classList.add('aw-focus');
+        img.addEventListener('load', checkFrames);
+      }
+      return img;
     };
-    // The previews show the logo being picked (a new one is shown, not the name)
-    const pv = { ...p, logo_art: draft.logo, text_title: draft.logo && !same(draft.logo, p.logo_art) ? false : p.text_title };
-    const logo = (cls) => gameMark(pv, cls, cls + '-text');
-    const main = img('aw-img');
-    const hint = a && tab !== 'logo' && !working ? el('span', { class: 'aw-hint' }, icon('move'), t('art_drag')) : null;
-    if (hint) hint.hidden = true;
-    const wait = working ? el('span', { class: 'aw-wait' }, el('span', { class: 'spinner' }), t('art_preparing')) : null;
-    let stage, also, frame;
-    if (tab === 'icon') {
-      // Big, where it can be framed, and at the sizes Windows draws it
-      // A see-through icon gets nothing behind it, and keeps its corners
-      const clear = iconClear(p, a);
-      const under = (cls) => (clear ? { class: cls + ' clear' } : { class: cls, style: `background-image:${gradient(p)}` });
-      frame = el('div', under('aw-icon-big'), main, hint, wait);
-      stage = el('div', { class: 'aw-icon-stage' }, frame,
-        el('div', { class: 'aw-icon-sizes' }, el('div', { class: 'aw-also-label' }, t('art_sizes')),
-          el('div', { class: 'aw-icon-row' }, ...[64, 48, 32, 16].map((n) => el('span', under(`aw-icon-s s${n}`), img())))));
-      also = [
-        el('div', { class: 'aw-also-label' }, t('art_side')),
-        el('div', { class: 'aw-side' }, el('span', under('side-art side-icon'), img()), el('span', { class: 'side-name' }, shortName(p)), el('span', { class: 'dot ' + p.state })),
-        el('div', { class: 'aw-also-label' }, t('art_desk')),
-        el('div', { class: 'aw-desk' }, el('span', { class: 'aw-desk-item' },
-          el('span', under('aw-desk-icon'), img(), el('span', { class: 'aw-desk-arrow' }, icon('shortcut'))),
-          el('span', { class: 'aw-desk-name' }, p.name))),
-        el('p', { class: 'dim small aw-also-note' }, t('art_desk_note')),
-      ];
-    } else if (tab === 'cover') {
-      stage = el('div', { class: 'aw-card', style: `background-image:${gradient(p)}` }, main, el('span', { class: 'aw-card-shade' }),
-        logo('aw-card-logo'),
-        el('div', { class: 'aw-card-foot' }, showsLogo(pv) ? el('h3', {}, p.name) : null, el('div', { class: 'state' }, ...stateLine(p))), hint, wait);
-      // The sidebar shows the cover only for a game with no icon at all
-      also = [
-        p.hub_icon || draft.icon ? null : el('div', { class: 'aw-also-label' }, t('art_side')),
-        p.hub_icon || draft.icon ? null : el('div', { class: 'aw-side' }, el('span', { class: 'side-art', style: `background-image:${gradient(p)}` }, img()), el('span', { class: 'side-name' }, shortName(p)), el('span', { class: 'dot ' + p.state })),
-        el('div', { class: 'aw-also-label' }, t('art_strip')),
-        el('div', { class: 'aw-pick', style: `background-image:${gradient(p)}` }, img()),
-      ];
-    } else if (tab === 'logo') {
-      const cover = shown('cover');
-      const coverImg = el('img', { src: cover ? artUrl(cover.file) : p.hero || '', alt: '', class: 'aw-shown', draggable: 'false' });
-      if (cover) coverImg.style.objectPosition = `${cover.focus[0]}% ${cover.focus[1]}%`;
-      stage = el('div', { class: 'aw-hero', style: `background-image:${gradient(p)}` }, main, el('span', { class: 'aw-hero-shade' }),
-        el('div', { class: 'aw-hero-content' }, logo('aw-hero-logo'),
-          el('div', { class: 'aw-hero-btns' }, el('span', { class: 'aw-fake-play' }, icon('play'), t('do_play')), el('span', { class: 'aw-fake-gear' }, icon('gear')))),
-        wait);
-      also = [
-        el('div', { class: 'aw-also-label' }, t('art_card')),
-        el('div', { class: 'aw-home aw-lib', style: `background-image:${gradient(p)}` }, coverImg, el('span', { class: 'aw-home-shade' }), logo('aw-lib-logo')),
-      ];
+    const label = (key) => el('div', { class: 'aw-label' }, t(key));
+    const frame = (cls, ...parts) => el('div', { class: 'aw-frame ' + cls, style: 'background-image:' + gradient(p) }, ...parts);
+    const library = () => frame('aw-card', image('cover'),
+      el('div', { class: 'card-top' }, gameMark(pv, 'card-logo', 'card-title')));
+    const collection = () => frame('cover-link', image('cover'), gameMark(pv, 'cover-logo', 'cover-title'));
+    const banner = () => frame('aw-hero', image('background'), el('div', { class: 'hero-scrim' }),
+      el('div', { class: 'aw-banner-logo' }, gameMark(pv, '', 'page-title')));
+    const sidebar = () => el('div', { class: 'aw-side' },
+      el('span', { class: 'side-art side-icon' + (iconClear(pv) ? ' clear' : '') }, image('icon')),
+      el('span', { class: 'side-name' }, shortName(p)), el('span', { class: 'dot ' + p.state }));
+    let main, also;
+    if (tab === 'cover') {
+      main = [label('nav_library'), library()];
+      also = [label('home_collection'), collection(), label('list_mode'),
+        el('div', { class: 'aw-list' }, frame('aw-list-art', image('cover')), el('b', { title: libraryName(p) }, libraryName(p)))];
+    } else if (tab === 'background') {
+      main = [label('art_game'), banner()];
+      also = [label('art_film'), el('div', { class: 'aw-film' }, ...filmFrames(pv).slice(0, 3).map((src, i) =>
+        frame('aw-list-art', i === 0 && artSrc(pv, 'background') ? image('background') : picture(src)))),
+        label('home_news'), frame('aw-news', image('background'))];
+    } else if (logoTab) {
+      main = [label('nav_library'), library()];
+      also = [label('art_game'), banner(), label('home_collection'), collection()];
     } else {
-      stage = el('div', { class: 'aw-hero', style: `background-image:${gradient(p)}` }, main, el('span', { class: 'aw-hero-shade' }),
-        el('div', { class: 'aw-hero-content' }, logo('aw-hero-logo'),
-          el('div', { class: 'aw-hero-btns' }, el('span', { class: 'aw-fake-play' }, icon('play'), t('do_play')), el('span', { class: 'aw-fake-gear' }, icon('gear')))),
-        hint, wait);
-      also = [
-        el('div', { class: 'aw-also-label' }, t('art_home')),
-        el('div', { class: 'aw-home', style: `background-image:${gradient(p)}` }, img(), el('span', { class: 'aw-home-shade' }), logo('aw-home-logo')),
-        el('p', { class: 'dim small aw-also-note' }, t('art_blur')),
-      ];
+      const clear = iconClear(pv);
+      const under = (cls) => clear ? { class: cls + ' clear' } : { class: cls, style: 'background-image:' + gradient(p) };
+      main = [label('art_icon'), el('div', { class: 'aw-icon-stage' },
+        el('div', under('aw-frame aw-icon-big'), image('icon')),
+        el('div', { class: 'aw-icon-sizes' }, label('art_sizes'), el('div', { class: 'aw-icon-row' },
+          ...[64, 48, 32, 16].map((n) => el('span', under('aw-icon-s s' + n), image('icon'))))))];
+      also = [label('art_side'), sidebar(), label('art_desk'),
+        el('div', { class: 'aw-desk' }, el('div', under('aw-desk-icon'), image('icon'),
+          el('span', { class: 'aw-desk-arrow' }, icon('shortcut'))), el('span', {}, p.name)),
+        el('p', { class: 'dim small' }, t('art_desk_note'))];
     }
-    frame = frame || stage;
-    frame.addEventListener('pointerdown', (e) => dragFocus(frame, main, e));
-    // Once the picture is in, whether it can move in this frame
-    main.addEventListener('load', () => {
-      const movable = !!a && overflow(frame, main).some((v) => v > 2);
-      frame.classList.toggle('movable', movable);
-      if (hint) hint.hidden = !movable;
-    });
 
-    // The screenshots, the user's own picture (when there is one), and a
-    // button for another from their PC
-    const on = (thumb) => !working && thumb;
-    const logoTab = tab === 'logo';
-    const iconTab = tab === 'icon';
-    // The logo tab: the name (no logo), the user's own logo, one from the PC
-    const thumbs = logoTab ? [el('button', { class: 'aw-thumb aw-logo-thumb' + (on(!draft.logo) ? ' on' : ''), disabled: working, onclick: () => { draft.logo = null; problem = null; draw(); } },
-      titleText({ ...p, name: shortName(p) }, 'aw-thumb-title'), el('span', { class: 'aw-badge' }, t('art_logo_name')))] : p.screens.map((url, i) => {
-      const isDefault = !iconTab && url === p.hero;
-      const selected = isDefault ? !a : !!a && a.screen === i;
-      return el('button', { class: 'aw-thumb' + (iconTab ? ' aw-icon-thumb' : '') + (on(selected) ? ' on' : ''), disabled: working, title: isDefault ? t('art_default') : '', onclick: () => pickScreen(i) },
-        el('img', { src: url, alt: '', draggable: 'false' }),
-        isDefault ? el('span', { class: 'aw-badge' }, t('art_default')) : null);
+    const reset = () => { set(tab, null); problem = null; draw(); };
+    const thumb = (child, name, selected, action, badge = '') =>
+      el('button', { class: 'aw-thumb' + (iconTab ? ' aw-icon-thumb' : logoTab ? ' aw-logo-thumb' : ''),
+        'aria-pressed': String(selected), 'aria-label': name, title: name, disabled: working, onclick: action },
+        child, badge ? el('span', { class: 'aw-badge' }, badge) : null);
+    const thumbs = logoTab ? [] : p.screens.map((url, i) => {
+      const original = !iconTab && i === heroIndex;
+      const name = original ? t('art_default') : t('screenshots') + ' ' + (i + 1);
+      return thumb(picture(url), name, (original && !a) || a?.screen === i, () => pickScreen(i), original ? name : '');
     });
-    // The icon tab starts with the game's own icon
-    if (iconTab && p.hub_icon) {
-      thumbs.unshift(el('button', { class: 'aw-thumb aw-icon-thumb clear' + (on(!a) ? ' on' : ''), disabled: working, title: t('art_default'), onclick: () => { draft.icon = null; problem = null; draw(); } },
-        el('img', { src: p.hub_icon, alt: '', draggable: 'false' }), el('span', { class: 'aw-badge' }, t('art_icon_game'))));
+    if (iconTab || logoTab || heroIndex < 0) {
+      const original = logoTab ? gameMark({ ...p, logo_art: null }, '', 'aw-thumb-title')
+        : iconTab ? iconPicture({ ...pv, icon: null }) : p.hero ? picture(p.hero) : null;
+      thumbs.unshift(thumb(original, t('art_default'), !a, reset, t('art_default')));
     }
-    const mine = own[tab] || (tab === 'background' && linked ? own.cover : null);
-    if (mine) {
-      const current = shown(tab);
-      const selected = !!current && current.screen == null && current.file === mine.file;
-      thumbs.push(el('button', { class: 'aw-thumb' + (logoTab ? ' aw-logo-thumb' : iconTab ? ' aw-icon-thumb' + (mine.clear ? ' clear' : '') : '') + (on(selected) ? ' on' : ''), disabled: working, onclick: () => { set(tab, copy(mine)); problem = null; draw(); } },
-        el('img', { src: artUrl(mine.file), alt: '', draggable: 'false' }),
-        el('span', { class: 'aw-badge' }, t(logoTab ? 'art_yours_logo' : iconTab ? 'art_yours_icon' : 'art_yours'))));
-    }
-    thumbs.push(el('button', { class: 'aw-thumb aw-own', disabled: working, onclick: choose }, el('span', { class: 'aw-own-label' }, icon('folder'), t('art_from_pc'))));
+    const mine = tab === 'background' && linked ? own.cover : own[tab];
+    if (mine) thumbs.push(thumb(picture(artUrl(mine.file)), t('art_yours'), a?.screen == null && a?.file === mine.file,
+      () => { set(tab, copy(mine)); problem = null; draw(); }, t('art_yours')));
 
-    const check = el('input', { type: 'checkbox' });
-    check.checked = linked;
-    check.addEventListener('change', () => {
-      if (check.checked) linked = true; else { linked = false; draft.background = copy(draft.cover); }
+    const check = el('input', { type: 'checkbox', checked: linked, disabled: working });
+    check.onchange = () => {
+      linked = check.checked;
+      if (!linked) draft.background = copy(draft.cover);
       draw();
-    });
-    const tabButton = (kind, label, sub) => el('button', { class: tab === kind ? 'on' : '', role: 'tab', 'aria-selected': String(tab === kind), onclick: () => { tab = kind; problem = null; draw(); } },
-      label, el('small', {}, sub));
-    const custom = !!shown(tab);
-    const reset = () => {
-      if (tab === 'background') set('background', null); else draft[tab] = null;
-      problem = null; draw();
     };
+    const tabButton = (kind, key) => el('button', { class: 'plain', role: 'tab', 'aria-selected': String(tab === kind),
+      disabled: working, onclick: () => { tab = kind; problem = null; draw(); } }, t(key));
+    const active = box.contains(document.activeElement) ? document.activeElement : null;
+    const focusKey = active?.getAttribute('aria-label');
+    const scroll = box.querySelector('.aw-scroll')?.scrollTop || 0;
     box.replaceChildren(el('div', { class: 'modal-box aw-box' },
       el('div', { class: 'aw-head' },
-        el('h2', {}, t('art_title'), el('span', { class: 'aw-of' }, p.name)),
-        el('div', { class: 'aw-seg', role: 'tablist' }, tabButton('cover', t('art_cover'), t('art_cover_sub')), tabButton('background', t('art_bg'), t('art_bg_sub')), tabButton('logo', t('art_logo'), t('art_logo_sub')), tabButton('icon', t('art_icon'), t('art_icon_sub')))),
-      el('div', { class: 'aw-stage' }, stage, el('div', { class: 'aw-also' }, ...also)),
-      el('div', { class: 'aw-src' },
-        el('div', { class: 'aw-src-head' }, el('span', { class: 'aw-label' }, t(logoTab ? 'art_logo_pick' : iconTab ? 'art_icon_pick' : 'art_pick')), el('span', { class: 'dim small' }, t(logoTab ? 'art_logo_hint' : iconTab ? 'art_icon_hint' : 'art_pick_hint'))),
-        el('div', { class: 'aw-strip' }, ...thumbs),
-        problem ? el('div', { class: 'aw-problem' }, icon('ban'), el('span', {}, problem)) : null),
+        el('h2', { id: 'aw-title' }, gameIcon(pv), t('art_title'), el('span', { class: 'aw-of' }, p.name)),
+        el('div', { class: 'aw-seg', role: 'tablist', 'aria-label': t('art_title') },
+          tabButton('cover', 'art_cover'), tabButton('background', 'art_bg'), tabButton('logo', 'art_logo'), tabButton('icon', 'art_icon'))),
+      el('div', { class: 'aw-scroll' },
+        el('div', { class: 'aw-stage ' + tab }, el('div', { class: 'aw-main' }, ...main), el('div', { class: 'aw-also' }, ...also)),
+        el('div', { class: 'aw-status', role: 'status' },
+          problem ? el('span', { class: 'aw-problem' }, icon('ban'), problem)
+            : working ? el('span', {}, el('span', { class: 'spinner' }), t('art_preparing'))
+            : logoTab ? null : el('span', { class: 'aw-hint', hidden: true }, icon('move'), t('art_drag'))),
+        el('div', { class: 'aw-src' },
+          el('div', { class: 'aw-strip' }, ...thumbs),
+          el('button', { class: 'btn aw-own', disabled: working, onclick: choose }, icon('folder'), t('art_from_pc'))),
+        el('p', { class: 'dim small' }, t(logoTab ? 'art_logo_hint' : iconTab ? 'art_icon_hint' : 'art_pick_hint'))),
       el('div', { class: 'modal-actions aw-actions' },
-        el('button', { class: 'btn ghost', disabled: !custom || working, onclick: reset }, icon('refresh'), t('art_reset')),
-        logoTab || iconTab ? null : el('label', { class: 'aw-check' }, check, el('span', {}, t(tab === 'cover' ? 'art_same_cover' : 'art_same_bg'))),
+        el('button', { class: 'btn ghost', disabled: !a || working, onclick: reset }, icon('refresh'), t('art_reset')),
+        logoTab || iconTab ? null : el('label', { class: 'aw-check' }, check, t(tab === 'cover' ? 'art_same_cover' : 'art_same_bg')),
         el('span', { class: 'aw-gap' }),
-        el('button', { class: 'btn ghost', onclick: () => close(false) }, t('cancel')),
+        el('button', { class: 'btn ghost', disabled: working, onclick: () => close(false) }, t('cancel')),
         el('button', { class: 'btn primary', disabled: working, onclick: save }, t('art_save')))));
+    const strip = box.querySelector('.aw-strip');
+    const selected = strip.querySelector('[aria-pressed=true]');
+    if (selected) strip.scrollLeft = selected.offsetLeft - (strip.clientWidth - selected.offsetWidth) / 2;
+    box.querySelector('.aw-scroll').scrollTop = active?.role === 'tab' ? 0 : scroll;
+    if (working) box.focus({ preventScroll: true });
+    else {
+      const target = active === box ? selected : focusKey && thumbs.find((b) => b.title === focusKey);
+      (target || (active?.tagName === 'INPUT' ? check : box.querySelector('[aria-selected=true]'))).focus({ preventScroll: true });
+    }
+    checkFrames();
   }
-
+  box.tabIndex = -1;
+  box.onkeydown = (e) => {
+    if (e.target.role === 'tab' && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      const tabs = [...box.querySelectorAll('[role=tab]')];
+      e.preventDefault();
+      tabs[(tabs.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length].click();
+    }
+    if (e.key === 'Tab') {
+      const enabled = [...box.querySelectorAll('button:enabled, input:enabled')];
+      const index = enabled.indexOf(e.target);
+      if (index < 0 || (e.shiftKey ? index === 0 : index === enabled.length - 1)) {
+        e.preventDefault();
+        enabled[e.shiftKey ? enabled.length - 1 : 0]?.focus();
+      }
+    }
+  };
   artDrop = (path) => { if (!working) pickFile(path); };
   closeAsk = () => close(false);
-  draw();
   document.body.append(box);
+  draw();
 }
 
 // A picture dropped on the window goes to the artwork dialog, when it is open
@@ -2200,6 +2221,8 @@ function renderFilters(groups) {
   $('cards').classList.toggle('list-mode', listMode);
 }
 
+const libraryName = (p) => p.name !== p.default_name ? p.name : p.about?.original || p.name;
+
 function renderLibrary() {
   if (dragging) return;   // the cards stay as they are under the pointer
   $('first-run').hidden = !!snap.install_root;
@@ -2259,7 +2282,7 @@ function renderLibrary() {
     const node = el('div', card,
       art, top,
       el('div', { class: 'card-foot' },
-        el('div', {}, el('h3', {}, p.name !== p.default_name ? p.name : p.about?.original || p.name), el('div', { class: 'state' }, ...stateLine(p)),
+        el('div', {}, el('h3', {}, libraryName(p)), el('div', { class: 'state' }, ...stateLine(p)),
           snap.sort === 'recent' ? el('div', { class: 'played dim small' }, playedText(p)) : null),
         achBadge(p)));
     node.dataset.id = p.id;
@@ -2448,21 +2471,26 @@ function openImage(src, frames = [src]) {
 }
 
 let heroSlide = 0;
+function filmFrames(g) {
+  const background = artSrc(g, 'background');
+  return [background, ...g.screens.filter((src) => src !== background)].filter(Boolean);
+}
 function renderFilm(g) {
   const film = $('film');
   const cover = artSrc(g, 'background');
-  const frames = [cover, ...g.screens].filter(Boolean);
+  const frames = filmFrames(g);
   if (heroSlide >= frames.length) heroSlide = 0;
   const select = (i) => {
     heroSlide = i;
     backdrop($('p-bg'), frames[i], frames[i] === cover ? artFocus(g, 'background') : '50% 50%');
-    for (const b of film.querySelectorAll('[data-heroSlide]')) b.setAttribute('aria-pressed', String(+b.dataset.heroSlide === i));
+    for (const b of film.querySelectorAll('[data-hero-slide]')) b.setAttribute('aria-pressed', String(+b.dataset.heroSlide === i));
   };
-  const key = JSON.stringify([lang, frames]);
+  const key = JSON.stringify([lang, frames, artFocus(g, 'background')]);
   if (film.dataset.frames !== key) {
     film.dataset.frames = key;
     film.replaceChildren(...frames.map((src, i) =>
-      el('button', { 'data-heroSlide': i, 'aria-label': t('screenshots') + ' ' + (i + 1), onclick: () => select(i) }, picture(src))),
+      el('button', { 'data-hero-slide': i, 'aria-label': t('screenshots') + ' ' + (i + 1), onclick: () => select(i) },
+        i === 0 && cover ? artPicture(g, 'background') : picture(src))),
       el('button', { class: 'plain', title: t('enlarge'), 'aria-label': t('enlarge'), onclick: () => openImage(frames[heroSlide], frames) }, icon('image')));
   }
   film.hidden = frames.length < 2;
