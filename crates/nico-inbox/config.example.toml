@@ -39,4 +39,5 @@ repos = [
   { repo = "snicolast/LostWorldNative", name = "Nico TLW" },
   { repo = "snicolast/SegaRally2Native", name = "Nico SR2" },
   { repo = "snicolast/nicovc2", name = "Nico VC2" },
+  { repo = "snicolast/nicosb", name = "Nico SB" },
 ]
