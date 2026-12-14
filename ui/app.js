@@ -8,6 +8,55 @@ const invoke = T.core.invoke;
 
 const STR = {
   en: {
+    all_games: "All games →",
+    latest: "Back to latest ↑",
+    all_systems: "All",
+    list_mode: "List",
+    cover_mode: "Covers",
+    one_change: "1 change",
+    many_changes: "{n} changes",
+    engine_first: "{name} is the first game to use the Nico Engine renderer.",
+    first_short: "First to use the Nico Engine renderer",
+    engine_count: "{n} of {total} games use the shared renderer.",
+    why: "Arcade boards are getting harder to find. Even PC games from the late ’90s can be difficult to run on modern hardware.",
+    method: "Nico uses static recompilation to turn the original game code into native PC applications. The aim is to preserve the gameplay, logic and timing you remember, with optional enhancements like widescreen and modern controls.",
+    shared: "What started as a handful of individual recompilations is growing into Nico Engine. The long-term goal is for every game to share the same graphics, audio and input systems while keeping its own behaviour.",
+    one_engine: "One engine. Many games.",
+    goal: "The goal",
+    map_future: "With a shared renderer, a graphics improvement made for one game could benefit the entire catalogue.",
+    inside: "Inside Nico Engine",
+    beyond: "Beyond preservation",
+    build_stage: "What if you could build a new stage for The Lost World almost 30 years after its arcade debut?",
+    editor_today: "That’s one of the ideas behind Nico Engine. Today, the editor lets us inspect the 3D models that make up a single frame while the game is running.",
+    editor_future: "It’s still a development tool. One day, we’d like players to use it to build levels, modify existing environments and share their own creations.",
+    editor_caption: "The Lost World · Nico Engine editor",
+    enlarge: "Enlarge",
+    explore: "Explore {name} →",
+    process: "How it works",
+    copy_step: "Your copy",
+    copy_text: "Start with your own arcade ROM or PC game files.",
+    code_text: "Nico translates the original CPU code into C++ once.",
+    build_step: "Local build",
+    build_text: "NicoLauncher builds the game on your PC and keeps it up to date.",
+    native_step: "Native execution",
+    native_text: "The game runs directly on your PC. No emulator runs while you play.",
+    always: "Free. Open source. Always.",
+    free_text: "Nico is an independent, non-commercial preservation project. We distribute no game data. There are no subscriptions, ads or paid features.",
+    free_support: "Everything is free. Optional donations help keep development going.",
+    official: "Would you like to bring your classic 3D games back to PC? We’d love to talk about an official release built from your original code, with your team in control.",
+    project_details: "Project details and principles",
+    creator: "Creator of NicoLauncher and Nico Engine. Original recompilations and Windows versions.",
+    contributors: "Contributors",
+    projects: "Projects",
+    thanks: "Thanks to everyone who tests a build, reports a bug or shares a memory of playing these games.",
+    launcher_source: "Launcher source ↗",
+    project_rules: "License and project rules",
+    write: "New message",
+    get_in_touch: "Get in touch",
+    more_story: "Read more",
+    less_story: "Show less",
+    return_page: "Back",
+    no_messages: "No messages yet.",
     nav_library: 'Library', nav_settings: 'Settings', nav_credits: 'Credits',
     by_author: 'by', refresh: 'Refresh', lib_sub: '{n} projects · {ready} ready to play',
     first_run_title: 'Welcome', about: 'About', screenshots: 'Screenshots', language_help: 'The language of the launcher.',
@@ -153,7 +202,7 @@ const STR = {
     get_title: 'Get the game', get_text: '{name} is built from your own copy of {game}. It is sold on {store}.',
     get_btn: 'View on {store}', get_note: 'The launcher never downloads the game: you buy it there, then choose it here.',
     nav_home: 'Home', home_news: 'Latest news', side_games: 'Collection', details: 'Details',
-    home_more: 'Show earlier news', home_video_watch: 'Watch on YouTube', home_video_play: 'Play here',
+    home_more: 'Load more', home_video_watch: 'Watch on YouTube', home_video_play: 'Play here',
     video_blocked: 'This video can\'t be played inside the launcher.',
     home_empty: 'No news could be loaded. Check your connection and press Refresh.',
     today: 'Today', yesterday: 'Yesterday',
@@ -276,6 +325,55 @@ const STR = {
     ab_partners_none: 'Nico has no official partners yet. Everything here is an unofficial fan project, not affiliated with or endorsed by any game company.',
   },
   es: {
+    all_games: "Todos los juegos →",
+    latest: "Volver al inicio ↑",
+    all_systems: "Todos",
+    list_mode: "Lista",
+    cover_mode: "Portadas",
+    one_change: "1 cambio",
+    many_changes: "{n} cambios",
+    engine_first: "{name} es el primer juego que usa el renderizador de Nico Engine.",
+    first_short: "Primer juego con el renderizador de Nico Engine",
+    engine_count: "{n} de {total} juegos usan el renderizador común.",
+    why: "Cada vez cuesta más encontrar placas arcade. Incluso algunos juegos de PC de finales de los 90 son difíciles de ejecutar en equipos actuales.",
+    method: "Nico usa la recompilación estática para convertir el código original en aplicaciones nativas de PC. El objetivo es conservar la jugabilidad, la lógica y los tiempos originales, con mejoras opcionales como la pantalla panorámica y los controles modernos.",
+    shared: "Lo que empezó con unas cuantas recompilaciones independientes está dando forma a Nico Engine. La idea es que todos los juegos compartan los sistemas de gráficos, sonido y controles sin perder su comportamiento original.",
+    one_engine: "Un motor. Muchos juegos.",
+    goal: "Objetivo",
+    map_future: "Con un renderizador común, una mejora gráfica desarrollada para un juego podría beneficiar a todo el catálogo.",
+    inside: "Dentro de Nico Engine",
+    beyond: "Más allá de la preservación",
+    build_stage: "¿Y si pudieras crear una fase de The Lost World casi 30 años después de su estreno en los recreativos?",
+    editor_today: "Es una de las ideas detrás de Nico Engine. El editor ya permite inspeccionar los modelos 3D de un fotograma mientras el juego está en marcha.",
+    editor_future: "De momento es una herramienta de desarrollo. Nos gustaría que algún día los jugadores pudieran crear niveles, modificar escenarios y compartir sus creaciones.",
+    editor_caption: "The Lost World · Editor de Nico Engine",
+    enlarge: "Ampliar",
+    explore: "Ver {name} →",
+    process: "Cómo funciona",
+    copy_step: "Tu copia",
+    copy_text: "Partimos de tu ROM arcade o de los archivos de tu juego de PC.",
+    code_text: "Nico traduce el código original a C++ una sola vez.",
+    build_step: "Compilación local",
+    build_text: "NicoLauncher compila el juego en tu PC y lo mantiene actualizado.",
+    native_step: "Ejecución nativa",
+    native_text: "El juego se ejecuta directamente en tu PC, sin emulador.",
+    always: "Gratis. De código abierto. Siempre.",
+    free_text: "Nico es un proyecto de preservación independiente y sin ánimo de lucro. No distribuimos datos de los juegos. No hay suscripciones, publicidad ni funciones de pago.",
+    free_support: "Todo es gratuito. Las donaciones son voluntarias y ayudan a continuar el desarrollo.",
+    official: "¿Te gustaría recuperar tus clásicos en 3D para PC? Podemos hablar de una versión oficial basada en el código original y bajo el control de tu equipo.",
+    project_details: "Detalles y principios del proyecto",
+    creator: "Creador de NicoLauncher y Nico Engine. Recompilaciones originales y versiones para Windows.",
+    contributors: "Colaboradores",
+    projects: "Proyectos",
+    thanks: "Gracias a quienes prueban cada versión, avisan de fallos o comparten sus recuerdos de estos juegos.",
+    launcher_source: "Código del launcher ↗",
+    project_rules: "Licencia y normas del proyecto",
+    write: "Nuevo mensaje",
+    get_in_touch: "Contacto",
+    more_story: "Leer más",
+    less_story: "Mostrar menos",
+    return_page: "Volver",
+    no_messages: "Todavía no hay mensajes.",
     nav_library: 'Biblioteca', nav_settings: 'Ajustes', nav_credits: 'Créditos',
     by_author: 'por', refresh: 'Actualizar lista', lib_sub: '{n} proyectos · {ready} listos para jugar',
     first_run_title: 'Bienvenido', about: 'Acerca de', screenshots: 'Capturas', language_help: 'El idioma del launcher.',
@@ -421,7 +519,7 @@ const STR = {
     get_title: 'Consigue el juego', get_text: '{name} se construye con tu propia copia de {game}. Se vende en {store}.',
     get_btn: 'Ver en {store}', get_note: 'El launcher nunca descarga el juego: lo compras allí y luego lo eliges aquí.',
     nav_home: 'Inicio', home_news: 'Últimas noticias', side_games: 'Colección', details: 'Ver detalles',
-    home_more: 'Ver noticias anteriores', home_video_watch: 'Ver en YouTube', home_video_play: 'Reproducir aquí',
+    home_more: 'Cargar más', home_video_watch: 'Ver en YouTube', home_video_play: 'Reproducir aquí',
     video_blocked: 'Este vídeo no se puede ver dentro del launcher.',
     home_empty: 'No se han podido cargar las noticias. Comprueba la conexión y pulsa Actualizar lista.',
     today: 'Hoy', yesterday: 'Ayer',
@@ -554,6 +652,7 @@ let timer = null;
 
 const ICONS = {
   home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+  list: '<path d="M3 5h18M3 12h18M3 19h18"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/>',
@@ -1624,90 +1723,80 @@ function newsItems() {
   return items;
 }
 
-// Home: what the project is and the author's newest video at the top; under
-// it, the collection (one tile for each machine the games first ran on) and,
-// beside it, everything that is new
+const rendererGames = () => snap.projects.filter((p) => onEngine(p) && p.engine?.parts?.includes('renderer'));
+function rendererStatus() {
+  const games = rendererGames();
+  const first = games.find((p) => p.engine.first);
+  return first && games.length === 1
+    ? t('engine_first', { name: first.name })
+    : t('engine_count', { n: games.length, total: snap.projects.length });
+}
+
+// Use natural content heights. Both layouts keep the same widths, so moving the
+// collection cannot change the measurement that selected the layout.
+function fitHome() {
+  const page = $('view-home');
+  if (page.hidden) return;
+  const news = $('feed-scroll');
+  const height = news.offsetTop + $('home-feed').offsetHeight +
+    ($('home-more').hidden ? 0 : $('home-more').offsetHeight);
+  const intro = $('feature').offsetHeight;
+  page.classList.toggle('wide-collection', height <= intro && page.clientHeight >= intro + 148);
+}
+const homeObserver = new ResizeObserver(fitHome);
+for (const id of ['feature', 'view-home', 'home-feed', 'home-more']) homeObserver.observe($(id));
+
+function gameIcon(p) {
+  return el('span', { class: 'game-icon', style: iconClear(p) ? '' : 'background-image:' + gradient(p) }, iconPicture(p));
+}
+
 function renderHome() {
   const games = listed();
-  const items = newsItems();
-  const title = t('mission_title').split('\n');
-  $('mission-title').replaceChildren(...title.flatMap((line, i) => (i ? [el('br'), line] : [line])));
-  const all = [...snap.projects, ...teasers()];
-  const boards = new Set(all.map((p) => p.hardware).filter(Boolean)).size;
-  const stat = (n, key) => el('div', { class: 'stat' }, el('b', {}, String(n)), el('span', {}, t(key)));
-  $('mission-stats').replaceChildren(...[
-    stat(all.length, 'stat_titles'), stat(snap.projects.length, 'stat_playable'),
-    boards ? stat(boards, 'stat_boards') : null,
-    el('div', { class: 'stat' }, el('b', {}, t('stat_bytes_n')), el('span', {}, t('stat_bytes')))].filter(Boolean));
-
-  // Where Nico is heading, said lightly in the header: Nico Engine is still
-  // being built
-  $('eng-tags').replaceChildren(el('small', {}, t('eng_tags')),
-    ...['eng_editor', 'eng_mods', 'eng_shared', 'eng_new'].map((k) => el('span', {}, t(k))),
-    el('button', { class: 'link-btn', onclick: () => show('about') }, t('eng_how') + ' →'));
-  // And the games already on it
-  const on = listed().filter(onEngine);
-  $('eng-on').hidden = !on.length;
-  $('eng-on').replaceChildren(...(on.length ? [el('small', {}, t('eng_already')), ...on.map((p) =>
-    el('button', { class: 'eng-game', title: engineTip(p), onclick: () => openGame(p) },
-      el('span', { class: 'side-art side-icon' + (iconClear(p) ? ' clear' : ''), style: iconClear(p) ? '' : `background-image:${gradient(p)}` }, iconPicture(p)),
-      p.name, engineParts(p).length ? el('i', {}, '· ' + engineParts(p).join(', ')) : null))] : []));
+  $('engine-story').replaceChildren(engineLogo(), el('span', {}, el('b', {}, 'Nico Engine'),
+    el('small', {}, rendererStatus())), icon('chevr'));
 
   // The author's newest video: rebuilt only when it is another one. Its title
   // goes under the picture, where any thumbnail leaves it readable. Without
   // one (no connection) the card keeps only the link to the channel
   const video = snap.latest_video;
   $('home-video').hidden = !video;
+  $('home-video').title = t('home_video_play');
   if (video && $('home-video').dataset.url !== video.url) {
     $('home-video').dataset.url = video.url;
-    $('home-video').title = t('home_video_play');
     $('home-video').replaceChildren(
       el('span', { class: 'video-art' }, videoPicture(video), el('span', { class: 'video-play' }, icon('play'))),
       el('span', { class: 'video-text' }, el('span', { class: 'video-over' }, t('social_latest')), el('strong', {}, video.title),
         el('span', { class: 'small' }, [video.date && dayLabel(video.date), 'YouTube'].filter(Boolean).join(' · '))));
   }
 
-  // Updates waiting are in the title bar (renderUpdates)
-
   // The collection: a tile for each machine, its games in a window of their own
   // (Without any machine named in the registry: the games themselves)
   const groups = byHardware([...games, ...teasers()]);
   const bare = groups.length === 1 && !groups[0].key;
   $('home-machines').classList.toggle('bare', bare);
-  document.querySelector('.home-hint').hidden = bare;
+  $('home-machines').style.setProperty('--systems', Math.max(1, Math.min(groups.length, 3)));
   $('home-machines').replaceChildren(...(bare ? groups[0].items.map(gameCard) : groups.map(machineTile)));
   renderNews();
 
-  // The picture far behind everything: the game with the newest news
-  const newest = items.find((e) => e.from);
-  const feat = (newest && newest.from) || games[0];
-  const behind = view === 'project' ? snap.projects.find((p) => p.id === current) || findTeaser(current) : feat;
-  backdrop($('ambient'), behind && artSrc(behind, 'background'), behind && artFocus(behind, 'background'));
-  $('ambient').classList.toggle('soon', !!behind && isSoon(behind));
 }
 
-// One machine of the collection: its name, years and games, their pictures
-// fanned out on the right. Only games on the way: "Soon"
+// The system name opens its full catalogue. Individual covers go straight
+// to the game, including read-only pages for upcoming games.
 function machineTile(g) {
-  const h = g.hw;
-  const soon = g.items.every(isSoon);
-  const counts = {};
-  for (const p of g.items) { const s = stageOf(p); counts[s] = (counts[s] || 0) + 1; }
   const n = g.items.length;
-  const node = el('button', { class: `machine ${g.key ? hwClass(g.key) : 'hwx'}` + (soon ? ' soon' : ''), onclick: () => openMachine(g) },
-    el('div', { class: 'machine-text' },
-      el('div', { class: 'machine-top' },
-        el('span', { class: 'hw ' + (g.key ? hwClass(g.key) : 'hwx') }, h && h.years ? h.years : groupName(g)),
-        soon ? soonBadge({}, 'small') : null),
-      el('h3', {}, groupName(g)),
-      h && h.cpu ? el('p', {}, [h.cpu, h.graphics].filter(Boolean).join(' · ')) : null,
-      el('div', { class: 'machine-foot' },
-        el('b', {}, n === 1 ? t('hw_count1') : t('hw_count', { n })),
-        ...Object.keys(STAGES).filter((s) => counts[s]).reverse().map((s) => stageTag(s, 'small')))),
-    el('div', { class: 'machine-art' }, ...g.items.slice(0, 3).map((p, i) =>
-      el('span', { class: 'fan f' + i + (isSoon(p) ? ' soon' : ''), style: `background-image:${gradient(p)}` }, artPicture(p, 'cover')))),
-    el('span', { class: 'machine-go' }, icon('chevr')));
-  return node;
+  const soon = g.items.every(isSoon);
+  const label = soon ? t('soon') : t(n === 1 ? 'hw_count1' : 'hw_count', { n });
+  const tile = el('div', { class: 'machine ' + hwClass(g.key) + (soon ? ' soon' : '') },
+    el('button', { class: 'machine-label', title: groupName(g), onclick: () => openMachine(g) },
+      el('strong', {}, groupName(g)), el('small', {}, label)));
+  const covers = g.items.slice(0, 5);
+  tile.append(el('div', { class: 'covers', style: '--count:' + covers.length }, ...covers.map((p, i) => {
+    const angle = (i - (covers.length - 1) / 2) * 8;
+    return el('button', { class: 'cover-link' + (isSoon(p) ? ' soon' : ''),
+      title: p.name, 'aria-label': p.name, style: '--angle:' + angle + 'deg;background-image:' + gradient(p),
+      onclick: () => openGame(p) }, artPicture(p, 'cover'), gameMark(p, 'cover-logo', 'cover-title'));
+  })));
+  return tile;
 }
 
 // A machine's window: what it was, and its games as cards. Opening a game
@@ -1930,7 +2019,7 @@ function renderNews() {
       days.push(day = { key, title: e.title, blocks: [] });
     }
     let block = day.blocks.find((b) => b.from === e.from);
-    if (!block) day.blocks.push(block = { from: e.from, lines: [], had: [], isNew: false });
+    if (!block) day.blocks.push(block = { from: e.from, version: e.number, lines: [], had: [], isNew: false });
     // What the waiting update brings is kept apart from what the installed
     // copy already has, so a day half installed does not look all new
     // (entries come newest first, so the new ones are always met first)
@@ -1941,30 +2030,72 @@ function renderNews() {
   const earlier = days.length > homeDays;
   if (earlier) days.pop();
   $('home-more').hidden = !earlier;
-  const block = (b) => el('div', { class: 'feed-block' + (b.from ? ' link' : ''), onclick: b.from ? () => openGame(b.from, 'news') : null },
-    el('div', { class: 'feed-from' },
-      !b.from ? el('span', { class: 'mark', 'aria-hidden': 'true' }) : showsLogo(b.from) ? picture(logoSrc(b.from), 'feed-logo') : null,
-      el('strong', {}, b.from ? b.from.name : 'NicoLauncher'),
-      b.isNew ? el('span', { class: 'chip new' }, t('update_available')) : null),
-    el('ul', {}, ...b.lines.map((l) => el('li', {}, l))),
-    b.had.length ? el('div', { class: 'feed-had' }, el('span', { class: 'feed-had-label' }, icon('check'), t('news_installed'))) : null,
-    b.had.length ? el('ul', { class: 'had' }, ...b.had.map((l) => el('li', {}, l))) : null);
-  $('home-feed').replaceChildren(...(days.length
-    ? days.map((d) => el('div', { class: 'entry' }, dayHead(d.title), el('div', { class: 'day-body' }, ...d.blocks.map(block))))
-    : [el('p', { class: 'dim' }, t('home_empty'))]));
-  $('home-feed').classList.toggle('timeline', days.length > 0);
-
+  $('home-reset').hidden = homeDays === HOME_DAYS;
+  const count = (b) => b.lines.length + b.had.length;
+  const badge = (p) => p ? gameIcon(p) : el('span', { class: 'mark', 'aria-hidden': 'true' });
+  const block = (b, single) => {
+    const p = b.from;
+    const update = p && b.isNew && hasUpdate(p);
+    const installed = p && p.state === 'ready' && !b.isNew && p.news.some((e) => e.number === b.version);
+    const from = el(p ? 'button' : 'strong', p ? { class: 'plain', onclick: () => openGame(p, 'news') } : {},
+      badge(p), p ? p.name : 'NicoLauncher', p && onEngine(p) ? icon('nicoengine') : null,
+      p ? el('small', {}, t('version_short', { n: b.version })) : null);
+    return el('div', { class: 'feed-block' },
+      el('div', { class: 'feed-from' }, from,
+        update ? el('button', { class: 'plain', disabled: !!snap.busy || p.running || !!updAll,
+          onclick: () => askUpdate(p) }, icon('download'), t('do_update'))
+          : installed ? el('small', { class: 'feed-installed' }, icon('check'), t('st_ready')) : null),
+      el('ul', {}, ...b.lines.map((l) => el('li', {}, l))),
+      b.had.length ? el('div', { class: 'feed-had' }, icon('check'), t('news_installed')) : null,
+      b.had.length ? el('ul', { class: 'had' }, ...b.had.map((l) => el('li', {}, l))) : null,
+      single && p && artSrc(p, 'background') ? el('button', { class: 'news-art', 'aria-label': p.name,
+        onclick: () => openGame(p) }, artPicture(p, 'background')) : null);
+  };
+  const group = (d) => {
+    const n = d.blocks.reduce((sum, b) => sum + count(b), 0);
+    const rows = d.blocks.map((b) => block(b, n === 1 && days.length === 1));
+    const title = dayHead(d.title, el('small', {}, t(n === 1 ? 'one_change' : 'many_changes', { n })));
+    if (rows.length > 1) title.append(el('span', { class: 'jump-links' }, ...d.blocks.map((b, i) =>
+      el('button', { class: 'plain', title: b.from?.name || 'NicoLauncher', onclick: () =>
+        rows[i].scrollIntoView({ block: 'start' }) }, badge(b.from), String(count(b))))));
+    return el('div', { class: 'news-date entry', tabindex: '-1' }, title, ...rows);
+  };
+  $('home-feed').replaceChildren(...(days.length ? days.map(group) : [el('p', { class: 'dim' }, t('home_empty'))]));
+  fitHome();
 }
 
 // ------------------------------------------------------------ About Nico
 // What the project is and how a game is made: the words are the launcher's
 // own; the numbers come from the registry
+let showGoal = false;
+function renderEngineMap() {
+  const active = rendererGames();
+  const first = active.find((p) => p.engine.first);
+  const games = [...snap.projects].sort((a, b) => Number(b === first) - Number(a === first));
+  for (const id of ['map-now', 'map-goal']) {
+    const selected = (id === 'map-goal') === showGoal;
+    $(id).classList.toggle('on', selected);
+    $(id).setAttribute('aria-pressed', String(selected));
+  }
+  $('engine-map').replaceChildren(el('div', { class: 'map-games' }, ...games.map((p) =>
+    el('button', { class: 'plain' + (showGoal || active.includes(p) ? ' connected' : ''),
+      title: p.name, onclick: () => openGame(p) }, gameIcon(p), el('span', {}, p.name)))),
+    el('div', { class: 'map-hub' }, engineLogo(), 'Nico Engine'));
+  $('map-caption').textContent = showGoal ? t('map_future') : rendererStatus();
+}
 function renderAbout() {
-  const [l1, l2 = ''] = t('ab_title').split('\n');
-  const [w, ...rest] = l2.split(' ');
-  $('ab-title').replaceChildren(l1, el('br'), el('em', {}, w), rest.length ? ' ' + rest.join(' ') : '');
-  const step = (ic, n) => el('div', { class: 'ab-step' }, icon(ic), el('span', { class: 'n' }, '0' + n), el('b', {}, t(`ab_p${n}`)), el('p', {}, t(`ab_p${n}_t`)));
-  $('ab-pipe').replaceChildren(step('disc', 1), step('code', 2), step('engine', 3), step('monitor', 4));
+  const [top, bottom] = t('ab_title').split('\n');
+  $('ab-title').replaceChildren(top, el('br'), el('em', {}, bottom));
+  renderEngineMap();
+  const game = listed().find((p) => p.id === 'lostworld');
+  $('explore-game').hidden = !game;
+  if (game) {
+    $('explore-game').textContent = t('explore', { name: game.name });
+    $('explore-game').onclick = () => openGame(game);
+  }
+  const step = (ic, name, desc) => el('div', { class: 'step' }, icon(ic), el('b', {}, t(name)), el('p', {}, t(desc)));
+  $('ab-pipe').replaceChildren(step('folder', 'copy_step', 'copy_text'), step('refresh', 'ab_p2', 'code_text'),
+    step('gear', 'build_step', 'build_text'), step('play', 'native_step', 'native_text'));
   const list = (key) => el('ul', {}, ...t(key).split('|').map((x) => el('li', {}, x)));
   const prod = (glow, ic, name, role, badge, ...body) => el('div', { class: 'ab-prod', style: '--glow:' + glow }, badge,
     el('div', { class: 'tile' + (typeof ic === 'string' ? '' : ' logo') }, typeof ic === 'string' ? icon(ic) : ic), el('h3', {}, name), el('div', { class: 'role' }, t(role)), ...body);
@@ -2040,6 +2171,20 @@ function noticeFollow() {
 }
 
 let showHidden = false;
+let librarySystem = null;
+let listMode = false;
+function renderFilters(groups) {
+  if (!groups.some((g) => g.key === librarySystem)) librarySystem = null;
+  const option = (text, key) => el('button', { class: 'plain', 'aria-pressed': String(librarySystem === key),
+    onclick: () => { librarySystem = key; renderLibrary(); } }, text);
+  const mode = (list) => el('button', { class: 'plain', 'aria-pressed': String(list === listMode),
+    title: t(list ? 'list_mode' : 'cover_mode'), 'aria-label': t(list ? 'list_mode' : 'cover_mode'),
+    onclick: () => { listMode = list; renderLibrary(); } }, icon(list ? 'list' : 'grid'));
+  $('filters').replaceChildren(option(t('all_systems'), null), ...groups.map((g) => option(groupName(g), g.key)),
+    el('span', { class: 'mode' }, mode(false), mode(true)));
+  $('cards').classList.toggle('list-mode', listMode);
+}
+
 function renderLibrary() {
   if (dragging) return;   // the cards stay as they are under the pointer
   $('first-run').hidden = !!snap.install_root;
@@ -2047,10 +2192,13 @@ function renderLibrary() {
   $('first-run-text').textContent = snap.missing_root ? t('root_gone', { path: snap.missing_root }) : t('first_run');
   const hidden = snap.projects.filter((p) => p.hidden).length;
   if (!hidden) showHidden = false;
-  const games = showHidden ? snap.projects : listed();
+  const available = showHidden ? snap.projects : listed();
+  renderFilters(byHardware([...available, ...teasers()]));
+  const matches = (p) => librarySystem == null || (p.hardware || '') === librarySystem;
+  const games = available.filter(matches);
   const ready = snap.projects.filter((p) => p.state === 'ready').length;
   // The user's own order is changed by dragging: said once, under the title
-  const movable = snap.sort === 'custom' && games.length > 1 && !!snap.install_root;
+  const movable = librarySystem == null && snap.sort === 'custom' && games.length > 1 && !!snap.install_root;
   $('lib-sub').textContent = t('lib_sub', { n: snap.projects.length, ready }) + (movable ? ' · ' + t('lib_drag') : '');
 
   // How they are listed, and the way back to the hidden ones
@@ -2063,7 +2211,7 @@ function renderLibrary() {
 
   const cards = $('cards');
   cards.classList.toggle('movable', movable);
-  if (!games.length) {
+  if (!available.length && librarySystem == null) {
     fillCards(movable, [el('div', { class: 'empty-lib' }, el('p', { class: 'dim' }, t('all_hidden')),
       el('button', { class: 'btn ghost', onclick: () => { showHidden = true; render(); } }, icon('eye'), t('show_hidden', { n: hidden })))]);
     return;
@@ -2096,16 +2244,25 @@ function renderLibrary() {
     const node = el('div', card,
       art, top,
       el('div', { class: 'card-foot' },
-        el('div', {}, el('h3', {}, p.name), el('div', { class: 'state' }, ...stateLine(p)),
+        el('div', {}, el('h3', {}, p.name !== p.default_name ? p.name : p.about?.original || p.name), el('div', { class: 'state' }, ...stateLine(p)),
           snap.sort === 'recent' ? el('div', { class: 'played dim small' }, playedText(p)) : null),
         achBadge(p)));
     node.dataset.id = p.id;
-    if (!locked) node.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProject(p.id); else if (movable && e.ctrlKey && /^Arrow(Left|Right|Up|Down)$/.test(e.key)) { e.preventDefault(); nudge(p.id, /Left|Up/.test(e.key) ? -1 : 1); } });
+    if (!locked) {
+      const shortcut = hasUpdate(p)
+        ? el('button', { class: 'btn attn', disabled: !!snap.busy || p.running || !!updAll,
+            onclick: (e) => { e.stopPropagation(); askUpdate(snap.projects.find(item => item.id === p.id) || p); } }, icon('download'), t('do_update'))
+        : primaryButton(p, false);
+      shortcut.addEventListener('pointerdown', (e) => e.stopPropagation());
+      shortcut.addEventListener('click', (e) => e.stopPropagation());
+      node.querySelector('.card-foot').append(shortcut);
+    }
+    if (!locked) node.addEventListener('keydown', (e) => { if (e.target !== node) return; if (e.key === 'Enter') openProject(p.id); else if (movable && e.ctrlKey && /^Arrow(Left|Right|Up|Down)$/.test(e.key)) { e.preventDefault(); nudge(p.id, /Left|Up/.test(e.key) ? -1 : 1); } });
     if (movable && !locked) node.addEventListener('pointerdown', (e) => startDrag(e, node));
     nodes.push(node);
   }
   // Then the ones to come: their page only, nothing to move or hide
-  for (const s of teasers()) {
+  for (const s of teasers().filter(matches)) {
     const art = el('div', { class: 'art', style: `background-image:${gradient(s)}` });
     const cover = artPicture(s, 'cover');
     if (cover) art.append(cover);
@@ -2113,7 +2270,7 @@ function renderLibrary() {
       art,
       el('div', { class: 'card-top' }, gameMark(s, 'card-logo', 'card-title'), el('div', { class: 'card-flags' }, soonBadge(s))),
       el('div', { class: 'card-foot' },
-        el('div', {}, el('h3', {}, s.name), el('div', { class: 'state' }, el('span', { class: 'dot' }), t('soon_state')))));
+        el('div', {}, el('h3', {}, s.about?.original || s.name), el('div', { class: 'state' }, el('span', { class: 'dot' }), t('soon_state')))));
     node.addEventListener('keydown', (e) => { if (e.key === 'Enter') openProject(s.id); });
     nodes.push(node);
   }
@@ -2261,13 +2418,42 @@ let projectTab = 'overview';
 function setProjectTab(tab) {
   projectTab = tab;
   renderProject();
-  const tabs = $('p-tabs');
+  const tabs = $('p-tabs').parentElement;
   // The tabs stay in sight: the page scrolls up to them, not past them
   if (tabs.offsetTop < $('view-project').scrollTop) $('view-project').scrollTop = tabs.offsetTop;
 }
 
 // A game's page: its picture and what to do with it on top, and under it in
 // tabs what the game is, its news, and the record of how it was preserved
+let imageList = [];
+function openImage(src, frames = [src]) {
+  imageList = frames;
+  $('lightbox-img').src = src;
+  $('lightbox').hidden = false;
+}
+
+let heroSlide = 0;
+function renderFilm(g) {
+  const film = $('film');
+  const cover = artSrc(g, 'background');
+  const frames = [cover, ...g.screens].filter(Boolean);
+  if (heroSlide >= frames.length) heroSlide = 0;
+  const select = (i) => {
+    heroSlide = i;
+    backdrop($('p-bg'), frames[i], frames[i] === cover ? artFocus(g, 'background') : '50% 50%');
+    for (const b of film.querySelectorAll('[data-heroSlide]')) b.setAttribute('aria-pressed', String(+b.dataset.heroSlide === i));
+  };
+  const key = JSON.stringify([lang, frames]);
+  if (film.dataset.frames !== key) {
+    film.dataset.frames = key;
+    film.replaceChildren(...frames.map((src, i) =>
+      el('button', { 'data-heroSlide': i, 'aria-label': t('screenshots') + ' ' + (i + 1), onclick: () => select(i) }, picture(src))),
+      el('button', { class: 'plain', title: t('enlarge'), 'aria-label': t('enlarge'), onclick: () => openImage(frames[heroSlide], frames) }, icon('image')));
+  }
+  film.hidden = frames.length < 2;
+  select(heroSlide);
+}
+
 function renderProject() {
   const p = snap.projects.find((x) => x.id === current);
   const soon = !p && findTeaser(current);
@@ -2277,6 +2463,8 @@ function renderProject() {
   $('back-label').textContent = t('nav_' + cameFrom);
   if (shownProject !== g.id) {
     shownProject = g.id;
+    heroSlide = 0;
+    document.querySelector('.game-facts').open = false;
     projectNewsAll = false;
     if (!openTab) projectTab = 'overview';
     openTab = null;
@@ -2285,7 +2473,7 @@ function renderProject() {
     const shot = (src) => {
       const img = picture(src);
       img.classList.add('in');
-      img.addEventListener('click', () => { $('lightbox-img').src = src; $('lightbox').hidden = false; });
+      img.addEventListener('click', () => openImage(src, g.screens));
       return img;
     };
     const top = g.screens.slice(0, 3), rest = g.screens.slice(3);
@@ -2296,7 +2484,7 @@ function renderProject() {
     if (p) achSeen = markAchievementsSeen(p);
   }
   if (soon) projectTab = 'overview';
-  backdrop($('p-bg'), soon ? soon.hero : artSrc(p, 'background'), soon ? '' : artFocus(p, 'background'));
+  renderFilm(g);
   // The logo or the name in big, drawn again only when that changes
   const mark = showsLogo(g) ? 'logo ' + logoSrc(g) : 'text ' + g.name;
   if ($('p-logo').dataset.mark !== mark) {
@@ -2315,6 +2503,7 @@ function renderProject() {
   $('p-orig').replaceChildren(...(about.original ? [
     ...t('based_on', { name: '\u0000' }).split('\u0000').flatMap((part, i) => (i ? [el('b', {}, about.original), part] : [part])),
     ...[about.released, about.genre].filter(Boolean).map((x) => ' · ' + x)] : []));
+  $('game-heading').textContent = about.original || g.name;
   $('p-tagline').textContent = about.hook || g.tagline;
   // The tags say less than "Based on ..." and the plates above: shown only
   // when the game has no "about" yet
@@ -2322,6 +2511,7 @@ function renderProject() {
     p && p.hidden ? el('button', { class: 'chip hidden-chip', title: t('m_unhide'), onclick: () => setHidden(p, false) }, icon('eyeoff'), t('chip_hidden')) : '');
 
   // The tabs; a game still to come has only what it is
+  $('p-tabs').parentElement.hidden = !!soon;
   $('p-tabs').hidden = !!soon;
   for (const b of $('p-tabs').children) {
     b.classList.toggle('on', b.dataset.tab === projectTab);
@@ -2471,20 +2661,25 @@ function renderEngineBand(g) {
   const band = $('p-eng');
   band.hidden = !onEngine(g);
   if (band.hidden) return band.replaceChildren();
-  const parts = (g.engine && g.engine.parts) || [];
-  const kind = !parts.length ? 'all' : parts.length === 1 && parts[0] === 'renderer' ? 'renderer' : 'parts';
-  const bold = el('b', {}, t(`eng_band_${kind}_b`, { parts: engineParts(g).join(', ') }));
-  const text = t(`eng_band_${kind}`, { name: g.name, b: '\u0000' }).split('\u0000').flatMap((part, i) => (i ? [bold, part] : [part]));
-  band.replaceChildren(
-    el('div', { class: 'eng-tile' }, engineLogo()),
-    el('div', { class: 'eng-text' }, el('div', { class: 'eng-k' }, t(g.engine && g.engine.first ? 'eng_first' : 'eng_on')), el('div', { class: 'eng-t' }, ...text)),
-    el('button', { class: 'btn ghost small eng-go', onclick: () => show('about') }, t('eng_how') + ' →'));
+  const label = g.engine?.first && g.engine.parts?.includes('renderer') ? t('first_short') : engineTip(g);
+  band.replaceChildren(el('button', { class: 'plain', onclick: () => show('about') },
+    icon('nicoengine'), label, icon('chevr')));
 }
 
 function renderOverview(g, soon) {
   const about = g.about || {};
   const story = about.story && about.story.length ? about.story : [g.description].filter(Boolean);
-  $('p-story').replaceChildren(...story.map((x, i) => el('p', { class: i === 0 && story.length > 1 ? 'lead' : '' }, x)));
+  const box = $('p-story');
+  const key = JSON.stringify([lang, g.id, story]);
+  if (box.dataset.story !== key) {
+    box.dataset.story = key;
+    box.replaceChildren(el('p', {}, story[0] || ''));
+    if (story.length > 1) {
+      const more = el('details', {}, el('summary', {}, t('more_story')), ...story.slice(1).map((x) => el('p', {}, x)));
+      more.ontoggle = () => { more.firstChild.textContent = t(more.open ? 'less_story' : 'more_story'); };
+      box.append(more);
+    }
+  }
   // A game from an arcade comes in two experiences, the arcade's and the PC
   // Edition: the first lines are the same for every game, then its own
   const arcade = !soon && g.hardware && g.hardware !== 'pc';
@@ -2764,38 +2959,12 @@ const achProgress = (a) => a.progress_text || `${a.progress.toLocaleString('en-U
 // Unlocked first, newest first; then the rest in the project's own order
 const achOrder = (p) => [...unlockedOf(p)].sort((a, b) => b.unlocked - a.unlocked).concat(p.achievements.filter((a) => !a.unlocked));
 
-// One row under the page's header: a tile per achievement, as many as fit,
-// each with its details on hover; the whole list is one click away
-const TILE = 44, TILE_GAP = 8;
 function renderAchievements(p) {
-  const list = p.achievements;
-  $('p-ach-strip').hidden = !list.length;
-  if (!list.length) return;
-  const got = unlockedOf(p).length;
-  $('p-ach-got').textContent = got;
-  $('p-ach-total').textContent = ` / ${list.length}`;
-  $('p-ach-all').textContent = t('ach_view_all');
+  const total = p.achievements.length;
+  $('p-ach-strip').hidden = !total;
+  $('p-ach-got').textContent = unlockedOf(p).length;
+  $('p-ach-total').textContent = ' / ' + total;
   $('p-ach-all').onclick = () => openAchievements(p);
-  const row = $('p-ach-row');
-  const order = achOrder(p);
-  const fits = Math.max(1, Math.floor((row.clientWidth + TILE_GAP) / (TILE + TILE_GAP)));
-  const shown = order.length > fits ? order.slice(0, fits - 1) : order;
-  const tiles = shown.map((a) => {
-    const on = a.unlocked > 0;
-    const fresh = on && achSeen > 0 && a.unlocked > achSeen;
-    const detail = on ? t('ach_unlocked_on', { date: achDate(a.unlocked) }) : a.goal > 1 ? achProgress(a) : t('ach_locked');
-    return el('div', { class: 'ach-tile' + (on ? ' on' : '') + (fresh ? ' fresh' : ''), tabindex: '0' },
-      icon(on ? 'trophy' : 'lock'),
-      !on && a.goal > 1 ? el('div', { class: 'ach-tile-bar' }, el('div', { style: `width:${achPct(a)}%` })) : null,
-      el('div', { class: 'ach-tip' },
-        el('strong', {}, a.name),
-        a.description ? el('span', {}, a.description) : null,
-        el('em', { class: on ? 'on' : '' }, detail)));
-  });
-  if (shown.length < order.length) {
-    tiles.push(el('button', { class: 'ach-tile more', onclick: () => openAchievements(p) }, `+${order.length - shown.length}`));
-  }
-  row.replaceChildren(...tiles);
 }
 
 function openAchievements(p) {
@@ -2809,12 +2978,6 @@ function openAchievements(p) {
 }
 $('ach-modal-close').addEventListener('click', () => { $('ach-modal').hidden = true; });
 $('ach-modal').addEventListener('click', (e) => { if (e.target === $('ach-modal')) $('ach-modal').hidden = true; });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('ach-modal').hidden = true; });
-window.addEventListener('resize', () => {
-  const p = view === 'project' && snap && snap.projects.find((x) => x.id === current);
-  if (p) renderAchievements(p);
-});
-
 // A toast when a refresh finds achievements unlocked since the last one (the
 // launcher refreshes when its window comes back, as after closing a game)
 function noticeAchievements() {
@@ -2862,33 +3025,28 @@ function renderStorage() {
       el('span', {}, t('storage_total'), ' ', el('b', {}, bytes(total)))));
 }
 
-// One card per project: its repository, snicolast first as its creator, then
-// whoever else made part of it (the registry's credits: a port to another
-// system, or words of their own)
+// Group contributors by name and translated role across the whole catalogue.
 const AUTHOR = { github: 'snicolast', url: 'https://github.com/snicolast' };
-function creditRow(c, glyph, role, me) {
-  return el('div', { class: 'cr-person' + (me ? ' me' : '') },
-    el('span', { class: 'cr-os' }, glyph),
-    el('span', { class: 'cr-role' }, role),
-    el('span', { class: 'cr-who' }, c.github, me ? el('span', { class: 'cr-tag' }, t('credits_creator')) : null),
-    el('button', { class: 'cr-gh', title: t('credits_profile', { name: c.github }), onclick: () => openLink(c.url) }, icon('github'), c.github));
-}
-function creditOf(c) {
-  const known = c.os && PLATFORMS.includes(c.os);
-  const role = c.role === 'port' && known ? t('credits_port', { os: t('plat_' + c.os) }) : c.role;
-  return creditRow(c, known ? platGlyph(c.os) : icon('heart'), role, false);
-}
 function renderCredits() {
+  const contributors = new Map();
+  const pageLink = (p) => el('button', { class: 'plain', title: p.name, onclick: () => openGame(p) }, gameIcon(p));
+  for (const p of snap.projects) {
+    for (const c of p.credits || []) {
+      const role = c.role === 'port' && PLATFORMS.includes(c.os) ? t('credits_port', { os: t('plat_' + c.os) }) : c.role;
+      const key = c.github + '/' + role;
+      if (!contributors.has(key)) contributors.set(key, { c, role, projects: [] });
+      contributors.get(key).projects.push(p);
+    }
+  }
+  $('contributors').replaceChildren(...Array.from(contributors.values(), ({ c, role, projects }) =>
+    el('div', { class: 'credit' },
+      el('button', { class: 'plain credit-text', onclick: () => openLink(c.url) },
+        el('b', {}, c.github, ' ↗'), el('small', {}, role)), ...projects.map(pageLink))));
   $('c-repos').replaceChildren(...snap.projects.map((p) =>
-    el('div', { class: 'cr-proj' },
-      el('div', { class: 'cr-head' },
-        iconClear(p) ? el('span', { class: 'side-art side-icon clear' }, iconPicture(p))
-          : el('span', { class: 'side-art side-icon', style: `background-image:${gradient(p)}` }, iconPicture(p)),
-        el('strong', {}, p.name),
-        el('button', { class: 'cr-repo', title: p.url, onclick: () => openLink(p.url) }, icon('github'), p.url.replace('https://github.com/', ''))),
-      el('div', { class: 'cr-people' },
-        creditRow(AUTHOR, platGlyph('windows'), t('credits_original'), true),
-        ...(p.credits || []).map(creditOf)))));
+    el('div', { class: 'credit' }, pageLink(p),
+      el('button', { class: 'plain credit-text', onclick: () => openGame(p) },
+        el('b', {}, p.name), el('small', {}, p.about?.original || p.default_name)),
+      el('button', { class: 'plain', title: p.url, onclick: () => openLink(p.url) }, icon('github'), t('source'), '↗'))));
 }
 
 // ---------------------------------------------------------------- feedback
@@ -2919,19 +3077,42 @@ function reportedUrl() {
   return 'https://github.com/search?type=issues&q=' + encodeURIComponent(`is:issue is:open ${repos.join(' ')}`);
 }
 
+// Keep a separate form per topic in memory. A background refresh must never
+// replace a draft or copy private contact details into a public report.
+let inboxOpen = false;
+let topic = 'idea';
+let previousFormKey = '';
+const forms = new Map();
+function selectTopic(kind) {
+  topic = kind;
+  inboxOpen = false;
+  renderFeedback();
+}
 function renderFeedback() {
   const inbox = snap.feedback_inbox !== false;
+  if (!inbox) topic = 'bug';
+  $('write-tab').setAttribute('aria-pressed', String(!inboxOpen));
+  $('sent-tab').setAttribute('aria-pressed', String(inboxOpen));
+  $('compose').hidden = inboxOpen;
   $('fb-cards').replaceChildren(...FB_KINDS.map((k) => {
     const off = k.private && !inbox;
-    return el('button', { class: 'fb-card ' + k.id + (off ? ' off' : ''), disabled: off, onclick: () => feedback(k.id) },
-      el('span', { class: 'fb-badge' }, icon(k.icon)),
-      el('h3', {}, t(`fb_${k.id}_title`)),
-      el('p', { class: 'dim' }, t(`fb_${k.id}_text`)),
-      k.warn ? el('div', { class: 'note warn' }, icon('ban'), t(k.warn)) : null,
-      el('div', { class: 'fb-foot' + (k.private ? ' private' : '') },
-        el('span', {}, icon(k.private ? 'lock' : 'github'), t(off ? 'fb_unavailable' : k.where)),
-        el('span', { class: 'fb-go' }, icon(k.private ? 'chevr' : 'external'))));
+    return el('button', { class: 'topic ' + k.id, disabled: off, 'aria-pressed': String(k.id === topic),
+      onclick: () => selectTopic(k.id) },
+      el('span', { class: 'fb-badge ' + k.id }, icon(k.icon)),
+      el('span', {}, el('b', {}, t('fb_' + k.id + '_title')), el('small', {}, t(off ? 'fb_unavailable' : k.where))),
+      icon('chevr'));
   }));
+  if (view === 'feedback' && !inboxOpen) {
+    const formKey = JSON.stringify([lang, snap.projects.map((p) => [p.id, p.name])]);
+    if (previousFormKey !== formKey) {
+      for (const [kind, form] of forms) forms.set(kind, feedback(kind, null, undefined, form.read(), true));
+      previousFormKey = formKey;
+    }
+    if (!forms.has(topic)) forms.set(topic, feedback(topic, null, undefined, null, true));
+    const form = forms.get(topic);
+    if ($('inline-form').firstChild !== form.node) $('inline-form').replaceChildren(form.node);
+    form.refresh();
+  }
   const waiting = snap.feedback_outbox || 0;
   $('fb-outbox').hidden = !waiting;
   $('fb-outbox').replaceChildren(icon('send'), el('span', {}, waiting === 1 ? t('fb_outbox_one') : t('fb_outbox_many', { n: waiting })));
@@ -2951,19 +3132,21 @@ function field(label, control) {
 
 // The form of one kind of message. A problem goes on to GitHub; the rest is
 // sent from here. `keep` carries what was typed when switching to a problem.
-function feedback(kind, projectId, withLog, keep) {
+function feedback(kind, projectId, withLog, keep, inline = false) {
   const box = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' });
-  const close = () => { closeAsk = null; box.remove(); };
+  const close = () => { if (!inline) { closeAsk = null; box.remove(); } };
   const bug = kind === 'bug';
   const priv = !bug;
   const body = [];
-  let where = projectId || (bug ? (snap.projects.find((p) => p.state !== 'not_installed') || {}).id : null) || 'launcher';
+  let where = keep?.where || projectId || (bug ? (snap.projects.find((p) => p.state !== 'not_installed') || {}).id : null) || 'launcher';
   const targets = [{ id: 'launcher', name: t('fb_launcher_name') }, ...snap.projects.map((p) => ({ id: p.id, name: shortName(p) }))];
-  const seg = el('div', { class: 'seg wide' });
-  const drawSeg = () => seg.replaceChildren(...targets.map((x) => el('button', { type: 'button', class: x.id === where ? 'on' : '', onclick: () => { where = x.id; drawSeg(); drawAttach(); } }, x.name)));
+  if (!targets.some((x) => x.id === where)) where = 'launcher';
+  const seg = el('select', {}, ...targets.map((x) => el('option', { value: x.id }, x.name)));
+  seg.value = where;
+  seg.onchange = () => { where = seg.value; drawAttach(); };
   const attach = el('div', { class: 'fb-attach' });
   const logBox = el('input', { type: 'checkbox' });
-  logBox.checked = withLog !== false;
+  logBox.checked = keep?.log ?? (withLog !== false);
   const failHere = () => bug && lastFail && lastFail.project === where;
   const drawAttach = () => {
     const items = details(kind === 'recomp' ? null : where).map(([k, v]) => el('div', { class: 'fb-attach-row' }, icon('check'), el('span', {}, k), el('span', { class: 'dim' }, v)));
@@ -2976,7 +3159,12 @@ function feedback(kind, projectId, withLog, keep) {
   const system = input('fb_recomp_system_ph');
   const text = el('textarea', { rows: bug ? 4 : 5, maxlength: 4000, placeholder: t(kind === 'recomp' ? 'fb_recomp_why_ph' : bug ? 'fb_what_ph' : 'fb_idea_what_ph') });
   const contact = input('fb_contact_ph', 120);
-  if (keep) { title.value = keep.title || ''; text.value = keep.text || ''; }
+  if (keep) {
+    title.value = keep.title || '';
+    text.value = keep.text || '';
+    contact.value = keep.contact || '';
+    system.value = keep.system || '';
+  }
   if (kind === 'recomp') {
     body.push(el('p', { class: 'dim' }, t('fb_recomp_lead')),
       el('div', { class: 'fb-two' }, field(t('fb_recomp_name'), title), field(t('fb_recomp_system'), system)),
@@ -2991,7 +3179,7 @@ function feedback(kind, projectId, withLog, keep) {
       field(t(bug ? 'fb_what' : 'fb_idea_what'), text));
     if (priv) body.push(field(t('fb_contact'), contact));
     body.push(attach);
-    drawSeg(); drawAttach();
+    drawAttach();
   }
   // A problem written here would be lost in the private mailbox: offer the
   // public report instead, with what was typed so far
@@ -2999,13 +3187,19 @@ function feedback(kind, projectId, withLog, keep) {
     el('button', { type: 'button', class: 'link', onclick: () => { close(); feedback('bug', where === 'launcher' ? null : where, undefined, { title: title.value, text: text.value }); } }, t('fb_to_bug'))));
   const status = el('div', { class: 'fb-status', hidden: true });
   const say = (msg) => { status.hidden = false; status.replaceChildren(icon('info'), el('span', {}, msg)); };
-  const card = el('div', { class: 'modal-box fb-box' });
+  const card = el('div', { class: inline ? 'fb-box inline' : 'modal-box fb-box' });
   // What the box turns into once the message has left (or is kept for later)
+  let delivered = false;
+  const reset = () => {
+    if (!inline) return close();
+    forms.delete(kind);
+    if (topic === kind) renderFeedback();
+  };
   const done = (ok) => card.replaceChildren(el('div', { class: 'fb-done' + (ok ? ' ok' : ' later') },
     el('span', { class: 'fb-done-badge' }, icon(ok ? 'check' : 'send')),
     el('h2', {}, t(ok ? 'fb_ok_title' : 'fb_queued_title')),
     el('p', { class: 'dim' }, t(ok ? 'fb_ok_text' : 'fb_queued_text')),
-    el('div', { class: 'modal-actions' }, el('button', { class: 'btn primary', onclick: close }, t('close')))));
+    el('div', { class: 'modal-actions' }, el('button', { class: 'btn primary', onclick: reset }, t('close')))));
   const send = async () => {
     go.disabled = true;
     go.replaceChildren(el('span', { class: 'spinner' }), t('fb_sending'));
@@ -3016,7 +3210,7 @@ function feedback(kind, projectId, withLog, keep) {
         text: text.value.trim(), contact: contact.value.trim() || null,
         details: details(kind === 'recomp' ? null : where, true),
       } });
-      if (r.status === 'sent' || r.status === 'queued') { snap.feedback_outbox = r.outbox || 0; done(r.status === 'sent'); await update('snapshot'); return; }
+      if (r.status === 'sent' || r.status === 'queued') { delivered = true; snap.feedback_outbox = r.outbox || 0; done(r.status === 'sent'); await update('snapshot'); return; }
       say(r.status === 'limited' ? t('fb_limited') : t('fb_failed', { err: r.error || '?' }));
     } catch (e) {
       say(t('fb_failed', { err: String(e) }));
@@ -3028,7 +3222,7 @@ function feedback(kind, projectId, withLog, keep) {
     if (priv) return send();
     const log = failHere() && logBox.checked ? lastFail.log : null;
     openLink(feedbackUrl(where, { title: title.value.trim(), text: text.value.trim(), log }));
-    close();
+    if (!inline) close();
   } }, icon(priv ? 'send' : 'external'), t(priv ? 'fb_send' : 'fb_go'));
   // Nothing to send without a title (or the game's name)
   title.addEventListener('input', () => { go.disabled = !title.value.trim(); });
@@ -3037,7 +3231,27 @@ function feedback(kind, projectId, withLog, keep) {
     ...body,
     status,
     priv ? el('p', { class: 'fb-go-note dim small' }, icon('lock'), t('fb_private_note')) : el('p', { class: 'fb-go-note dim small' }, t('fb_go_note')),
-    el('div', { class: 'modal-actions' }, el('button', { class: 'btn ghost', onclick: close }, t('cancel')), go));
+    el('div', { class: 'modal-actions' }, inline ? null : el('button', { class: 'btn ghost', onclick: close }, t('cancel')), go));
+  if (inline) {
+    const fields = card.querySelectorAll('.field');
+    const pair = el('div', { class: 'subject-fields' });
+    if (kind !== 'recomp') {
+      fields[0].before(pair);
+      pair.append(fields[0], fields[1]);
+    }
+    const counter = el('small', { class: 'field-count' });
+    const measure = () => { counter.textContent = text.value.length + ' / ' + text.maxLength; };
+    text.closest('.field').querySelector('span').append(counter);
+    text.addEventListener('input', measure);
+    measure();
+    const read = () => delivered ? null : ({ title: title.value, text: text.value, contact: contact.value, system: system.value, log: logBox.checked, where });
+    if (attach.parentNode) {
+      const summary = el('details', { class: 'attachments' }, el('summary', {}, t('fb_attach')));
+      attach.replaceWith(summary);
+      summary.append(attach);
+    }
+    return { node: card, read, refresh: drawAttach };
+  }
   box.append(card);
   closeAsk = close;
   document.body.append(box);
@@ -3079,8 +3293,12 @@ function renderSent() {
   // waits to be read
   $('tb-feedback').classList.toggle('replied', unseen > 0);
   $('tb-fb-label').textContent = unseen ? t('fbr_head') : t('nav_feedback');
-  $('fb-sent').hidden = !all.length;
-  if (!all.length) return;
+  $('fb-sent').hidden = !inboxOpen;
+  $('sent-tab').textContent = t('fbr_title') + (unseen ? ' (' + unseen + ')' : '');
+  if (!all.length) {
+    $('fb-sent-list').replaceChildren(el('p', { class: 'dim' }, t('no_messages')));
+    return;
+  }
   // Answers not read first, then the newest
   const list = [...all].sort((a, b) => ((b.reply && !b.reply_seen) - (a.reply && !a.reply_seen)) || ((b.reply?.at || b.written) - (a.reply?.at || a.written)));
   const shown = sentMore ? list : list.slice(0, 4);
@@ -3150,7 +3368,7 @@ function noticeReplies() {
   for (const m of fresh) repliesNoticed.add(m.id + ':' + m.reply.at);
   document.querySelectorAll('.fbr-toast').forEach((n) => n.remove());
   const all = repliesUnseen();
-  const go = () => { node.remove(); all.length === 1 ? openReply(all[0].id) : show('feedback'); };
+  const go = () => { node.remove(); if (all.length === 1) openReply(all[0].id); else { inboxOpen = true; show('feedback'); } };
   const node = el('div', { class: 'fbr-toast', role: 'status' },
     el('span', { class: 'fb-badge talk' }, icon('chat')),
     el('div', { class: 'fbr-toast-text' }, el('b', {}, t('fbr_head')),
@@ -3564,7 +3782,7 @@ function fillUpdates() {
   updPop.style.setProperty('--arrow', (r.left + r.width / 2 - left) / z + 'px');
 }
 document.addEventListener('pointerdown', (e) => { if (updPop && !updPop.contains(e.target) && !$('tb-updates').contains(e.target)) closeUpdates(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUpdates(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && updPop) { e.preventDefault(); closeUpdates(); } });
 
 // Every game with an update, one after another (a task runs one at a time).
 // A game that is open, or that does not start (the engine says no), is
@@ -3615,6 +3833,10 @@ async function nextInQueue(finished) {
 // not reached, or only an unfinished update to finish) Update rebuilds right
 // away, as before.
 function askUpdate(p) {
+  if (snap.busy || updAll || p.running) {
+    if (p.running) toast(t('playing_hint', { name: p.name }));
+    return;
+  }
   if (!p.can_update || !p.new_entries.length) { startTask(p, 'update'); return; }
   const entries = p.new_entries;
   const from = Math.max(0, ...p.news.map((e) => e.number));
@@ -3693,6 +3915,7 @@ function render() {
   document.documentElement.lang = lang;
   for (const n of document.querySelectorAll('[data-i18n]')) n.textContent = t(n.dataset.i18n);
   $('nav-refresh').title = t('refresh');
+  document.querySelector('.nav[data-view=settings]').title = t('nav_settings');
   // A game's page belongs to the Library, wherever it was opened from (Back
   // still returns there)
   for (const n of document.querySelectorAll('.nav, .tb-btn')) n.classList.toggle('on', n.dataset.view === (view === 'project' ? 'library' : view));
@@ -3720,10 +3943,13 @@ function render() {
 
 // Changing page: what the new page holds arrives one piece after another
 let entering = null;
+let previousView = 'home';
 function show(v) {
+  if (['credits', 'feedback'].includes(v) && !['credits', 'feedback'].includes(view)) previousView = view;
   const go = () => {
+    if (v === 'feedback' && view !== v && repliesUnseen().length) inboxOpen = true;
     view = v;
-    if (v !== 'project') shownProject = null;
+    if (!['project', 'credits', 'feedback'].includes(v)) shownProject = null;
     closeManageMenu();
     render();
     const page = $('view-' + view);
@@ -3738,10 +3964,12 @@ function show(v) {
 let cameFrom = 'library';
 let openTab = null;
 function openProject(id, tab) {
-  if (['home', 'library', 'roadmap'].includes(view)) cameFrom = view;
+  if (view !== 'project') {
+    cameFrom = ['credits', 'feedback'].includes(view) && previousView === 'project' ? 'library' : view;
+  }
   current = id;
   openTab = tab || null;
-  if (tab) projectTab = tab;
+  projectTab = tab || 'overview';
   show('project');
 }
 function goBack() { show(cameFrom); }
@@ -3749,7 +3977,7 @@ function goBack() { show(cameFrom); }
 function showNews() {
   homeDays = HOME_DAYS;
   show('home');
-  requestAnimationFrame(() => document.querySelector('.home-news').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  $('feed-scroll').scrollTop = 0;
 }
 
 for (const n of document.querySelectorAll('[data-icon]')) n.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[n.dataset.icon]}</svg>`;
@@ -3766,8 +3994,53 @@ $('tb-updates').addEventListener('click', (e) => { e.stopPropagation(); openUpda
 $('announce').addEventListener('click', () => openAnnouncements());
 $('nav-refresh').addEventListener('click', () => refresh());
 $('home-video').addEventListener('click', () => { if (snap && snap.latest_video) watchVideo(snap.latest_video); });
-$('home-more').addEventListener('click', () => { homeDays += HOME_DAYS_MORE; renderNews(); });
-$('ab-contact').addEventListener('click', () => show('feedback'));
+$('home-more').addEventListener('click', () => {
+  const next = homeDays;
+  homeDays += HOME_DAYS_MORE;
+  renderNews();
+  const target = $('home-feed').children[next];
+  if (target) {
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start' });
+  }
+});
+$('home-reset').onclick = () => {
+  homeDays = HOME_DAYS;
+  renderNews();
+  $('feed-scroll').scrollTop = 0;
+};
+$('all-games').onclick = () => { librarySystem = null; show('library'); };
+$('engine-story').onclick = () => { showGoal = false; show('about'); };
+$('map-goal').onclick = () => { showGoal = true; renderEngineMap(); };
+$('map-now').onclick = () => { showGoal = false; renderEngineMap(); };
+$('editor-zoom').onclick = () => openImage($('editor-zoom').querySelector('img').src);
+$('ab-contact').onclick = () => {
+  if (snap.feedback_inbox === false) { toast(t('fb_unavailable')); return; }
+  show('feedback');
+  selectTopic('talk');
+};
+$('write-tab').onclick = () => { inboxOpen = false; renderFeedback(); };
+$('sent-tab').onclick = () => { inboxOpen = true; renderFeedback(); };
+for (const panel of ['credits', 'feedback']) {
+  const back = el('button', { class: 'plain panel-back', onclick: () => show(previousView) }, icon('back'),
+    el('span', { 'data-i18n': 'return_page' }));
+  $('view-' + panel).prepend(back);
+}
+for (let i = 1; i <= 74; i++) {
+  document.querySelector('.sky').append(el('i', {
+    style: '--xx:' + (i * 61.8 % 100) + '%;--yy:' + (i * i * 2.77 % 67) + '%;--int:' + (i % 7 + 2) / 10,
+  }));
+}
+$('side-search').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('side-games').querySelector('.hits .side-game')?.click();
+  if (e.key === 'Escape') {
+    e.stopPropagation();
+    e.preventDefault();
+    sideQuery = $('side-search').value = '';
+    renderSide();
+    $('side-search').blur();
+  }
+});
 $('ab-license').addEventListener('click', () => showLicense(false));
 // The launcher draws its own title bar: these are its three buttons. Dragging
 // and the double click to maximize come from data-tauri-drag-region.
@@ -3800,7 +4073,15 @@ $('dock-report').addEventListener('click', () => feedback('bug', task.project, t
 $('fb-open-list').addEventListener('click', () => openLink(reportedUrl()));
 $('lightbox').addEventListener('click', () => { $('lightbox').hidden = true; });
 document.addEventListener('keydown', (e) => {
+  if (!$('lightbox').hidden && imageList.length > 1 && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+    const i = imageList.indexOf($('lightbox-img').getAttribute('src'));
+    const step = e.key === 'ArrowLeft' ? -1 : 1;
+    $('lightbox-img').src = imageList[(i + step + imageList.length) % imageList.length];
+    e.preventDefault();
+    return;
+  }
   if (e.key === 'Escape') {
+    if (e.defaultPrevented) return;
     if (licenseBox) { if (!licenseBox.dataset.must) { licenseBox.remove(); licenseBox = null; } }
     else if (closeAsk) closeAsk();
     else if (clClose) clClose();
@@ -3808,9 +4089,11 @@ document.addEventListener('keydown', (e) => {
     else if (videoClose) videoClose();
     else if (machineClose) machineClose();
     else if (!$('lightbox').hidden) $('lightbox').hidden = true;
+    else if (!$('ach-modal').hidden) $('ach-modal').hidden = true;
     else if (view === 'project') goBack();
+    else if (['credits', 'feedback'].includes(view)) show(previousView);
   }
-  if (e.key === 'Enter' && document.activeElement.classList.contains('card')) document.activeElement.click();
+  if (e.ctrlKey && e.key.toLowerCase() === 'k' && !document.querySelector('.modal:not([hidden])')) { e.preventDefault(); $('side-search').focus(); }
 });
 // No browser context menu or image dragging: it is an app, not a page
 document.addEventListener('contextmenu', (e) => { if (!e.target.closest('pre, code, dd, .toast, input, textarea')) e.preventDefault(); });

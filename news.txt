@@ -18,6 +18,14 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[45] 2026-12-14
+- Launcher 0.4.16: a new look for NicoLauncher. Home puts the latest video and the day's news side by side. Load more to read earlier days
+- Open a game straight from its cover in The Collection, or filter the Library by system and switch between covers and a list
+- Cleaner game pages with quick access to achievements, screenshots and updates. The gear still holds all your game settings
+- Explore Nico Engine in About Nico, with a look inside the editor and a diagram of which games use the shared renderer
+- Feedback and Credits have a new look too
+- Fixed an issue where updates could fail after you moved or renamed a game's folder because CMake was still looking in the old location
+
 [44] 2026-12-13
 - Launcher 0.4.15: restoring the window from the taskbar no longer makes the Library covers flash
 - New line under Buy me a coffee: free, open source, always. Support keeps classic games alive on modern PCs

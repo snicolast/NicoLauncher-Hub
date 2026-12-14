@@ -275,26 +275,7 @@ dd .source:hover .ico { color: var(--text); }
 .author h2 { font-size: 20px; }
 .author-logo { height: 30px; width: auto; display: block; margin: 4px 0 8px; }
 .author .small { margin-top: 10px; }
-/* Credits: a card per project, its people one per row */
-#c-repos { display: grid; gap: 10px; }
-.cr-proj { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.cr-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
-.cr-head .side-art.side-icon { width: 34px; margin: 0; border-radius: 8px; }
-.cr-head strong { font-size: 15px; font-weight: 600; }
-.cr-repo { margin-left: auto; display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12.5px; color: var(--dim); cursor: pointer; background: none; border: 0; padding: 4px 0; }
-.cr-repo:hover { color: var(--text); }
-.cr-people { border-top: 1px solid var(--line); padding: 6px 14px 8px; display: grid; gap: 2px; }
-.cr-person { display: grid; grid-template-columns: 26px minmax(150px, 210px) 1fr auto; align-items: center; gap: 10px; padding: 6px 0; }
-.cr-os { display: grid; place-items: center; color: #c8d0e4; }
-.cr-os .pico { width: 15px; height: 15px; }
-.cr-os .ico svg { width: 15px; height: 15px; }
-.cr-role { color: var(--dim); font-size: 13px; }
-.cr-who { font-weight: 600; display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
-.cr-person.me .cr-who { color: var(--accent-2); }
-.cr-tag { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent-2); background: rgba(79, 140, 255, .14); border-radius: 6px; padding: 2px 7px; }
-.cr-gh { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--dim); background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
-.cr-gh:hover { color: var(--text); border-color: var(--line-2); }
-.cr-gh .ico svg { width: 13px; height: 13px; }
+
 .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .rules li { display: flex; gap: 10px; align-items: flex-start; color: #c5cce0; }
 .rules .ico { color: var(--good); margin-top: 2px; }
@@ -392,9 +373,7 @@ html.idle *, html.idle *::before, html.idle *::after { animation-play-state: pau
 @keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.1) translateX(-1.5%); } }
 
 
-#home-feed { max-width: 860px; }
 .news-more { margin: -4px 0 0 -10px; justify-self: start; }
-#home-more { margin: -8px 0 0 66px; }
 .video { display: grid; gap: 12px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .video-art { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: linear-gradient(135deg, #1a2140, #0d111f); transition: border-color .2s, transform .2s var(--ease); }
 .video-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -406,12 +385,8 @@ html.idle *, html.idle *::before, html.idle *::after { animation-play-state: pau
 .video-text strong { font-weight: 600; line-height: 1.35; }
 @media (min-width: 1700px) { body { zoom: 1.12; } }
 @media (min-width: 2300px) { body { zoom: 1.3; } }
-.feed-block { padding: 14px 16px; border-radius: 14px; background: rgba(17, 22, 38, .82); border: 1px solid var(--line); margin-bottom: 10px; transition: border-color .2s, transform .2s var(--ease); }
-.feed-block.link { cursor: pointer; }
-.feed-block.link:hover { border-color: var(--line-2); transform: translateX(3px); }
 .feed-from { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .feed-from .mark { flex: none; transform: scale(.72); margin: -4px; }
-.feed-logo { height: 26px; max-width: 60px; object-fit: contain; flex: none; }
 .feed-block ul { margin: 0; padding-left: 18px; color: #c5cce0; line-height: 1.5; }
 .feed-block li { margin-bottom: 4px; }
 .feed-had { display: flex; align-items: center; gap: 10px; margin: 10px 0 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
@@ -485,36 +460,6 @@ main { isolation: isolate; }
 .ach.fresh { border-color: rgba(255, 207, 90, .5); box-shadow: 0 0 18px rgba(255, 207, 90, .12); }
 .ach-badge { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #ffd56b; background: rgba(8, 11, 20, .6); border: 1px solid rgba(255, 207, 90, .3); backdrop-filter: blur(8px); }
 .ach-badge .ico { width: 13px; height: 13px; }
-
-/* The row of achievements under a game's header */
-.ach-strip { display: flex; align-items: center; gap: 22px; margin: 4px 36px 26px; padding: 12px 16px 12px 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
-.ach-sum { display: flex; align-items: center; gap: 12px; flex: none; padding-right: 22px; border-right: 1px solid var(--line); }
-.ach-sum-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: #ffcf5a; background: linear-gradient(145deg, rgba(255, 207, 90, .22), rgba(217, 165, 49, .06)); box-shadow: inset 0 0 0 1px rgba(255, 207, 90, .3); }
-.ach-sum-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ach-sum-text h2 { font-size: 11px; margin: 0 0 1px; }
-.ach-sum-count { font-size: 18px; line-height: 1.1; }
-.ach-sum-count strong { font-weight: 600; color: #ffd56b; }
-.ach-row { flex: 1; min-width: 0; display: flex; gap: 8px; }
-.ach-tile { position: relative; flex: none; width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); color: #4f5872; cursor: default; transition: transform .15s var(--ease), border-color .15s; }
-.ach-tile .ico { width: 20px; height: 20px; }
-.ach-tile:hover, .ach-tile:focus-visible { transform: translateY(-2px); border-color: var(--line-2); outline: none; z-index: 2; }
-.ach-tile.on { color: #ffcf5a; background: linear-gradient(145deg, rgba(255, 207, 90, .24), rgba(217, 165, 49, .06)); border-color: rgba(255, 207, 90, .35); }
-.ach-tile.fresh { box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(79, 140, 255, .5); }
-.ach-tile.more { font: inherit; font-size: 12.5px; font-weight: 600; color: var(--dim); cursor: pointer; }
-.ach-tile.more:hover { color: var(--text); }
-.ach-tile-bar { position: absolute; left: 6px; right: 6px; bottom: 5px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; }
-.ach-tile-bar div { height: 100%; background: var(--accent); }
-.ach-tip { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 4px); width: 230px; padding: 10px 12px; border-radius: 10px; background: var(--surface-3); border: 1px solid var(--line-2); box-shadow: 0 14px 34px rgba(0, 0, 0, .55); display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--dim); text-align: left; opacity: 0; pointer-events: none; transition: opacity .12s, transform .12s; }
-.ach-tile:hover .ach-tip, .ach-tile:focus-visible .ach-tip { opacity: 1; transform: translate(-50%, 0); }
-.ach-tip strong { color: var(--text); font-size: 12.5px; letter-spacing: .02em; }
-.ach-tip em { font-style: normal; margin-top: 4px; color: var(--accent-2); }
-.ach-tip em.on { color: #e8c463; }
-.ach-row .ach-tile:first-child .ach-tip { left: 0; transform: translate(0, 4px); }
-.ach-row .ach-tile:first-child:hover .ach-tip { transform: none; }
-.ach-box { width: min(900px, calc(100vw - 120px)); max-height: min(780px, calc(100vh - 200px)); margin-top: 34px; display: flex; flex-direction: column; }
-.ach-box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
-.ach-box-head h2 { margin-bottom: 2px; }
-.ach-box .ach-grid { overflow-y: auto; padding-right: 4px; }
 
 /* --------------------------------------------------------------- feedback */
 .fb-card.bug, .fb-badge.bug { --tone: 255, 107, 107; }
@@ -994,22 +939,6 @@ main { isolation: isolate; }
 .meter.prev i.on { background: #c79bff; } .meter.work i.on { background: var(--warn); } .meter.res i.on { background: #6f7a95; }
 
 /* ---------------------------------------------------------------- Home */
-.mission { position: relative; padding: 46px 40px 34px; overflow: hidden; border-bottom: 1px solid var(--line); isolation: isolate; }
-.mission::before { content: ""; position: absolute; inset: 0; z-index: -1; background:
-  radial-gradient(900px 420px at 85% 0%, rgba(79, 140, 255, .22), transparent 60%),
-  radial-gradient(600px 300px at 10% 120%, rgba(255, 184, 77, .10), transparent 60%),
-  repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 56px),
-  repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 56px); }
-/* On a wide window the title, the text and the video card grow with it, so
-   the space between them does not */
-.mission-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(400px, 32%, 620px); gap: clamp(40px, 5vw, 120px); align-items: center; }
-.mission-title { margin: 14px 0; font: 700 clamp(62px, 3.6vw, 92px)/1 "Nico Title", "Barlow Condensed", sans-serif; letter-spacing: .005em; text-transform: uppercase; }
-.mission-sub { color: #c6cde0; font-size: clamp(15.5px, .78vw, 18px); line-height: 1.6; max-width: clamp(640px, 38vw, 860px); }
-.mission-stats { display: flex; flex-wrap: wrap; gap: 14px 34px; margin-top: 26px; }
-.stat b { display: block; font: 700 30px/1 "Nico Title", sans-serif; color: #fff; }
-.stat span { font-size: 12px; color: var(--dim); letter-spacing: .04em; }
-.home-sec + .home-sec { margin-top: 30px; }
-.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 12px; }
 .stage-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .gcard { position: relative; height: 196px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); cursor: pointer; isolation: isolate; transition: border-color .2s, transform .2s var(--ease); }
 .gcard:hover, .gcard:focus-visible { border-color: var(--line-2); transform: translateY(-3px); outline: none; }
@@ -1029,16 +958,6 @@ main { isolation: isolate; }
 /* ---------------------------------------------------------------- News */
 
 /* ---------------------------------------------------------------- About Nico */
-.ab-hero { position: relative; padding: 64px 48px 48px; overflow: hidden; isolation: isolate; }
-.ab-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background:
-  radial-gradient(700px 380px at 78% 30%, rgba(79, 140, 255, .28), transparent 65%),
-  radial-gradient(500px 300px at 95% 90%, rgba(199, 155, 255, .14), transparent 60%),
-  linear-gradient(180deg, #0c1222, var(--bg)); }
-.ab-title { font: 700 70px/1 "Nico Title", "Barlow Condensed", sans-serif; text-transform: uppercase; margin: 16px 0 18px; max-width: 760px; }
-.ab-title em { font-style: normal; color: var(--accent-2); }
-.ab-sub { color: #c6cde0; font-size: 16.5px; line-height: 1.6; max-width: 660px; }
-.ab-mark { position: absolute; right: 70px; top: 70px; width: 230px; height: 230px; border-radius: 52px; background: url(img/mark.png) center / cover; box-shadow: 0 40px 120px rgba(79, 140, 255, .45); transform: rotate(-6deg); opacity: .95; z-index: -1; }
-@media (max-width: 1250px) { .ab-mark { width: 150px; height: 150px; border-radius: 36px; right: 36px; top: 36px; opacity: .5; } }
 .ab-body { padding: 8px 48px 48px; }
 .ab-sec { margin-top: 38px; }
 .ab-sec > h2 { margin-bottom: 14px; }
@@ -1193,13 +1112,6 @@ main { isolation: isolate; }
 .record .own { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--dim); display: flex; gap: 10px; align-items: flex-start; }
 .record .own .ico { color: var(--good); }
 
-@media (max-width: 1250px) {
-  .mission-grid { grid-template-columns: minmax(0, 1fr); }
-  .mission-title { font-size: 50px; }
-  .social { max-width: 460px; }
-}
-/* The page of a game has more on top now: its machine, stage and origin */
-#view-project .hero { height: 450px; }
 
 /* Feedback and Credits in the title bar, beside the megaphone: out of the
    sidebar's way, always at hand. Feedback turns green while an answer from
@@ -1229,16 +1141,6 @@ main { isolation: isolate; }
 .social-video { gap: 10px; }
 .social-video .video-text { padding: 0 4px 2px; gap: 4px; }
 .social-video .video-text strong { font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.social-video .video-text .small { color: var(--dim); font-size: 11.5px; }
-.video-over { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #ff6b81; }
-.home-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 46%); align-items: stretch; }
-.home-main { min-width: 0; padding: 26px 32px 40px 40px; }
-.home-news .sec-head { margin-bottom: 18px; }
-.home-news { min-width: 0; padding: 26px 40px 40px 30px; border-left: 1px solid var(--line); background: linear-gradient(90deg, rgba(255, 255, 255, .02), rgba(255, 255, 255, 0) 70%); }
-.home-hint { color: var(--dim); font-size: 13px; margin: -4px 0 16px; }
-.home-news #home-feed .feed-block { padding: 12px 14px; }
-.home-news #home-more { margin: 2px 0 0 76px; padding: 7px 16px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .04); }
-.home-news #home-more:hover { border-color: var(--line-2); color: var(--text); }
 /* A tile for each machine of the collection */
 .machines { display: grid; gap: 14px; }
 .machines.bare { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
@@ -1247,29 +1149,6 @@ main { isolation: isolate; }
 :is(.machine, .machine-box).hw2 { --hc: 185, 240, 201; }
 :is(.machine, .machine-box).hw3 { --hc: 245, 163, 199; }
 :is(.machine, .machine-box).hwx { --hc: 170, 179, 200; }
-.machine { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 250px 22px; align-items: center; gap: 18px; min-height: 150px; padding: 20px 18px 20px 26px; border-radius: 16px; border: 1px solid var(--line); overflow: hidden; isolation: isolate;
-  background: radial-gradient(520px 200px at 0% 0%, rgba(var(--hc), .13), rgba(var(--hc), 0) 70%), var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, transform .2s var(--ease), box-shadow .2s; }
-.machine::before { content: ""; position: absolute; left: 0; top: 20px; bottom: 20px; width: 3px; border-radius: 0 3px 3px 0; background: rgb(var(--hc)); box-shadow: 0 0 12px rgba(var(--hc), .6); }
-.machine:hover, .machine:focus-visible { border-color: rgba(var(--hc), .45); transform: translateY(-2px); box-shadow: 0 18px 44px rgba(0, 0, 0, .4); outline: none; }
-.machine-top { display: flex; align-items: center; gap: 10px; }
-.machine-top .soon-badge { padding: 3px 9px; font-size: 10.5px; }
-.machine h3 { font: 700 32px/1 "Nico Title", "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .02em; margin: 10px 0 6px; }
-.machine.soon h3 { color: #c6cde0; }
-.machine-text > p { font-size: 12.5px; color: var(--dim); }
-.machine-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 14px; font-size: 12.5px; }
-.machine-foot b { font-weight: 600; }
-.machine-art { position: relative; height: 112px; }
-.fan { position: absolute; top: 50%; width: 150px; height: 92px; border-radius: 10px; overflow: hidden; background-size: cover; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 12px 26px rgba(0, 0, 0, .55); transition: transform .35s var(--ease); }
-.fan img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.fan.soon img { filter: grayscale(.5) brightness(.75); }
-.fan.f0 { left: 50px; z-index: 3; transform: translateY(-50%); }
-.fan.f1 { left: 0; z-index: 2; transform: translateY(-50%) rotate(-7deg) scale(.88); }
-.fan.f2 { left: 100px; z-index: 1; transform: translateY(-50%) rotate(7deg) scale(.88); }
-.machine:hover .fan.f0 { transform: translateY(-54%) scale(1.03); }
-.machine:hover .fan.f1 { transform: translate(-14px, -50%) rotate(-11deg) scale(.88); }
-.machine:hover .fan.f2 { transform: translate(14px, -50%) rotate(11deg) scale(.88); }
-.machine-go { color: var(--dim); transition: color .2s, transform .2s var(--ease); }
-.machine:hover .machine-go { color: rgb(var(--hc)); transform: translateX(3px); }
 /* A machine's window, with its games */
 .machine-modal.leaving { animation: fade-out .18s forwards; }
 .modal-box.machine-box { position: relative; width: min(var(--w, 1040px), calc(100vw - 60px)); max-height: calc(100vh - 60px); overflow-y: auto; padding: 30px 32px 22px;
@@ -1284,13 +1163,6 @@ main { isolation: isolate; }
 .machine-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
 .machine-box .stage-legend { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
 @keyframes fade-out { to { opacity: 0; } }
-@media (max-width: 1100px) {
-  .home-split { grid-template-columns: minmax(0, 1fr); }
-  .home-news { border-left: 0; border-top: 1px solid var(--line); padding-left: 40px; }
-  .machine { grid-template-columns: minmax(0, 1fr) 22px; }
-  .machine-art { display: none; }
-}
-
 /* ---------------------------------------------------------------- the pages, along the top
    The sidebar is only the user's games; the pages are a bar over the stage */
 .topnav { flex: none; display: flex; align-items: center; gap: 4px; height: 54px; padding: 0 22px; border-bottom: 1px solid var(--line); background: rgba(10, 13, 22, .9); position: relative; z-index: 6; }
@@ -1350,47 +1222,12 @@ main { isolation: isolate; }
 
 /* ---------------------------------------------------------------- Nico Engine, in Home's header */
 :root { --eng: #ff7a3d; --eng-2: #ffb08a; }
-/* The engine after the project, its own dot between them; on a narrow
-   window it goes to the line below, dot first */
-.overline.eng-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
-.overline.eng-line .e { display: inline-flex; align-items: center; gap: 7px; color: var(--eng); }
-.overline.eng-line .e > i { width: 6px; height: 6px; border-radius: 50%; background: var(--eng); box-shadow: 0 0 8px var(--eng); }
-.eng-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
-.eng-tags > small { margin-right: 2px; font-size: 11.5px; color: var(--dim); }
-.eng-tags > span { padding: 4px 10px; border-radius: 999px; border: 1px dashed rgba(255, 122, 61, .4); background: rgba(255, 122, 61, .06); font-size: 11.5px; color: #f3d2c2; }
-/* The games already on Nico Engine: under the tags on Home, a plate on the
-   game's page, a band under its picture, a chip and an orange edge on its
-   card and a mark in the sidebar */
-.eng-on { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
-.eng-on[hidden] { display: none; }
-.eng-on > small { margin-right: 2px; font-size: 11.5px; color: var(--dim); }
-.eng-game { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 3px; border-radius: 999px; border: 1px solid rgba(255, 122, 61, .6);
-  background: rgba(255, 122, 61, .14); font: inherit; font-size: 11.5px; color: #ffe1d2; cursor: pointer; }
-.eng-game:hover { background: rgba(255, 122, 61, .24); }
-.eng-game .side-art.side-icon { width: 20px; margin: 0; border-radius: 50%; }
-.eng-game i { font-style: normal; color: var(--eng-2); }
 .hw.hw-eng { color: var(--eng-2); border-color: rgba(255, 122, 61, .55); background: rgba(40, 16, 6, .72); }
 .hw-eng .ico, .eng-chip .ico { width: 13px; height: 13px; color: var(--eng); }
 .chip.eng-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
   color: #ffe1d2; background: rgba(120, 44, 10, .55); border-color: rgba(255, 122, 61, .6); white-space: nowrap; }
 .side-eng { flex: none; display: inline-grid; width: 15px; height: 15px; margin-right: 2px; color: var(--eng); filter: drop-shadow(0 0 4px rgba(255, 122, 61, .6)); }
 .side-eng .ico { width: 15px; height: 15px; }
-.card.eng-card { border-color: rgba(255, 122, 61, .45); box-shadow: 0 0 0 1px rgba(255, 122, 61, .15), 0 18px 50px rgba(0, 0, 0, .45), inset 0 -3px 0 var(--eng); }
-.card.eng-card:hover, .card.eng-card:focus-visible { border-color: rgba(255, 122, 61, .7); box-shadow: 0 0 0 1px rgba(255, 122, 61, .25), 0 22px 50px rgba(0, 0, 0, .55), inset 0 -3px 0 var(--eng); }
-.card.eng-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(0deg, rgba(255, 122, 61, .22), transparent); pointer-events: none; }
-.eng-band { display: flex; align-items: center; gap: 14px; padding: 14px 36px;
-  background: linear-gradient(90deg, rgba(255, 122, 61, .22), rgba(255, 122, 61, .07) 55%, rgba(255, 122, 61, .02));
-  border-top: 1px solid rgba(255, 122, 61, .45); border-bottom: 1px solid rgba(255, 122, 61, .25); }
-.eng-band[hidden] { display: none; }
-.eng-tile { width: 52px; height: 52px; border-radius: 13px; flex: none; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #2a1a12, #0d0a0c 75%); border: 1px solid rgba(255, 122, 61, .55); box-shadow: 0 0 22px rgba(255, 122, 61, .35), inset 0 0 14px rgba(255, 122, 61, .18); }
-.eng-tile .eng-logo { width: 40px; height: 40px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6)); }
-.eng-text { min-width: 0; }
-.eng-k { font: 700 10.5px/1 "Segoe UI", Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--eng); }
-.eng-t { font-size: 13px; color: #f1dfd6; margin-top: 6px; line-height: 1.45; }
-.eng-t b { color: #fff; font-weight: 600; }
-.btn.eng-go { margin-left: auto; flex: none; border-color: rgba(255, 122, 61, .45); color: var(--eng-2); border-radius: 999px; }
-.eng-tags > .link-btn { margin-left: 4px; font-size: 12px; color: var(--eng-2); }
-
 /* ---------------------------------------------------------------- updates, in the title bar */
 .tb-btn.updates { border-color: rgba(61, 220, 151, .55); color: #eafff4; background: linear-gradient(180deg, rgba(61, 220, 151, .26), rgba(32, 185, 120, .14)); }
 .tb-btn.updates .ico { color: var(--good); }
