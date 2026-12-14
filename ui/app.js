@@ -15,6 +15,8 @@ const STR = {
     cover_mode: "Covers",
     one_change: "1 change",
     many_changes: "{n} changes",
+    fold_news: "Collapse news for {name}",
+    unfold_news: "Expand news for {name}",
     engine_first: "{name} is the first game to use the Nico Engine renderer.",
     first_short: "First to use the Nico Engine renderer",
     engine_count: "{n} of {total} games use the shared renderer.",
@@ -327,6 +329,8 @@ const STR = {
     cover_mode: "Portadas",
     one_change: "1 cambio",
     many_changes: "{n} cambios",
+    fold_news: "Plegar noticias de {name}",
+    unfold_news: "Desplegar noticias de {name}",
     engine_first: "{name} es el primer juego que usa el renderizador de Nico Engine.",
     first_short: "Primer juego con el renderizador de Nico Engine",
     engine_count: "{n} de {total} juegos usan el renderizador común.",
@@ -1998,6 +2002,8 @@ $('side-search').addEventListener('keydown', (e) => {
 // "Show earlier news" adds a few days more
 const HOME_DAYS = 1, HOME_DAYS_MORE = 3;
 let homeDays = HOME_DAYS;
+// Session only. Keep folds across redraws, but show new releases on the same day.
+const foldedNews = new Set();
 function renderNews() {
   const items = newsItems();
   const days = [];
@@ -2023,32 +2029,51 @@ function renderNews() {
   $('home-reset').hidden = homeDays === HOME_DAYS;
   const count = (b) => b.lines.length + b.had.length;
   const badge = (p) => p ? gameIcon(p) : el('span', { class: 'mark', 'aria-hidden': 'true' });
-  const block = (b, single) => {
+  const block = (b, day, single, id) => {
     const p = b.from;
+    const name = p ? p.name : 'NicoLauncher';
+    const key = JSON.stringify([day, p?.id, b.version]);
     const update = p && b.isNew && hasUpdate(p);
     const installed = p && p.state === 'ready' && !b.isNew && p.news.some((e) => e.number === b.version);
     const from = el(p ? 'button' : 'strong', p ? { class: 'plain', onclick: () => openGame(p, 'news') } : {},
-      badge(p), p ? p.name : 'NicoLauncher', p && onEngine(p) ? icon('nicoengine') : null,
+      badge(p), name, p && onEngine(p) ? icon('nicoengine') : null,
       p ? el('small', {}, t('version_short', { n: b.version })) : null);
-    return el('div', { class: 'feed-block' },
-      el('div', { class: 'feed-from' }, from,
-        update ? el('button', { class: 'plain', disabled: !!snap.busy || p.running || !!updAll,
-          onclick: () => askUpdate(p) }, icon('download'), t('do_update'))
-          : installed ? el('small', { class: 'feed-installed' }, icon('check'), t('st_ready')) : null),
+    const body = el('div', { class: 'feed-body', id },
       el('ul', {}, ...b.lines.map((l) => el('li', {}, l))),
       b.had.length ? el('div', { class: 'feed-had' }, icon('check'), t('news_installed')) : null,
       b.had.length ? el('ul', { class: 'had' }, ...b.had.map((l) => el('li', {}, l))) : null,
       single && p && artSrc(p, 'background') ? el('button', { class: 'news-art', 'aria-label': p.name,
         onclick: () => openGame(p) }, artPicture(p, 'background')) : null);
+    const toggle = el('button', { class: 'plain feed-toggle', 'aria-controls': id,
+      onclick: () => setOpen(body.hidden) }, icon('chevd'));
+    function setOpen(open) {
+      if (open) foldedNews.delete(key); else foldedNews.add(key);
+      body.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.title = t(open ? 'fold_news' : 'unfold_news', { name });
+      toggle.setAttribute('aria-label', toggle.title);
+    }
+    setOpen(!foldedNews.has(key));
+    const row = el('div', { class: 'feed-block' },
+      el('div', { class: 'feed-from' }, from,
+        update ? el('button', { class: 'plain', disabled: !!snap.busy || p.running || !!updAll,
+          onclick: () => askUpdate(p) }, icon('download'), t('do_update'))
+          : installed ? el('small', { class: 'feed-installed' }, icon('check'), t('st_ready')) : null,
+        toggle), body);
+    return { row, reveal: () => setOpen(true) };
   };
-  const group = (d) => {
+  const group = (d, dayIndex) => {
     const n = d.blocks.reduce((sum, b) => sum + count(b), 0);
-    const rows = d.blocks.map((b) => block(b, n === 1 && days.length === 1));
+    const rows = d.blocks.map((b, i) => block(b, d.key, n === 1 && days.length === 1, `feed-body-${dayIndex}-${i}`));
     const title = dayHead(d.title, el('small', {}, t(n === 1 ? 'one_change' : 'many_changes', { n })));
     if (rows.length > 1) title.append(el('span', { class: 'jump-links' }, ...d.blocks.map((b, i) =>
-      el('button', { class: 'plain', title: b.from?.name || 'NicoLauncher', onclick: () =>
-        rows[i].scrollIntoView({ block: 'start' }) }, badge(b.from), String(count(b))))));
-    return el('div', { class: 'news-date entry', tabindex: '-1' }, title, ...rows);
+      el('button', { class: 'plain', title: b.from?.name || 'NicoLauncher', onclick: () => {
+        const { row, reveal } = rows[i];
+        reveal();
+        row.style.scrollMarginTop = title.offsetHeight + 'px';
+        row.scrollIntoView({ block: 'start' });
+      } }, badge(b.from), String(count(b))))));
+    return el('div', { class: 'news-date entry', tabindex: '-1' }, title, ...rows.map(({ row }) => row));
   };
   $('home-feed').replaceChildren(...(days.length ? days.map(group) : [el('p', { class: 'dim' }, t('home_empty'))]));
   fitHome();
