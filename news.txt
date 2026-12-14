@@ -18,6 +18,9 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[45] 2026-12-14
+- Launcher 0.4.16: fixed an issue where updates could fail after you moved or renamed a game's folder because CMake was still looking in the old location
+
 [44] 2026-12-13
 - Launcher 0.4.15: restoring the window from the taskbar no longer makes the Library covers flash
 - New line under Buy me a coffee: free, open source, always. Support keeps classic games alive on modern PCs
