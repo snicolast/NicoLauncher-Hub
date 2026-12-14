@@ -150,7 +150,7 @@ mod tests {
     fn the_example_is_valid() {
         let c: Config = toml::from_str(include_str!("../config.example.toml")).unwrap();
         let g = c.github.unwrap();
-        assert_eq!(g.repos.len(), 5);
+        assert_eq!(g.repos.len(), 6);
         assert_eq!(g.every, 5);
         assert!(g.pulls && g.notify);
     }
