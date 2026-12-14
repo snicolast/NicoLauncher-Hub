@@ -18,6 +18,9 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[48] 2026-12-14
+- Launcher 0.4.19: use the arrow next to each game to collapse its news on Home. Everything starts expanded, with more space below the date
+
 [47] 2026-12-14
 - Launcher 0.4.18: Nico SB is out as a preview: Speed Busters: American Highways, the 1998 PC racer, recompiled to run natively on your PC, with true widescreen, an HD HUD, sun shadows and HDR, gamepads and steering wheels
 - To play, open Nico SB in your Library, press Install and choose the SpeedBusters.exe of your own GOG edition
