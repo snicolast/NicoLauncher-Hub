@@ -18,6 +18,9 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[49] 2026-12-15
+- Launcher 0.4.20: choose Change artwork from the gear menu to see how your images will look on Home, in the Library and on the game page. Drag a preview to adjust the crop
+
 [48] 2026-12-14
 - Launcher 0.4.19: use the arrow next to each game to collapse its news on Home. Everything starts expanded, with more space below the date
 
