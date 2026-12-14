@@ -18,6 +18,9 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[46] 2026-12-14
+- Launcher 0.4.17: fixed a bug that prevented scrolling through long lists of achievements
+
 [45] 2026-12-14
 - Launcher 0.4.16: a new look for NicoLauncher. Home puts the latest video and the day's news side by side. Load more to read earlier days
 - Open a game straight from its cover in The Collection, or filter the Library by system and switch between covers and a list

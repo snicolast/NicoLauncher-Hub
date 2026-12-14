@@ -195,13 +195,9 @@ const STR = {
     side_search: 'Search {n} games', side_pinned: 'Pinned', side_recent: 'Recently played', side_all: 'All {n} games',
     side_pin_hint: 'Pin a game from its page to keep it here.', side_none: 'No game matches', side_fold: 'Show or hide',
     side_drag: 'Drag to reorder', pin_on: 'Pin to the sidebar', pin_off: 'Unpin from the sidebar', pinned_done: '{name} is pinned to the sidebar',
-    xp_title: 'Experience', xp_arcade: 'Arcade Original', xp_pc: 'PC Edition', xp_default: 'Default',
-    xp_arcade_list: 'The game as it ran in the arcade|Coins, credits and attract mode|Settings of its own, kept apart',
-    xp_pc_list: 'True widescreen|DLAA, DLSS and ray tracing', xp_more: 'And more\u2026',
-    xp_note: 'Switch between them in the game’s options.',
     get_title: 'Get the game', get_text: '{name} is built from your own copy of {game}. It is sold on {store}.',
     get_btn: 'View on {store}', get_note: 'The launcher never downloads the game: you buy it there, then choose it here.',
-    nav_home: 'Home', home_news: 'Latest news', side_games: 'Collection', details: 'Details',
+    nav_home: 'Home', home_news: 'Latest news', side_games: 'Collection',
     home_more: 'Load more', home_video_watch: 'Watch on YouTube', home_video_play: 'Play here',
     video_blocked: 'This video can\'t be played inside the launcher.',
     home_empty: 'No news could be loaded. Check your connection and press Refresh.',
@@ -212,8 +208,7 @@ const STR = {
     soon: 'Coming soon', soon_when: 'Coming {when}', wip_short: 'WIP', soon_state: 'Not out yet',
     soon_note: 'Not out yet: there is nothing to install or play for now. When it comes out, it will be here like the others.',
     plat_windows: 'Windows', plat_macos: 'macOS', plat_linux: 'Linux',
-    platforms: 'Platforms', plat_here: 'Installs and plays here', plat_github: 'Install from GitHub', plat_soon: 'Coming soon', plat_guide: 'Guide',
-    plat_note: 'This launcher installs the Windows version. On {list}, follow the install guide on GitHub for now.',
+    platforms: 'Platforms', plat_here: 'Installs and plays here', plat_github: 'Install from GitHub', plat_soon: 'Coming soon',
     plat_and: ' and ',
     do_hide: 'Hide', do_unhide: 'Show again', chip_hidden: 'Hidden', hidden_done: '{name} is hidden. Show hidden games from the Library.', undo: 'Undo',
     all_hidden: 'All your games are hidden.',
@@ -512,13 +507,9 @@ const STR = {
     side_search: 'Buscar en {n} juegos', side_pinned: 'Fijados', side_recent: 'Jugados hace poco', side_all: 'Los {n} juegos',
     side_pin_hint: 'Fija un juego desde su página para tenerlo aquí.', side_none: 'Ningún juego coincide', side_fold: 'Mostrar u ocultar',
     side_drag: 'Arrastra para ordenar', pin_on: 'Fijar en la barra lateral', pin_off: 'Quitar de la barra lateral', pinned_done: '{name} está fijado en la barra lateral',
-    xp_title: 'Experiencia', xp_arcade: 'Arcade Original', xp_pc: 'PC Edition', xp_default: 'Por defecto',
-    xp_arcade_list: 'El juego tal como era en el salón recreativo|Monedas, créditos y modo demostración|Sus propios ajustes, aparte',
-    xp_pc_list: 'Pantalla ancha de verdad|DLAA, DLSS y trazado de rayos', xp_more: 'Y más\u2026',
-    xp_note: 'Se cambia en las opciones del juego.',
     get_title: 'Consigue el juego', get_text: '{name} se construye con tu propia copia de {game}. Se vende en {store}.',
     get_btn: 'Ver en {store}', get_note: 'El launcher nunca descarga el juego: lo compras allí y luego lo eliges aquí.',
-    nav_home: 'Inicio', home_news: 'Últimas noticias', side_games: 'Colección', details: 'Ver detalles',
+    nav_home: 'Inicio', home_news: 'Últimas noticias', side_games: 'Colección',
     home_more: 'Cargar más', home_video_watch: 'Ver en YouTube', home_video_play: 'Reproducir aquí',
     video_blocked: 'Este vídeo no se puede ver dentro del launcher.',
     home_empty: 'No se han podido cargar las noticias. Comprueba la conexión y pulsa Actualizar lista.',
@@ -529,8 +520,7 @@ const STR = {
     soon: 'Próximamente', soon_when: 'Llega {when}', wip_short: 'WIP', soon_state: 'Aún no ha salido',
     soon_note: 'Aún no ha salido: por ahora no hay nada que instalar ni jugar. Cuando salga, aparecerá aquí como los demás.',
     plat_windows: 'Windows', plat_macos: 'macOS', plat_linux: 'Linux',
-    platforms: 'Plataformas', plat_here: 'Se instala y juega aquí', plat_github: 'Se instala desde GitHub', plat_soon: 'Próximamente', plat_guide: 'Guía',
-    plat_note: 'Este launcher instala la versión de Windows. En {list}, por ahora hay que seguir la guía de instalación de GitHub.',
+    platforms: 'Plataformas', plat_here: 'Se instala y juega aquí', plat_github: 'Se instala desde GitHub', plat_soon: 'Próximamente',
     plat_and: ' y ',
     do_hide: 'Ocultar', do_unhide: 'Volver a mostrar', chip_hidden: 'Oculto', hidden_done: '{name} está oculto. Los ocultos se ven desde la Biblioteca.', undo: 'Deshacer',
     all_hidden: 'Todos tus juegos están ocultos.',
@@ -2464,7 +2454,6 @@ function renderProject() {
   if (shownProject !== g.id) {
     shownProject = g.id;
     heroSlide = 0;
-    document.querySelector('.game-facts').open = false;
     projectNewsAll = false;
     if (!openTab) projectTab = 'overview';
     openTab = null;
@@ -2558,7 +2547,7 @@ function renderProject() {
   $('p-note').replaceChildren(...(p.rebuild_pending ? [icon('up'), t('unfinished_note', { name: p.name })] : []));
 
   // Details are facts only; the one link is the code on GitHub
-  $('p-details-block').hidden = false;
+  $('details-title').textContent = t('details') + ' · ' + p.name;
   const installed = p.state !== 'not_installed';
   const details = $('p-details');
   details.replaceChildren(
@@ -2573,7 +2562,6 @@ function renderProject() {
   }
 
   // Who made it: the author, then the contributors
-  $('p-made-block').hidden = false;
   $('p-made').replaceChildren(
     el('div', {}, el('b', {}, AUTHOR.github), ' · ', t('credits_original')),
     ...(p.credits || []).map((c) => el('div', {}, el('b', {}, c.github), ' · ',
@@ -2616,7 +2604,6 @@ function renderProject() {
       el('p', {}, lines[0] || '', lines.length > 1 ? ' ' + t('more_news', { n: lines.length - 1 }) : ''),
       el('button', { class: 'link-btn', onclick: () => setProjectTab('news') }, t('all_news') + ' →'));
   }
-  renderPlatforms(p);
   renderAchievements(p);
 }
 
@@ -2680,18 +2667,6 @@ function renderOverview(g, soon) {
       box.append(more);
     }
   }
-  // A game from an arcade comes in two experiences, the arcade's and the PC
-  // Edition: the first lines are the same for every game, then its own
-  const arcade = !soon && g.hardware && g.hardware !== 'pc';
-  $('p-xp-block').hidden = !arcade;
-  if (arcade) {
-    const list = (items) => el('ul', {}, ...items.map((x) => el('li', {}, x)));
-    $('p-xp').replaceChildren(
-      el('div', {}, el('b', {}, t('xp_arcade')), list(t('xp_arcade_list').split('|'))),
-      el('div', { class: 'on' }, el('b', {}, t('xp_pc'), el('em', {}, t('xp_default'))),
-        list([...t('xp_pc_list').split('|'), ...(about.pc_edition || [])]), el('span', { class: 'xp-more' }, t('xp_more'))),
-      el('p', { class: 'xp-note' }, t('xp_note')));
-  }
   // A PC game: where to buy the original (the launcher never downloads it)
   const store = about.store;
   $('p-get-block').hidden = !store;
@@ -2702,17 +2677,14 @@ function renderOverview(g, soon) {
       el('small', {}, t('get_note')));
   }
   const facts = [
-    ['g_original', about.original], ['g_released', about.released], ['g_genre', about.genre],
+    // The header already shows the original title, year and genre when available.
+    ...(!about.original ? [['g_released', about.released], ['g_genre', about.genre]] : []),
     ['g_hardware', [hwName(g), hwOf(g)?.cpu].filter(Boolean).join(' · ')],
     ...(about.facts || []).map((f) => [null, f.value, f.label]),
   ].filter((f) => f[1]);
   $('p-glance').replaceChildren(...facts.flatMap(([key, value, label]) => [el('dt', {}, key ? t(key) : label), el('dd', {}, value)]),
     el('dt', {}, t('g_stage')), el('dd', {}, stageTag(stageOf(g))));
-  if (soon) {
-    $('p-details-block').hidden = true;
-    $('p-made-block').hidden = true;
-    $('p-plat-block').hidden = true;
-  }
+  if (!soon) renderPlatforms(g);
 }
 
 // The record of how a game was preserved: where it came from, how far along
@@ -2781,6 +2753,7 @@ function manageItems(p) {
   const installed = p.state !== 'not_installed';
   const file = p.input ? p.input.split(/[\\/]/).pop() : p.input_label;
   const groups = [[], [], [], []];
+  groups[0].push(['info', t('details'), null, false, () => openGameDialog($('details-modal'), manageButton)]);
   if (installed) groups[0].push(['folder', t('m_open_folder'), null, busy, () => call('open_folder', { id: p.id })]);
   if (p.state === 'ready') groups[0].push(['monitor', t('m_shortcut'), null, busy, () => addShortcut(p)]);
   else groups[0].push(['folder', t('do_existing'), null, busy, () => chooseExisting(p)]);
@@ -2881,7 +2854,7 @@ const achKnown = new Map();   // project id -> ids unlocked, while the launcher 
 const unlockedOf = (p) => p.achievements.filter((a) => a.unlocked > 0);
 
 // ------------------------------------------------------------ platforms
-// Where a game runs: small icons on its card, a block on its page. The
+// Where a game runs: small icons on its card, a row on its page. The
 // launcher installs the Windows version; the others have their own guide
 // on GitHub. Windows is drawn here; the apple and the penguin are masks
 // (img/platforms), painted in the text colour
@@ -2905,19 +2878,19 @@ function platStrip(p) {
   if (!xs.length) return null;
   return el('span', { class: 'plat-strip', title: platList(xs) }, ...xs.map((x) => platGlyph(x.os)));
 }
-// On its page: one row each, the guide beside the ones from GitHub, and why
+// Keep each platform next to its install guide, even when the row wraps.
 function renderPlatforms(p) {
   const xs = platsOf(p);
-  $('p-plat-block').hidden = !xs.length;
-  const rows = xs.map((x) => el('div', { class: 'plat-row' + (x.soon ? ' soon' : '') },
-    el('span', { class: 'plat-ico' }, platGlyph(x.os)),
-    el('div', { class: 'plat-text' }, el('strong', {}, t('plat_' + x.os)),
-      el('span', { class: 'dim' }, t(x.soon ? 'plat_soon' : fromGithub(x) ? 'plat_github' : 'plat_here'))),
-    fromGithub(x) ? el('a', { class: 'btn ghost small plat-guide', href: '#', title: x.guide || p.url,
-      onclick: (e) => { e.preventDefault(); openLink(x.guide || p.url); } }, t('plat_guide'), icon('external')) : null));
-  const others = xs.filter(fromGithub);
-  if (others.length) rows.push(el('div', { class: 'note plat-note' }, icon('info'), el('span', {}, t('plat_note', { list: platList(others) }))));
-  $('p-plat').replaceChildren(...rows);
+  if (!xs.length) return;
+  const links = xs.map((x) => {
+    const name = t('plat_' + x.os);
+    const label = name + ' · ' + t(x.soon ? 'plat_soon' : fromGithub(x) ? 'plat_github' : 'plat_here');
+    const attrs = { title: label, 'aria-label': label };
+    if (fromGithub(x)) return el('a', { ...attrs, class: 'plat-guide', href: '#',
+      onclick: (e) => { e.preventDefault(); openLink(x.guide || p.url); } }, platGlyph(x.os), name, icon('external'));
+    return el('span', { ...attrs, class: x.soon ? 'dim' : '' }, platGlyph(x.os), name, x.soon ? ' · ' + t('plat_soon') : '');
+  });
+  $('p-glance').append(el('dt', {}, t('platforms')), el('dd', { id: 'p-plat' }, ...links));
 }
 
 function achBadge(p) {
@@ -2973,11 +2946,37 @@ function openAchievements(p) {
   $('ach-modal-count').textContent = t('ach_count', { n: got, total: list.length });
   $('ach-modal-bar').style.width = `${(100 * got) / list.length}%`;
   $('ach-modal-close').textContent = t('close');
-  $('ach-modal-grid').replaceChildren(...achOrder(p).map(achCard));
-  $('ach-modal').hidden = false;
+  const grid = $('ach-modal-grid');
+  grid.replaceChildren(...achOrder(p).map(achCard));
+  openGameDialog($('ach-modal'), $('p-ach-all'));
 }
-$('ach-modal-close').addEventListener('click', () => { $('ach-modal').hidden = true; });
-$('ach-modal').addEventListener('click', (e) => { if (e.target === $('ach-modal')) $('ach-modal').hidden = true; });
+
+// Scroll the game dialog, not the project underneath. Restore focus on close.
+function openGameDialog(box, trigger) {
+  const body = box.querySelector('.game-dialog-body');
+  const close = box.querySelector('.game-dialog-head button');
+  const dismiss = () => {
+    closeAsk = null;
+    box.hidden = true;
+    trigger.focus({ preventScroll: true });
+  };
+  closeAsk = dismiss;
+  close.onclick = dismiss;
+  box.onclick = (e) => { if (e.target === box) dismiss(); };
+  box.onkeydown = (e) => {
+    if (e.key !== 'Tab') return;
+    const links = box.querySelectorAll('button, [tabindex="0"], a[href]');
+    const end = links[links.length - 1];
+    if (e.shiftKey ? e.target === close : e.target === end) {
+      e.preventDefault();
+      (e.shiftKey ? end : close).focus();
+    }
+  };
+  box.hidden = false;
+  body.scrollTop = 0;
+  body.focus({ preventScroll: true });
+}
+
 // A toast when a refresh finds achievements unlocked since the last one (the
 // launcher refreshes when its window comes back, as after closing a game)
 function noticeAchievements() {
@@ -4089,7 +4088,6 @@ document.addEventListener('keydown', (e) => {
     else if (videoClose) videoClose();
     else if (machineClose) machineClose();
     else if (!$('lightbox').hidden) $('lightbox').hidden = true;
-    else if (!$('ach-modal').hidden) $('ach-modal').hidden = true;
     else if (view === 'project') goBack();
     else if (['credits', 'feedback'].includes(view)) show(previousView);
   }
