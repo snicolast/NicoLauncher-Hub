@@ -290,7 +290,7 @@
       "description": "Not an emulator: the original program, recompiled to C++ from your own GOG copy, with a modern Vulkan renderer. True widescreen, sun shadows and HDR, an HD HUD, gamepads and steering wheels.",
       "tags": ["PC", "1998", "Racing", "Vulkan"],
       "hardware": "pc",
-      "stage": "playable",
+      "stage": "preview",
       "repo": "snicolast/nicosb",
       "branch": "main",
       "exe": "SpeedBusters.exe",
