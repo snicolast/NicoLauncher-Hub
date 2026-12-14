@@ -230,7 +230,7 @@
       "description": "Not an emulator: the original code, recompiled to C++, with a modern Vulkan renderer. True widescreen, smooth motion, an HD HUD, light guns and two players.",
       "tags": ["Sega Model 2", "1995", "Light gun", "Vulkan"],
       "hardware": "model2",
-      "stage": "playable",
+      "stage": "polished",
       "repo": "snicolast/nicovc2",
       "branch": "main",
       "exe": "VirtuaCop2.exe",
