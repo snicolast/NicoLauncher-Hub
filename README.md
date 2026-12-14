@@ -54,9 +54,9 @@ Grouped by the machine each game first ran on.
 | [Nico SR2](https://github.com/snicolast/SegaRally2Native) | Sega Rally 2 (1998) | Polished |
 | Nico LAM | L.A. Machineguns (1998) | Recompiling, not out yet |
 | **Sega Model 2** | | |
-| [Nico VC2](https://github.com/snicolast/nicovc2) | Virtua Cop 2 (1995) | Playable |
+| [Nico VC2](https://github.com/snicolast/nicovc2) | Virtua Cop 2 (1995) | Polished |
 | **PC** | | |
-| Nico SB | Speed Busters: American Highways (1998) | Recompiling, not out yet |
+| [Nico SB](https://github.com/snicolast/nicosb) | Speed Busters: American Highways (1998) | Preview |
 
 Every game is an unofficial recomp. Follow the ones still to come on the launcher's **Roadmap**.
 
