@@ -435,6 +435,38 @@ fn moved_cmake_cache(cache: &str, build: &Path) -> Option<String> {
     }
 }
 
+/// FetchContent keeps its own CMake caches. An earlier failed configure can
+/// already have rewritten the main cache in the new location (nicovc2#101).
+/// Check only generated build directories, never a dependency's source tree.
+fn forget_moved_dependencies(dir: &Path, build_dir: &str, log: &mut dyn FnMut(&str)) -> Result<()> {
+    if build_dir != "." && !is_plain_relative(build_dir) {
+        return Ok(());
+    }
+    let relative = Path::new(build_dir).join("_deps");
+    if relative.ancestors().any(|part| dir.join(part).is_symlink()) {
+        return Ok(());
+    }
+    let deps = dir.join(relative);
+    let Ok(entries) = fs::read_dir(&deps) else { return Ok(()) };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if !(name.ends_with("-subbuild") || name.ends_with("-build")) {
+            continue;
+        }
+        if !entry.file_type().is_ok_and(|t| t.is_dir()) {
+            continue;
+        }
+        let path = entry.path();
+        let Ok(cache) = fs::read_to_string(path.join("CMakeCache.txt")) else { continue };
+        if let Some(old) = moved_cmake_cache(&cache, &path) {
+            log(&format!("  {name} was built in {old}: setting it up again."));
+            fs::remove_dir_all(&path).map_err(|e| format!("Could not remove {}: {e}", path.display()))?;
+        }
+    }
+    Ok(())
+}
+
 /// Before a CMake configure step: a build folder set up with tools that are
 /// no longer the ones in use is set up again from scratch, as `cmake --fresh`
 /// does (its `CMakeCache.txt` and `CMakeFiles` go; everything is compiled
@@ -448,7 +480,7 @@ fn moved_cmake_cache(cache: &str, build: &Path) -> Option<String> {
 fn forget_stale_cmake_setup(dir: &Path, build_dir: &str, tools: &Tools, log: &mut dyn FnMut(&str)) -> Result<()> {
     let build = dir.join(build_dir);
     let cache = build.join("CMakeCache.txt");
-    let Ok(text) = fs::read_to_string(&cache) else { return Ok(()) };
+    let text = fs::read_to_string(&cache).unwrap_or_default();
     if let Some(made_in) = moved_cmake_cache(&text, &build) {
         log(&format!("  The game's folder was moved or renamed since its last build (the build folder was made in {made_in}): starting the build folder again."));
         if is_plain_relative(build_dir) {
@@ -467,6 +499,7 @@ fn forget_stale_cmake_setup(dir: &Path, build_dir: &str, tools: &Tools, log: &mu
         }
         return Ok(());
     }
+    forget_moved_dependencies(dir, build_dir, log)?;
     let Some(why) = stale_cmake_cache(&text, tools.cmake.as_deref()) else { return Ok(()) };
     log(&format!("  The build folder was made with other tools ({why}): starting it again."));
     fs::remove_file(&cache).map_err(|e| format!("Could not remove {}: {e}", cache.display()))?;
@@ -722,6 +755,58 @@ mod tests {
         let _ = fs::remove_dir_all(&base);
     }
 
+    #[test]
+    fn a_moved_dependency_is_found_even_without_the_old_main_cache() {
+        let base = temp("moved-dependency");
+        let game = base.join("nicoLauncher/virtuacop2");
+        let build = game.join("build/kit");
+        let deps = build.join("_deps");
+        let old = base.join("Virtua Cop 2 pc/virtuacop2/build/kit/_deps/sdl3-subbuild");
+        let cache = |path: &Path| format!("CMAKE_CACHEFILE_DIR:INTERNAL={}\n", path.display());
+        let main = build.join("CMakeCache.txt");
+        let good = deps.join("other-subbuild");
+        let sdl = deps.join("sdl3-subbuild");
+        let other = deps.join("another-build");
+        let source = deps.join("sdl3-src");
+        fs::create_dir_all(&old).unwrap();
+        fs::create_dir_all(&source).unwrap();
+        fs::write(source.join("CMakeCache.txt"), cache(&old)).unwrap();
+        fs::create_dir_all(&good).unwrap();
+        fs::write(good.join("CMakeCache.txt"), cache(&good)).unwrap();
+        let (seen, mut log) = lines();
+        for has_main in [false, true] {
+            if has_main {
+                fs::write(&main, cache(&build)).unwrap();
+            }
+            fs::create_dir_all(&sdl).unwrap();
+            fs::write(sdl.join("CMakeCache.txt"), cache(&old)).unwrap();
+            fs::create_dir_all(&other).unwrap();
+            fs::write(other.join("CMakeCache.txt"), cache(&old.with_file_name("another-build"))).unwrap();
+            forget_stale_cmake_setup(&game, "build/kit", &Tools::default(), &mut log).unwrap();
+            assert!(!sdl.exists() && !other.exists() && old.is_dir());
+            assert!(good.join("CMakeCache.txt").is_file());
+            assert!(source.join("CMakeCache.txt").is_file());
+            assert_eq!(main.exists(), has_main);
+        }
+        assert_eq!(seen.borrow().len(), 4);
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn dependency_cleanup_leaves_linked_folders_alone() {
+        let base = temp("linked-dependency");
+        let external = base.join("external/sdl3-subbuild");
+        let build = base.join("game/build");
+        fs::create_dir_all(&external).unwrap();
+        fs::create_dir_all(&build).unwrap();
+        fs::write(external.join("CMakeCache.txt"), "CMAKE_CACHEFILE_DIR:INTERNAL=/old/path\n").unwrap();
+        std::os::unix::fs::symlink(base.join("external"), build.join("_deps")).unwrap();
+        forget_stale_cmake_setup(&base.join("game"), "build", &Tools::default(), &mut |_| {}).unwrap();
+        assert!(external.join("CMakeCache.txt").exists());
+        let _ = fs::remove_dir_all(&base);
+    }
+
     /// The whole kit for real: downloaded, unpacked, and a C++ program built
     /// with its clang, CMake, Ninja and Python and nothing else from the PC.
     /// About 250 MB of downloads, so only when asked for (the Windows CI does).
@@ -850,6 +935,17 @@ run = ["{cmake}", "--build", "build/kit"]
             assert!(result.is_ok(), "{result:?}\n{:#?}", seen.borrow());
             assert!(seen.borrow().iter().any(|l| l.contains("moved or renamed")), "{:#?}", seen.borrow());
             assert!(renamed.join("g").is_file());
+
+            // nicovc2#101: only FetchContent still remembers the previous location.
+            let moved = base.join("nicoLauncher");
+            fs::rename(&renamed, &moved).unwrap();
+            fs::remove_file(moved.join("g")).unwrap();
+            fs::remove_file(moved.join("build/kit/CMakeCache.txt")).unwrap();
+            fs::remove_dir_all(moved.join("build/kit/CMakeFiles")).unwrap();
+            let (seen, mut log) = lines();
+            let result = run(&m, &moved, &tools, &Cancel::new(), &mut log);
+            assert!(result.is_ok(), "{result:?}\n{:#?}", seen.borrow());
+            assert!(moved.join("g").is_file());
             let _ = fs::remove_dir_all(&base);
         }
 
