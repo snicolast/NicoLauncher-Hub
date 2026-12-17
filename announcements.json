@@ -22,6 +22,26 @@
   ],
   "announcements": [
     {
+      "id": "2026-12-merry-christmas",
+      "date": "2026-12-18",
+      "expires": "2027-01-07",
+      "level": "important",
+      "label": "Merry Christmas",
+      "title": "Merry Christmas, and Christmas Rush in Nico VC2",
+      "image": "art/announcements/2026-12-christmas.jpg",
+      "body": [
+        "Thank you, everyone: for playing, for every bug report and idea, for the comments on the videos and for the coffees. Five games came to the launcher this year, and each one is better because of you.",
+        "To celebrate, Nico VC2 has a Christmas mini-game: CHRISTMAS RUSH, on a snowy street of the first mission.",
+        "- 60 seconds, and confetti poppers instead of bullets: stop the thugs before they get away",
+        "- Shoot Santa's sleigh to win gifts. Get them all for extra time and a dance",
+        "- Chain your hits for up to 5x, alone or with a friend on the same score",
+        "- Enter your initials in the TOP 5",
+        "Press Update on Nico VC2, then choose PLAY > CHRISTMAS RUSH.",
+        "The launcher is dressed up for the season too, until January 6 (launcher 0.4.21). You can turn it off in Settings.",
+        "Happy holidays, and see you in 2027!"
+      ]
+    },
+    {
       "id": "2026-12-sb-out",
       "date": "2026-12-14",
       "expires": "2027-03-14",
