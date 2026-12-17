@@ -120,3 +120,38 @@ project's `description`.
 
 The year on Home comes from `released` (or a year among the `tags`), the kind
 of game from `genre`.
+
+## Seasonal decorations
+
+`season` (launcher 0.4.21 or newer) dresses the launcher for a while:
+
+```json
+"season": {
+  "theme": "christmas",
+  "from": "2026-12-01",
+  "until": "2027-01-06",
+  "feature": {
+    "project": "virtuacop2",
+    "title": "Christmas Rush",
+    "text": "New in Nico VC2: hit Santa's sleigh for gifts and beat the clock.",
+    "tag": "XMAS"
+  }
+}
+```
+
+- `theme`: `christmas` is the only one so far: a string of lights under the
+  title bar that changes pattern every few seconds, a Santa hat on the logo,
+  falling snow, snow on the collection's tiles, and a greeting over the news.
+- `from` and `until`: the first and last day, YYYY-MM-DD, in each user's own
+  time. Outside them nothing shows, so the entry can stay until it is
+  replaced next year.
+- `feature` (optional): a game brought forward on Home, in place of the
+  Nico Engine row, with its Play button; `tag` (optional) goes next to the
+  game in the sidebar. It shows only while the game is listed and not hidden.
+- Settings has an on/off switch while the season lasts. Turning it off is
+  kept for that season only (`theme` and `from`): the next one shows again.
+- The snow stops while a game is open, and with the other animations when the
+  window is behind another one.
+- A season this launcher can't use (another theme, days that are not dates
+  or not in order) is skipped; the rest of the list loads as usual. Older
+  launchers skip `season` altogether.

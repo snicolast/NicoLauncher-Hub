@@ -35,6 +35,60 @@ pub struct Registry {
     /// collection on Home, in this order. Launchers older than 0.4.0 skip it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hardware: Vec<Hardware>,
+    /// A seasonal look for the launcher, between two days (docs/registry.md).
+    /// Launchers older than 0.4.21 skip it, and a newer one skips one it
+    /// cannot use: a mistake here never stops the list from loading.
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "Season::read")]
+    pub season: Option<Season>,
+}
+
+/// Decorations the launcher wears for a while: snow, lights and a Santa hat
+/// for "christmas", the only look so far.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Season {
+    pub theme: String,
+    /// The first and the last day, YYYY-MM-DD, in the user's own time.
+    pub from: String,
+    pub until: String,
+    /// A game to bring forward on Home while it lasts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub feature: Option<SeasonFeature>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct SeasonFeature {
+    /// The id of a game in `projects`.
+    pub project: String,
+    pub title: String,
+    pub text: String,
+    /// A few letters next to the game in the sidebar ("XMAS").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tag: Option<String>,
+}
+
+pub const SEASON_THEMES: [&str; 1] = ["christmas"];
+
+impl Season {
+    /// The season when it is one this launcher knows, with real days in
+    /// order; None for anything else, instead of an error.
+    fn read<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<Option<Season>, D::Error> {
+        let value = serde_json::Value::deserialize(d)?;
+        Ok(serde_json::from_value::<Season>(value).ok().filter(Season::ok))
+    }
+
+    fn ok(&self) -> bool {
+        let day = |s: &str| {
+            let b = s.as_bytes();
+            s.len() == 10 && b[4] == b'-' && b[7] == b'-'
+                && s.chars().enumerate().all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit())
+        };
+        SEASON_THEMES.contains(&self.theme.as_str()) && day(&self.from) && day(&self.until) && self.from <= self.until
+    }
+
+    /// What turning it off remembers: the next season shows again.
+    pub fn key(&self) -> String {
+        format!("{}:{}", self.theme, self.from)
+    }
 }
 
 /// An arcade board or a computer the original games ran on.
@@ -489,6 +543,9 @@ impl Registry {
                 merge(&mut self.hardware, local.hardware, |h| &h.id);
                 merge(&mut self.projects, local.projects, |p| &p.id);
                 merge(&mut self.coming_soon, local.coming_soon, |t| &t.id);
+                if local.season.is_some() {
+                    self.season = local.season;
+                }
             }
             Err(e) => eprintln!("{}: {e}", path.display()),
         }
@@ -520,8 +577,8 @@ pub fn local_file_next_to(config: &Path) -> PathBuf {
 }
 
 /// The lists of a local registry, checked like the public one's. Only
-/// `projects`, `coming_soon` and `hardware` are read; the rest of the file
-/// is left alone.
+/// `projects`, `coming_soon`, `hardware` and `season` are read; the rest of
+/// the file is left alone.
 fn local_lists(text: &str) -> Result<Registry> {
     #[derive(Deserialize)]
     struct Local {
@@ -531,10 +588,12 @@ fn local_lists(text: &str) -> Result<Registry> {
         coming_soon: serde_json::Value,
         #[serde(default)]
         hardware: serde_json::Value,
+        #[serde(default)]
+        season: serde_json::Value,
     }
     let local: Local = serde_json::from_str(text).map_err(err("Bad local registry"))?;
     let or_empty = |v: serde_json::Value| if v.is_null() { serde_json::json!([]) } else { v };
-    let full = serde_json::json!({ "schema": SCHEMA, "projects": or_empty(local.projects), "coming_soon": or_empty(local.coming_soon), "hardware": or_empty(local.hardware) });
+    let full = serde_json::json!({ "schema": SCHEMA, "projects": or_empty(local.projects), "coming_soon": or_empty(local.coming_soon), "hardware": or_empty(local.hardware), "season": local.season });
     Registry::parse(&full.to_string())
 }
 
@@ -790,4 +849,21 @@ mod tests {
         let lw = lw.find("lostworld").unwrap();
         assert!(lw.nico_engine && lw.engine.as_ref().is_some_and(|e| e.first && e.parts == ["renderer"]));
     }
+
+    #[test]
+    fn season_is_skipped_when_it_is_not_one_to_show() {
+        let with = |season: &str| Registry::parse(&format!(r#"{{"schema":1,"projects":[],"season":{season}}}"#)).unwrap().season;
+        let s = with(r#"{"theme":"christmas","from":"2026-12-01","until":"2027-01-06","feature":{"project":"a","title":"T","text":"x","tag":"XMAS"}}"#).unwrap();
+        assert_eq!(s.key(), "christmas:2026-12-01");
+        assert_eq!(s.feature.unwrap().tag.as_deref(), Some("XMAS"));
+        // Unknown look, bad or reversed days, missing parts: no season, and
+        // the list still loads
+        assert!(with(r#"{"theme":"halloween","from":"2026-10-01","until":"2026-10-31"}"#).is_none());
+        assert!(with(r#"{"theme":"christmas","from":"2026-12-1","until":"2027-01-06"}"#).is_none());
+        assert!(with(r#"{"theme":"christmas","from":"2027-01-06","until":"2026-12-01"}"#).is_none());
+        assert!(with(r#"{"theme":"christmas"}"#).is_none());
+        assert!(with("null").is_none());
+        assert!(Registry::parse(r#"{"schema":1,"projects":[]}"#).unwrap().season.is_none());
+    }
+
 }
