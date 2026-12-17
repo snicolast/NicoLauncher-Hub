@@ -1,0 +1,195 @@
+//! The launcher's window has the shape of a 16:9 screen. Dragging an edge or
+//! a corner resizes it in that shape (Windows), and the page inside is laid
+//! out for 1280 x 720 and zoomed to fill the window, so it looks the same at
+//! any size, the way a game does. A maximized or snapped window can have
+//! another shape: the page is then zoomed to fit its narrower side and uses
+//! the room left over.
+
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
+use tauri::{PhysicalPosition, PhysicalSize, WebviewWindow, WindowEvent};
+
+/// The size the page is laid out for, in CSS pixels
+pub const PAGE_WIDTH: f64 = 1280.0;
+pub const PAGE_HEIGHT: f64 = 720.0;
+
+/// Fits the window to the screen it opens on, keeps its shape and its zoom
+pub fn keep(window: &WebviewWindow) {
+    fit_screen(window);
+    let last = Arc::new(AtomicU64::new(0));
+    zoom(window, &last);
+    let (w, l) = (window.clone(), last.clone());
+    window.on_window_event(move |event| {
+        if matches!(event, WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }) {
+            zoom(&w, &l);
+        }
+    });
+    #[cfg(windows)]
+    lock_ratio(window);
+}
+
+/// How much the page is zoomed in a window of this size (logical pixels)
+pub fn zoom_for(width: f64, height: f64) -> f64 {
+    (width / PAGE_WIDTH).min(height / PAGE_HEIGHT).clamp(0.5, 4.0)
+}
+
+/// The largest 16:9 size that fits in `share` of a screen's free area
+pub fn fit_16_9(area_width: f64, area_height: f64, share: f64) -> (f64, f64) {
+    let width = (area_width * share).min(area_height * share * 16.0 / 9.0);
+    (width, width * 9.0 / 16.0)
+}
+
+fn zoom(window: &WebviewWindow, last: &AtomicU64) {
+    let (Ok(size), Ok(scale)) = (window.inner_size(), window.scale_factor()) else { return };
+    // Minimized
+    if size.width == 0 || size.height == 0 || scale <= 0.0 {
+        return;
+    }
+    let z = zoom_for(size.width as f64 / scale, size.height as f64 / scale);
+    if last.swap(z.to_bits(), Ordering::Relaxed) != z.to_bits() {
+        let _ = window.set_zoom(z);
+    }
+}
+
+/// A screen too small for the window it opens with (a small laptop with large
+/// text): the window is made smaller, in its shape, and centred on it
+fn fit_screen(window: &WebviewWindow) {
+    let (Ok(Some(monitor)), Ok(size)) = (window.current_monitor(), window.outer_size()) else { return };
+    let area = monitor.work_area();
+    let (aw, ah) = (area.size.width as f64, area.size.height as f64);
+    if aw <= 0.0 || ah <= 0.0 || (size.width as f64 <= aw * 0.95 && size.height as f64 <= ah * 0.95) {
+        return;
+    }
+    let (w, h) = fit_16_9(aw, ah, 0.9);
+    let _ = window.set_size(PhysicalSize::new(w.round() as u32, h.round() as u32));
+    let _ = window.set_position(PhysicalPosition::new(
+        area.position.x + ((aw - w) / 2.0).round() as i32,
+        area.position.y + ((ah - h) / 2.0).round() as i32,
+    ));
+}
+
+#[cfg(windows)]
+fn lock_ratio(window: &WebviewWindow) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::Shell::SetWindowSubclass;
+    let Ok(hwnd) = window.hwnd() else { return };
+    unsafe {
+        let _ = SetWindowSubclass(HWND(hwnd.0), Some(sizing), 0x169, 0);
+    }
+}
+
+/// Which side follows the pointer while the window is dragged by `edge`
+#[cfg_attr(not(windows), allow(dead_code))]
+#[derive(Debug, PartialEq)]
+pub enum Follow {
+    Width,
+    Height,
+}
+
+/// The size of the page in 16:9 for a window being dragged by `edge` to
+/// `width` x `height`, from `before` (all in physical pixels). An edge moves
+/// one side and the other follows; a corner goes by the side the pointer has
+/// moved further.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn sizing_16_9(edge: u32, width: i32, height: i32, before: (i32, i32)) -> (i32, i32, Follow) {
+    const LEFT: u32 = 1;
+    const RIGHT: u32 = 2;
+    const TOP: u32 = 3;
+    const BOTTOM: u32 = 6;
+    let follow = match edge {
+        LEFT | RIGHT => Follow::Width,
+        TOP | BOTTOM => Follow::Height,
+        _ => {
+            let dw = (width - before.0).abs() as f64;
+            let dh = (height - before.1).abs() as f64 * 16.0 / 9.0;
+            if dw >= dh { Follow::Width } else { Follow::Height }
+        }
+    };
+    match follow {
+        Follow::Width => (width, (width as f64 * 9.0 / 16.0).round() as i32, follow),
+        Follow::Height => ((height as f64 * 16.0 / 9.0).round() as i32, height, follow),
+    }
+}
+
+/// WM_SIZING: the rectangle the window is being dragged to, put back in shape.
+/// The side opposite the dragged edge or corner stays where it is
+#[cfg(windows)]
+unsafe extern "system" fn sizing(
+    hwnd: windows::Win32::Foundation::HWND,
+    msg: u32,
+    wparam: windows::Win32::Foundation::WPARAM,
+    lparam: windows::Win32::Foundation::LPARAM,
+    _id: usize,
+    _data: usize,
+) -> windows::Win32::Foundation::LRESULT {
+    use windows::Win32::Foundation::{LRESULT, RECT};
+    use windows::Win32::UI::Shell::DefSubclassProc;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetClientRect, GetWindowRect, WMSZ_BOTTOMLEFT, WMSZ_LEFT, WMSZ_TOP, WMSZ_TOPLEFT, WMSZ_TOPRIGHT,
+        WM_SIZING,
+    };
+    if msg != WM_SIZING || lparam.0 == 0 {
+        return unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
+    }
+    let rect = unsafe { &mut *(lparam.0 as *mut RECT) };
+    // What the window has around the page: nothing for this window without
+    // a frame, but measured all the same
+    let (mut outer, mut inner) = (RECT::default(), RECT::default());
+    if unsafe { GetWindowRect(hwnd, &mut outer).is_err() || GetClientRect(hwnd, &mut inner).is_err() } {
+        return unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
+    }
+    let fw = (outer.right - outer.left) - (inner.right - inner.left);
+    let fh = (outer.bottom - outer.top) - (inner.bottom - inner.top);
+    let edge = wparam.0 as u32;
+    let (w, h, _) = sizing_16_9(
+        edge,
+        (rect.right - rect.left - fw).max(1),
+        (rect.bottom - rect.top - fh).max(1),
+        (inner.right - inner.left, inner.bottom - inner.top),
+    );
+    if matches!(edge, WMSZ_LEFT | WMSZ_TOPLEFT | WMSZ_BOTTOMLEFT) {
+        rect.left = rect.right - w - fw;
+    } else {
+        rect.right = rect.left + w + fw;
+    }
+    if matches!(edge, WMSZ_TOP | WMSZ_TOPLEFT | WMSZ_TOPRIGHT) {
+        rect.top = rect.bottom - h - fh;
+    } else {
+        rect.bottom = rect.top + h + fh;
+    }
+    LRESULT(1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn page_zoom_follows_the_window() {
+        assert_eq!(zoom_for(1280.0, 720.0), 1.0);
+        assert_eq!(zoom_for(1920.0, 1080.0), 1.5);
+        // Maximized on a 16:10 screen: the narrower side decides
+        assert_eq!(zoom_for(1920.0, 1152.0), 1.5);
+        assert!((zoom_for(1920.0, 1032.0) - 1032.0 / 720.0).abs() < 1e-9);
+        assert_eq!(zoom_for(100.0, 100.0), 0.5);
+    }
+
+    #[test]
+    fn fits_small_screens_in_shape() {
+        let (w, h) = fit_16_9(1366.0, 728.0, 0.9);
+        assert!(w <= 1366.0 * 0.9 && h <= 728.0 * 0.9);
+        assert!((w / h - 16.0 / 9.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn dragging_keeps_16_9() {
+        // Right edge: the height follows the width
+        assert_eq!(sizing_16_9(2, 1600, 720, (1280, 720)), (1600, 900, Follow::Width));
+        // Bottom edge: the width follows the height
+        assert_eq!(sizing_16_9(6, 1280, 1080, (1280, 720)), (1920, 1080, Follow::Height));
+        // Corner pulled mostly down: by the height
+        assert_eq!(sizing_16_9(8, 1300, 900, (1280, 720)).2, Follow::Height);
+        // Corner pulled mostly sideways: by the width
+        assert_eq!(sizing_16_9(4, 1600, 730, (1280, 720)), (1600, 900, Follow::Width));
+    }
+}

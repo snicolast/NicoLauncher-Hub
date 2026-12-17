@@ -196,22 +196,18 @@
           </div>
         </div>
         <div class="body" id="p-tab-overview">
-          <div class="col-main">
-            <section class="block">
+          <div class="col-main" id="p-col-main">
+            <section class="block" id="p-about-block">
               <h2 id="game-heading"></h2>
               <div id="p-story" class="story"></div>
             </section>
-            <section class="block" id="p-screens-block">
-              <h2 data-i18n="screenshots"></h2>
-              <div id="p-screens" class="screens gallery"></div>
-            </section>
           </div>
-          <div class="col-side">
+          <div class="col-side" id="p-col-side">
             <section class="block get-game" id="p-get-block" hidden>
               <h2 data-i18n="get_title"></h2>
               <div id="p-get"></div>
             </section>
-            <section class="block">
+            <section class="block" id="p-glance-block">
               <h2 data-i18n="at_glance"></h2>
               <dl id="p-glance" class="glance"></dl>
             </section>
@@ -220,6 +216,7 @@
               <div id="p-latest" class="latest"></div>
             </section>
           </div>
+          <div class="col-wide" id="p-col-wide" hidden></div>
         </div>
         <div class="body one" id="p-tab-news" hidden>
           <section class="block">
@@ -389,7 +386,12 @@
       <div id="ach-modal-grid" class="ach-grid game-dialog-body" tabindex="0" role="region" aria-labelledby="ach-modal-title"></div>
     </div>
   </div>
-  <div id="lightbox" class="lightbox" hidden><img id="lightbox-img" alt=""></div>
+  <div id="lightbox" class="lightbox" hidden>
+    <img id="lightbox-img" alt="">
+    <button class="lb-step prev" id="lightbox-prev"><span class="ico" data-icon="back"></span></button>
+    <button class="lb-step next" id="lightbox-next"><span class="ico" data-icon="back"></span></button>
+    <span class="lb-count" id="lightbox-count"></span>
+  </div>
 <script src="app.js"></script>
 </body>
 </html>

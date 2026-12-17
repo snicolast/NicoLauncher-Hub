@@ -13,11 +13,11 @@
         "label": "main",
         "title": "NicoLauncher",
         "width": 1280,
-        "height": 800,
+        "height": 720,
         "center": true,
         "decorations": false,
-        "minWidth": 940,
-        "minHeight": 600,
+        "minWidth": 960,
+        "minHeight": 540,
         "theme": "Dark",
         "backgroundColor": "#0a0d16"
       }
