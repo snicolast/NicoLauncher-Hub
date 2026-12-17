@@ -4,7 +4,13 @@
   "season": {
     "theme": "christmas",
     "from": "2026-12-01",
-    "until": "2027-01-06"
+    "until": "2027-01-06",
+    "feature": {
+      "project": "virtuacop2",
+      "title": "Christmas Rush",
+      "text": "New in Nico VC2: shoot Santa's sleigh for gifts and beat the clock. In the menu: PLAY > CHRISTMAS RUSH.",
+      "tag": "XMAS"
+    }
   },
   "hardware": [
     {
