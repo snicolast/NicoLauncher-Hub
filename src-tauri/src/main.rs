@@ -31,6 +31,8 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::UpdaterExt;
 
+mod window_shape;
+
 struct Hub {
     /// Where the settings and the build kit are: AppData, or the launcher's
     /// own folder when it runs portable.
@@ -1389,7 +1391,10 @@ fn main() {
                 if let Some(dir) = &webview_dir {
                     builder = builder.data_directory(dir.clone());
                 }
-                builder.build()?;
+                let built = builder.build()?;
+                if built.label() == "main" {
+                    window_shape::keep(&built);
+                }
             }
             // Pictures left from a launcher closed while one was picked
             let handle = app.handle().clone();

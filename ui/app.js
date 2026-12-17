@@ -2466,8 +2466,21 @@ function setProjectTab(tab) {
 let imageList = [];
 function openImage(src, frames = [src]) {
   imageList = frames;
-  $('lightbox-img').src = src;
+  showImage(src);
   $('lightbox').hidden = false;
+}
+// The picture in the viewer, with the way to the one before and after it
+function showImage(src) {
+  $('lightbox-img').src = src;
+  const n = imageList.length;
+  for (const id of ['lightbox-prev', 'lightbox-next', 'lightbox-count']) $(id).hidden = n < 2;
+  $('lightbox-prev').setAttribute('aria-label', t('ann_prev'));
+  $('lightbox-next').setAttribute('aria-label', t('ann_next'));
+  $('lightbox-count').textContent = t('ann_of', { i: imageList.indexOf(src) + 1, n });
+}
+function stepImage(step) {
+  const i = imageList.indexOf($('lightbox-img').getAttribute('src'));
+  showImage(imageList[(i + step + imageList.length) % imageList.length]);
 }
 
 let heroSlide = 0;
@@ -2488,8 +2501,9 @@ function renderFilm(g) {
   const key = JSON.stringify([lang, frames, artFocus(g, 'background')]);
   if (film.dataset.frames !== key) {
     film.dataset.frames = key;
-    film.replaceChildren(...frames.map((src, i) =>
-      el('button', { 'data-hero-slide': i, 'aria-label': t('screenshots') + ' ' + (i + 1), onclick: () => select(i) },
+    film.replaceChildren(el('span', { class: 'film-count' }, t('screenshots') + ' · ' + frames.length), ...frames.map((src, i) =>
+      // The picture already behind the page opens in the viewer
+      el('button', { 'data-hero-slide': i, 'aria-label': t('screenshots') + ' ' + (i + 1), onclick: () => (i === heroSlide ? openImage(frames[i], frames) : select(i)) },
         i === 0 && cover ? artPicture(g, 'background') : picture(src))),
       el('button', { class: 'plain', title: t('enlarge'), 'aria-label': t('enlarge'), onclick: () => openImage(frames[heroSlide], frames) }, icon('image')));
   }
@@ -2511,17 +2525,6 @@ function renderProject() {
     if (!openTab) projectTab = 'overview';
     openTab = null;
     $('p-bg').style.backgroundImage = gradient(g);
-    // The first three pictures large, the others in a row under them
-    const shot = (src) => {
-      const img = picture(src);
-      img.classList.add('in');
-      img.addEventListener('click', () => openImage(src, g.screens));
-      return img;
-    };
-    const top = g.screens.slice(0, 3), rest = g.screens.slice(3);
-    $('p-screens').className = 'screens gallery n' + top.length;
-    $('p-screens').replaceChildren(el('div', { class: 'gallery-top' }, ...top.map(shot)),
-      rest.length ? el('div', { class: 'gallery-rest' }, ...rest.map(shot)) : '');
     $('view-project').scrollTop = 0;
     if (p) achSeen = markAchievementsSeen(p);
   }
@@ -2533,7 +2536,6 @@ function renderProject() {
     $('p-logo').dataset.mark = mark;
     $('p-logo').replaceChildren(gameMark(g, '', 'page-title'));
   }
-  $('p-screens-block').hidden = !g.screens.length;
   $('p-name').textContent = g.name;
   $('p-name').hidden = !!$('p-logo').children.length;
   const about = g.about || {};
@@ -2566,7 +2568,7 @@ function renderProject() {
   $('p-tab-record').hidden = projectTab !== 'record';
 
   renderOverview(g, !!soon);
-  if (soon) { renderTeaser(soon); return; }
+  if (soon) { renderTeaser(soon); balanceOverview(); return; }
   renderRecord(p);
 
   const busy = !!snap.busy;
@@ -2658,6 +2660,39 @@ function renderProject() {
       el('button', { class: 'link-btn', onclick: () => setProjectTab('news') }, t('all_news') + ' →'));
   }
   renderAchievements(p);
+  balanceOverview();
+}
+
+// The two columns of the Overview about as long as each other. What the game
+// is stays first on the left and At a glance on the right; the box to get a
+// PC game goes to either side, and the latest news to either side or across
+// both under them, whichever keeps the two columns even (then the shorter
+// page). Done again only when what is in them or the window changes
+function balanceOverview() {
+  if (view !== 'project' || $('p-tab-overview').hidden) return;
+  const main = $('p-col-main'), side = $('p-col-side'), wide = $('p-col-wide');
+  const about = $('p-about-block'), glance = $('p-glance-block'), get = $('p-get-block'), latest = $('p-latest-block');
+  const key = [innerWidth, innerHeight, get.hidden, latest.hidden, about.textContent, glance.textContent, get.textContent, latest.textContent].join('\u0001');
+  if (main.dataset.balanced === key) return;
+  main.dataset.balanced = key;
+  const place = (getAt, newsAt) => {
+    main.replaceChildren(about, ...(getAt === 'left' ? [get] : []), ...(newsAt === 'left' ? [latest] : []));
+    side.replaceChildren(...(getAt === 'right' ? [get] : []), glance, ...(newsAt === 'right' ? [latest] : []));
+    wide.replaceChildren(...(newsAt === 'wide' ? [latest] : []));
+    wide.hidden = newsAt !== 'wide' || latest.hidden;
+  };
+  // A column is as long as what is in it, not as the grid row
+  const length = (col) => [...col.children].reduce((sum, b) => sum + (b.hidden ? 0 : b.offsetHeight), 0);
+  let best = null;
+  for (const getAt of get.hidden ? ['right'] : ['left', 'right']) {
+    for (const newsAt of latest.hidden ? ['right'] : ['left', 'right', 'wide']) {
+      place(getAt, newsAt);
+      const a = length(main), b = length(side);
+      const diff = Math.abs(a - b), total = Math.max(a, b) + length(wide);
+      if (!best || diff < best.diff - 24 || (diff <= best.diff + 24 && total < best.total)) best = { getAt, newsAt, diff, total };
+    }
+  }
+  place(best.getAt, best.newsAt);
 }
 
 // The Details rows on space: what the game takes now, or what it will take
@@ -4124,11 +4159,12 @@ $('dock-copy').addEventListener('click', async () => {
 $('dock-report').addEventListener('click', () => feedback('bug', task.project, true));
 $('fb-open-list').addEventListener('click', () => openLink(reportedUrl()));
 $('lightbox').addEventListener('click', () => { $('lightbox').hidden = true; });
+$('lightbox-prev').addEventListener('click', (e) => { e.stopPropagation(); stepImage(-1); });
+$('lightbox-next').addEventListener('click', (e) => { e.stopPropagation(); stepImage(1); });
+addEventListener('resize', balanceOverview);
 document.addEventListener('keydown', (e) => {
   if (!$('lightbox').hidden && imageList.length > 1 && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
-    const i = imageList.indexOf($('lightbox-img').getAttribute('src'));
-    const step = e.key === 'ArrowLeft' ? -1 : 1;
-    $('lightbox-img').src = imageList[(i + step + imageList.length) % imageList.length];
+    stepImage(e.key === 'ArrowLeft' ? -1 : 1);
     e.preventDefault();
     return;
   }
