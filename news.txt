@@ -18,6 +18,11 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[50] 2026-12-18
+- Launcher 0.4.21: Christmas comes to the launcher, with lights, snow and a Santa hat until January 6. You can turn them off in Settings
+- The window keeps its 16:9 shape, and a game's screenshots now show only at the top of its page
+- On Home, the latest video's title fits on one line and "Older news" takes you to earlier days
+
 [49] 2026-12-15
 - Launcher 0.4.20: choose Change artwork from the gear menu to see how your images will look on Home, in the Library and on the game page. Drag a preview to adjust the crop
 
