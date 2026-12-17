@@ -79,7 +79,8 @@ summary:hover { color: white; }
 .social-badge { width: 27px; height: 19px; }
 #home-channel { font-size: 12px; padding-right: 0; color: var(--accent-2); }
 .social-video .video-text { padding: 0; }
-.social-video .video-text strong { font: 700 clamp(16px, 1.45vw, 22px)/1.26 DM; }
+/* The video's title on one line: a longer one ends in "…" (whole on hover) */
+.social-video .video-text strong { font: 700 clamp(16px, 1.45vw, 22px)/1.26 DM; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .social-video .small, .social-video .video-over { display: none; }
 .video-art { border-radius: 7px; border: none; max-height: 34vh; width: 100%; background: #1c2431; }
 .video-play { margin: auto 14px 14px auto; width: 50px; height: 36px; border-radius: 9px; }
@@ -176,14 +177,14 @@ summary:hover { color: white; }
   .covers { width: 80%; height: calc(100% - 56px); top: 6px; right: 10%; }
 }
 @media (max-height: 735px) {
-  .feature { padding-top: 12px; }
-  .social-head { padding-bottom: 6px; }
-  .engine-story { margin-top: 10px; padding: 10px 0; }
+  .feature { padding-top: 22px; }
+  .social-head { padding-bottom: 10px; }
+  .engine-story { margin-top: 16px; padding: 14px 0; }
   .engine-story small { font-size: 12px; }
-  .video-art { max-height: 29vh; }
-  .collection { padding-block: 10px; }
-  .collection .section-head { margin-bottom: 8px; }
-  .home-news .section-head { padding-top: 16px; }
+  .video-art { max-height: 31vh; }
+  .collection { padding-block: 18px 10px; }
+  .collection .section-head { margin-bottom: 12px; }
+  .home-news .section-head { padding-top: 22px; }
 }
 
 /* Library, including the keyboard and pointer sortable cover rows */

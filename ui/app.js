@@ -1780,7 +1780,7 @@ function renderHome() {
     $('home-video').dataset.url = video.url;
     $('home-video').replaceChildren(
       el('span', { class: 'video-art' }, videoPicture(video), el('span', { class: 'video-play' }, icon('play'))),
-      el('span', { class: 'video-text' }, el('span', { class: 'video-over' }, t('social_latest')), el('strong', {}, video.title),
+      el('span', { class: 'video-text' }, el('span', { class: 'video-over' }, t('social_latest')), el('strong', { title: video.title }, video.title),
         el('span', { class: 'small' }, [video.date && dayLabel(video.date), 'YouTube'].filter(Boolean).join(' · '))));
   }
 
