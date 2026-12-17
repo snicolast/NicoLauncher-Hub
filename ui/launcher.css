@@ -462,3 +462,53 @@ summary:hover { color: white; }
   #view-home { grid-template-rows: auto minmax(146px,1fr); }
   .machine { min-height: 96px; }
 }
+
+/* Seasonal decorations (registry `season`, app.js renderSeason): Christmas */
+.season-lights { position: absolute; left: 0; right: 0; top: 22px; height: 30px; overflow: hidden; pointer-events: none; z-index: 1; }
+.season-lights svg { display: block; }
+.season-lights .lit { animation: none; }
+.season-lights[data-pattern=chase] .lit { animation: bulb-chase 1.6s linear infinite; animation-delay: calc(var(--i) * .1s - 100s); }
+.season-lights[data-pattern=colours] .lit { animation: bulb-colours 2.4s steps(1) infinite; animation-delay: calc(var(--g) * .6s - 100s); }
+.season-lights[data-pattern=twinkle] .lit { animation: bulb-fade 1.4s ease-in-out infinite alternate; animation-delay: calc(var(--r) * -2.8s); }
+.season-lights[data-pattern=wave] .lit { animation: bulb-fade 1s ease-in-out infinite alternate; animation-delay: calc(var(--i) * .12s - 100s); }
+.season-lights[data-pattern=alternate] .lit { animation: bulb-blink 1.2s steps(1) infinite; animation-delay: calc(var(--p) * -.6s); }
+.season-lights[data-pattern=flash] .lit { animation: bulb-blink .5s steps(1) infinite; }
+@keyframes bulb-chase { 0%, 18% { opacity: 1; } 25%, 100% { opacity: .08; } }
+@keyframes bulb-colours { 0% { opacity: 1; } 25%, 100% { opacity: .12; } }
+@keyframes bulb-fade { from { opacity: 1; } to { opacity: .1; } }
+@keyframes bulb-blink { 0% { opacity: 1; } 50%, 100% { opacity: .1; } }
+
+.season-hat { position: absolute; pointer-events: none; transform: rotate(-14deg); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .45)); }
+.season-hat svg { display: block; width: 100%; height: auto; }
+.side .brand { position: relative; }
+
+.season-snow { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.season-snow i { position: absolute; top: -12px; border-radius: 50%; background: #fff; animation: snow-fall linear infinite; will-change: transform; }
+@keyframes snow-fall { to { transform: translate(var(--drift), 102vh); } }
+html.game-open .season-snow { display: none; }
+@media (prefers-reduced-motion: reduce) { .season-snow { display: none; } }
+
+.season-tag { flex: none; margin-left: auto; font: 700 9.5px/1 DM, sans-serif; letter-spacing: .12em; padding: 4px 6px; border-radius: 4px; background: #e0434f; color: #fff; }
+.season-tag + .dot { margin-left: 10px; }
+
+.xmas-greet { flex-basis: 100%; margin-bottom: 6px; font: 700 11px/1.2 DM, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #f5c451; }
+.xmas-greet::before { content: '●'; color: #e0434f; margin-right: 8px; }
+.xmas-greet::after { content: '●'; color: #36b36a; margin-left: 8px; }
+html.xmas .home-news .section-head { flex-wrap: wrap; }
+
+.season-feature { cursor: pointer; padding-inline: 16px; border-radius: 8px; border-block-color: rgba(224, 67, 79, .4);
+  background: linear-gradient(100deg, rgba(224, 67, 79, .22), rgba(54, 179, 106, .1) 60%, transparent); }
+.season-feature > span:not(.game-icon) { flex: 1; min-width: 0; }
+.season-feature b { color: #fff; letter-spacing: .02em; }
+.season-feature small { color: #f2d9db; }
+.season-feature .game-icon { width: clamp(42px, 4vw, 64px); height: clamp(42px, 4vw, 64px); flex: none; border-radius: 10px; }
+.season-feature .btn { flex: none; }
+.season-feature:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+/* Snow on the tops of the collection's tiles and the coffee box */
+html.xmas :is(#home-machines > *, #side-coffee) { position: relative; overflow: visible; }
+html.xmas :is(#home-machines > *, #side-coffee)::before { content: ''; position: absolute; left: -3px; right: -3px; top: -6px; height: 13px; z-index: 3; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 14' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q4 0 9 4Q14 1 19 5Q24 2 30 4Q35 0 41 5Q46 2 51 4Q56 1 60 5L60 9Q55 14 50 10Q46 13 42 10Q38 14 33 10Q27 12 22 9Q17 14 12 10Q7 13 3 10L0 11Z' fill='%23f4f8ff'/%3E%3C/svg%3E") 0 0/120px 13px repeat-x;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .4)); }
+.season-feature .btn.play:not(.playing) { background: #e0434f; border-color: transparent; color: #fff; }
+.season-feature .btn.play:not(.playing):hover:not(:disabled) { background: #ec5560; }

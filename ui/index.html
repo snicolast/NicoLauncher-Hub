@@ -63,9 +63,10 @@
               <button class="video social-video" id="home-video"></button>
             </aside>
           <button id="engine-story" class="engine-story"></button>
+          <div id="season-feature" class="engine-story season-feature" role="button" tabindex="0" hidden></div>
         </div>
         <aside class="home-news">
-          <div class="section-head"><h2 data-i18n="home_news"></h2><button class="plain" id="home-reset" data-i18n="latest" hidden></button></div>
+          <div class="section-head"><div class="xmas-greet" id="xmas-greet" hidden></div><h2 data-i18n="home_news"></h2><button class="plain" id="home-reset" data-i18n="latest" hidden></button></div>
           <div class="feed-scroll" id="feed-scroll" tabindex="0">
             <div id="home-feed"></div>
             <button class="plain" id="home-more" data-i18n="home_more" hidden></button>
@@ -255,6 +256,16 @@
             <div class="seg" id="s-lang">
               <button data-lang="en">English</button>
               <button data-lang="es">Español</button>
+            </div>
+          </div>
+          <div class="row" id="s-season-row" hidden>
+            <div>
+              <h2 data-i18n="season_title"></h2>
+              <p class="dim" id="s-season-help"></p>
+            </div>
+            <div class="seg" id="s-season">
+              <button data-on="1" data-i18n="season_on"></button>
+              <button data-on="0" data-i18n="season_off"></button>
             </div>
           </div>
         </div>

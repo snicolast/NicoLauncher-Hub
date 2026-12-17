@@ -106,6 +106,10 @@ struct Snapshot {
     pinned: Option<Vec<String>>,
     /// The parts of the sidebar the user folded.
     side_closed: Vec<String>,
+    /// The seasonal look of the registry, if any: the window shows it on
+    /// its days (in the user's time), unless the user turned it off.
+    season: Option<registry::Season>,
+    season_off: bool,
     /// The author's mailbox is known: ideas and messages can be sent.
     feedback_inbox: bool,
     /// Messages kept until the mailbox answers again.
@@ -392,6 +396,8 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
         follow: config.follow.clone(),
         pinned: config.pinned.clone(),
         side_closed: config.side_closed.clone(),
+        season_off: registry.season.as_ref().is_some_and(|s| config.season_off.as_deref() == Some(s.key().as_str())),
+        season: registry.season.clone(),
         feedback_inbox: registry.inbox().is_some(),
         feedback_outbox: feedback::waiting(&feedback::file_next_to(&hub.places.config)),
         feedback_sent: feedback::sent(&feedback::file_next_to(&hub.places.config)),
@@ -667,6 +673,14 @@ fn set_install_root(hub: tauri::State<Hub>, path: PathBuf) -> Result<Snapshot, S
 #[tauri::command]
 fn set_language(hub: tauri::State<Hub>, language: String) -> Result<Snapshot, String> {
     change_config(&hub, |c| c.language = Some(language))?;
+    Ok(snapshot_of(&hub))
+}
+
+/// Seasonal decorations on or off, for the season the registry has now.
+#[tauri::command]
+fn set_season(hub: tauri::State<Hub>, on: bool) -> Result<Snapshot, String> {
+    let key = hub.registry.lock().unwrap().season.as_ref().map(registry::Season::key);
+    change_config(&hub, |c| c.season_off = if on { None } else { key })?;
     Ok(snapshot_of(&hub))
 }
 
@@ -1435,6 +1449,7 @@ fn main() {
             install_launcher_update,
             set_install_root,
             set_language,
+            set_season,
             license_text,
             accept_license,
             mark_announcements_seen,

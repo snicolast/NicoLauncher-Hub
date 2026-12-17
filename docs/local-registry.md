@@ -36,6 +36,8 @@ It has a `projects` list in the same format as `registry.json`:
 - It can also have `hardware` and `coming_soon` lists, merged the same way
   (by id). A copy of the whole `registry.json` of a branch shows that branch's
   collection, stages and roadmap on that PC before it reaches `main`.
+- A `season` there takes the place of the public one: set its days around
+  today to see the decorations before they go out.
 - It is read when the launcher starts and on each refresh. A broken file, or
   one with a bad entry, is skipped as a whole and the public list is used.
 - The launcher downloads the code without signing in to GitHub, so the

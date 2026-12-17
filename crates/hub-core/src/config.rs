@@ -55,6 +55,10 @@ pub struct Config {
     /// The parts of the sidebar the user folded ("pinned", "recent").
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub side_closed: Vec<String>,
+    /// The season whose decorations the user turned off (Season::key): the
+    /// next one shows them again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub season_off: Option<String>,
     /// The folder relative paths start from: the one the file is in.
     #[serde(skip)]
     pub base: PathBuf,
