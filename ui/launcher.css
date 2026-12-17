@@ -76,7 +76,7 @@ summary:hover { color: white; }
 .social-who { display: flex; align-items: center; gap: 12px; }
 .social-who b { font-weight: 700; font-size: 16px; }
 .social-who span { border-left: var(--rule); padding-left: 12px; }
-.social-badge { width: 27px; height: 19px; box-shadow: none; border-radius: 6px; }
+.social-badge { width: 27px; height: 19px; }
 #home-channel { font-size: 12px; padding-right: 0; color: var(--accent-2); }
 .social-video .video-text { padding: 0; }
 .social-video .video-text strong { font: 700 clamp(16px, 1.45vw, 22px)/1.26 DM; }
