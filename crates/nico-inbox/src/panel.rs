@@ -185,7 +185,7 @@ fn kind_short(kind: &str) -> &'static str {
     match kind {
         "idea" => "Idea",
         "recomp" => "Recomp",
-        _ => "Message",
+        _ => "Contact",
     }
 }
 
@@ -235,7 +235,7 @@ fn answer(m: &Stored, token: &str, back: &str) -> String {
         format!(
             "<form method=post action=/act class=compose>{h}\
              <textarea name=text maxlength={max} placeholder=\"Write an answer. Only the launcher that sent this sees it, the next time it starts or refreshes.\">{text}</textarea>\
-             <div class=crow><span class=dim>Plain text · one answer, they cannot write back</span><button name=do value=reply class=\"btn primary\">{ICON_SEND}{label}</button></div></form>",
+             <div class=crow><span class=dim>Plain text · they can write back from the launcher: it comes as a new message</span><button name=do value=reply class=\"btn primary\">{ICON_SEND}{label}</button></div></form>",
             h = hidden(token, back, &m.id),
             max = crate::store::REPLY_MAX,
             text = esc(text)
@@ -276,8 +276,17 @@ fn answer(m: &Stored, token: &str, back: &str) -> String {
 }
 
 /// The open message.
-fn detail(m: &Stored, token: &str, query: &Query, blocked: &Blocked) -> String {
+fn detail(m: &Stored, all: &[Stored], token: &str, query: &Query, blocked: &Blocked) -> String {
     let msg = &m.message;
+    // A reply to one of your answers: what it answers, with a link to it
+    let replying = msg.reply_to.as_deref().filter(|r| !r.is_empty()).map(|r| match all.iter().find(|o| o.id == r) {
+        Some(o) => format!(
+            "<a class=inreply href=\"{href}\">{ICON_REPLY}<span><span class=dim>Reply to your answer on</span> <b>{title}</b></span></a>",
+            href = esc(&query.link(&[("id", &o.id), ("view", "replied"), ("q", ""), ("kind", ""), ("about", "")])),
+            title = esc(&o.message.title)
+        ),
+        None => format!("<div class=inreply>{ICON_REPLY}<span class=dim>Reply to your answer on a deleted message</span></div>"),
+    }).unwrap_or_default();
     let back = query.link(&[]);
     let is_blocked = blocked.keys.iter().any(|k| *k == msg.sender || *k == m.address);
     let mut tools = String::new();
@@ -314,7 +323,7 @@ fn detail(m: &Stored, token: &str, query: &Query, blocked: &Blocked) -> String {
            <header><div class=dtags><span class=\"pill {kind}\">{kname}</span><span class=rabout>{about}</span>{flags}{blocked_note}</div>\
            <h1>{title}</h1>\
            <div class=meta><time data-t={received}></time>{late}</div></header>\
-           <div class=body>{text}</div>{contact}\
+           {replying}<div class=body>{text}</div>{contact}\
            <dl class=specs>{details}</dl>\
            <div class=sender>Sender <code>{sender}</code> · {address}{lang}</div>\
            {answer}\
@@ -747,7 +756,7 @@ pub fn page(all: &[Stored], blocked: &Blocked, gh: Option<(&Tracker, &Book)>, qu
                     String::new()
                 };
                 let right = match open {
-                    Some(m) => detail(m, token, query, blocked),
+                    Some(m) => detail(m, all, token, query, blocked),
                     None => format!("<div class=placeholder>{ICON_INBOX}<p>Choose a message to read it.</p></div>"),
                 };
                 (format!("{bar}{rows}"), right, view.label(), String::new(), shown.len(), "Search messages and answers")
@@ -774,7 +783,7 @@ pub fn page(all: &[Stored], blocked: &Blocked, gh: Option<(&Tracker, &Book)>, qu
                 esc(label)
             )
         };
-        let kinds: String = [("idea", "Ideas"), ("recomp", "Recomps"), ("talk", "Messages")].iter().map(|(k, l)| chip("kind", k, l, query.kind == *k)).collect();
+        let kinds: String = [("talk", "Contact"), ("idea", "Ideas"), ("recomp", "Recomps")].iter().map(|(k, l)| chip("kind", k, l, query.kind == *k)).collect();
         let games: String = abouts.iter().map(|(k, l)| chip("about", k, l, query.about == *k)).collect();
         format!("<div class=filters><h4>Kind</h4><div class=chips>{kinds}</div><h4>About</h4><div class=chips>{games}</div></div>")
     };
@@ -892,6 +901,7 @@ form{margin:0}
 .detail h1{font-size:24px;line-height:1.25;margin:10px 0 4px}.meta{color:var(--dim);font-size:13px}
 .body{font-size:15.5px;line-height:1.65;margin:16px 0;padding-left:14px;border-left:3px solid rgba(var(--tone),.6)}.body p{margin:0 0 10px;overflow-wrap:anywhere}
 .contact{margin:12px 0;font-size:14px}
+.inreply{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px;color:var(--text);text-decoration:none}.inreply svg{width:16px;height:16px;flex:none;color:var(--dim)}a.inreply:hover{border-color:var(--line2)}
 .specs{display:grid;grid-template-columns:max-content 1fr;gap:3px 18px;font-size:13px;margin:16px 0 8px;padding:12px 14px;border-radius:11px;background:var(--surface);border:1px solid var(--line)}.specs dt{color:var(--dim)}.specs dd{margin:0}
 .sender{font-size:12px;color:var(--dim)}
 .answer{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.answer h3{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}

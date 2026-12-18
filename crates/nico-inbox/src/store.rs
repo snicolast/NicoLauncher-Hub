@@ -13,7 +13,8 @@ pub struct Incoming {
     pub sender: String,
     pub challenge: String,
     pub nonce: u64,
-    /// idea, recomp or talk.
+    /// talk (Contact in the launcher); idea or recomp from launchers before
+    /// 0.4.22, which sent those here too.
     pub kind: String,
     /// A project id, "launcher", or nothing (recomp proposals).
     #[serde(default)]
@@ -40,9 +41,29 @@ pub struct Incoming {
     /// with it, so the launcher knows which of its messages it belongs to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub local_id: Option<String>,
+    /// The id of the message whose answer this one replies to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<String>,
 }
 
 pub const KINDS: [&str; 3] = ["idea", "recomp", "talk"];
+
+/// Shortest Contact message taken, in characters. The launcher asks for the same.
+pub const TALK_MIN: usize = 20;
+/// Most links a Contact message may carry.
+pub const LINKS_MAX: usize = 2;
+
+/// How many web addresses `text` holds.
+pub fn links(text: &str) -> usize {
+    let t = text.to_lowercase();
+    t.split_whitespace().filter(|w| w.contains("http://") || w.contains("https://") || w.starts_with("www.")).count()
+}
+
+/// The text of a message reduced to what makes it the same message: letters
+/// and digits, lower case. Two Contact messages with the same are one sent twice.
+pub fn same_text(m: &Incoming) -> String {
+    format!("{} {}", m.title, m.text).to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect()
+}
 
 impl Incoming {
     /// Sizes the launcher's form allows, with room to spare.
@@ -57,11 +78,23 @@ impl Incoming {
         if !short(&self.title) || !short(&self.sender) || !short(&self.challenge) {
             return Err("too long");
         }
-        if [&self.about, &self.system, &self.contact, &self.lang, &self.local_id].iter().any(|o| o.as_deref().is_some_and(|s| !short(s))) {
+        if [&self.about, &self.system, &self.contact, &self.lang, &self.local_id, &self.reply_to].iter().any(|o| o.as_deref().is_some_and(|s| !short(s))) {
             return Err("too long");
         }
         if self.text.chars().count() > 5000 {
             return Err("text too long");
+        }
+        // Contact is for specific matters: a message that says something, and
+        // not a list of links (what spam looks like). Writing back to an
+        // answer may be short ("Thank you!"): main.rs checks it names one
+        if self.kind == "talk" {
+            let min = if self.reply_to.is_some() { 1 } else { TALK_MIN };
+            if self.text.trim().chars().count() < min {
+                return Err("message too short");
+            }
+            if links(&format!("{} {} {}", self.title, self.text, self.contact.as_deref().unwrap_or(""))) > LINKS_MAX {
+                return Err("too many links");
+            }
         }
         if self.details.len() > 12 || self.details.iter().any(|(k, v)| !short(k) || !short(v)) {
             return Err("too many details");
@@ -214,7 +247,7 @@ mod tests {
         Incoming {
             sender: "a".into(), challenge: "c".into(), nonce: 0, kind: "idea".into(), about: None,
             title: title.into(), system: None, text: text.into(), contact: None, details: vec![], lang: None, written: None,
-            local_id: None,
+            local_id: None, reply_to: None,
         }
     }
 
@@ -235,6 +268,21 @@ mod tests {
         let mut m = msg("ok", "ok");
         m.kind = "bug".into();
         assert!(m.check().is_err());
+    }
+
+    #[test]
+    fn contact_says_something_and_is_not_a_list_of_links() {
+        let talk = |title: &str, text: &str| Incoming { kind: "talk".into(), ..msg(title, text) };
+        assert_eq!(talk("Hi", "hello").check(), Err("message too short"));
+        assert!(talk("Interview", "I write for a magazine about arcade games.").check().is_ok());
+        assert_eq!(talk("Deal", "Cheap stuff https://a.example https://b.example www.c.example").check(), Err("too many links"));
+        assert!(talk("Press", "Our article is at https://a.example, would you check it?").check().is_ok());
+        let back = Incoming { reply_to: Some("1-a".into()), ..talk("Re: Interview", "Thank you!") };
+        assert!(back.check().is_ok());
+        assert_eq!(Incoming { text: " ".into(), ..back }.check(), Err("message too short"));
+        // Ideas from older launchers keep their own rules
+        assert!(msg("ok", "ok").check().is_ok());
+        assert_eq!(same_text(&talk("Hello!", "Same TEXT here")), same_text(&talk("hello", "same text, here.")));
     }
 
     #[test]

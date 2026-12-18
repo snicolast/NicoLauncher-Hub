@@ -447,7 +447,8 @@ fn find_project(hub: &Hub, id: &str) -> Result<Project, String> {
     Ok(p)
 }
 
-/// An idea, recomp proposal or message, as the Feedback page's form has it.
+/// A Contact message (or a reply to an answer), as the Feedback page's form
+/// has it.
 #[derive(Deserialize)]
 struct FeedbackForm {
     kind: String,
@@ -457,6 +458,8 @@ struct FeedbackForm {
     text: String,
     contact: Option<String>,
     details: Vec<(String, String)>,
+    #[serde(default)]
+    reply_to: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -489,6 +492,7 @@ fn send_feedback(hub: tauri::State<Hub>, message: FeedbackForm) -> FeedbackReply
         lang,
         written: 0,
         local_id: None,
+        reply_to: message.reply_to,
     };
     match feedback::send(&inbox, &path, m) {
         Ok(feedback::Outcome::Sent) => reply("sent", None),
@@ -513,7 +517,8 @@ fn collect_replies(hub: tauri::State<Hub>) -> Snapshot {
     snapshot_of(&hub)
 }
 
-/// The user read an answer and closed it, with an emoji or none. The mailbox
+/// The user read an answer and closed it (launchers before 0.4.22 could add
+/// an emoji; `reaction` stays for the file they kept). The mailbox
 /// is told on its own thread: closing the window never waits for it.
 #[tauri::command]
 fn mark_reply_read(hub: tauri::State<Hub>, id: String, reaction: Option<String>) -> Snapshot {

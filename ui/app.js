@@ -218,22 +218,22 @@ const STR = {
     ach_title: 'Achievements', ach_view_all: 'View all', ach_count: '{n} of {total} unlocked', ach_unlocked_on: 'Unlocked {date}', ach_locked: 'Locked',
     ach_toast_one: '{name}: achievement unlocked, {ach}', ach_toast_many: '{name}: {n} achievements unlocked',
     act_setup: 'install', act_build: 'build', act_update: 'update',
-    nav_feedback: 'Feedback', fb_sub: 'Something broken, an idea, or a game you would love to see next? Every message is read.',
-    fb_see_all: 'See reported problems',
+    nav_feedback: 'Feedback', fb_sub: 'Something broken, or an idea to make a game or the launcher better? Both go on GitHub, where everyone can follow them.',
+    fb_see_all: 'See problems and ideas',
     fb_bug_title: 'Report a problem', fb_bug_text: 'A game or the launcher does not work as it should: it closes, looks wrong, or an install fails.',
     fb_idea_title: 'Suggest an improvement', fb_idea_text: 'A change you would like in a game or in the launcher: a setting, a control, a new feature.',
     fb_recomp_title: 'Propose a recomp', fb_recomp_text: 'Which arcade or console game would you love to see running natively next?',
     fb_recomp_warn: 'Name the game only: no ROMs, game files or links to them.',
-    fb_talk_title: 'Ask or comment', fb_talk_text: 'A question, a thank-you, or anything else that is not a problem or an idea.',
-    fb_where_issue: 'Public, opens a report on GitHub', fb_where_private: 'Private, only snicolast reads it',
+    fb_talk_title: 'Contact', fb_talk_text: 'Business and specific matters only: collaborations, press, licensing or legal questions.',
+    fb_where_issue: 'Public, opens a report on GitHub', fb_where_idea: 'Public, opens a suggestion on GitHub', fb_where_private: 'Private, for business and specific matters',
     fb_sent_title: 'What goes with your message', fb_sent_text: 'Added for you, so nobody has to ask. You see it in the form before sending, and a problem report can still be edited on GitHub.',
     fb_launcher: 'Launcher', fb_system: 'Windows', fb_cpu: 'Processor', fb_gpu: 'Graphics', portable: 'portable',
     fb_installed: 'Installed', fb_portable: 'Portable',
     fb_rules_title: 'Before you write',
     fb_rule_roms: 'Never share ROMs, game files or links to them. Messages that do are deleted.',
-    fb_rule_private: 'Problem reports are public on GitHub. Ideas, proposals and messages are private: only snicolast reads them.',
-    fb_rule_one: 'One problem or idea per message, so each one can be followed and closed.',
-    fb_rule_account: 'Reporting a problem needs a free GitHub account. Ideas and messages are sent from here, with no account.',
+    fb_rule_private: 'Problems and ideas are public on GitHub. Contact messages are private: only snicolast reads them.',
+    fb_rule_one: 'One problem or idea per report, so each one can be followed and closed.',
+    fb_rule_account: 'Problems and ideas need a free GitHub account. Contact is sent from here, with no account.',
     ann_title: 'Announcements', ann_new: 'New announcement', ann_new_many: '{n} new announcements', ann_label: 'Announcement',
     ann_important: 'Important', ann_of: '{i} of {n}', ann_prev: 'Previous', ann_next: 'Next',
     cl_badge: 'Updated', cl_title: 'What is new in {name}', cl_one: '1 update', cl_many: '{n} updates',
@@ -242,7 +242,10 @@ const STR = {
     fb_report_this: 'Report this problem', fb_report_game: 'Report a problem',
     fb_bug_lead: 'Tell what happened in your own words. The versions and the log are added for you.',
     fb_idea_lead: 'Tell what you would change, and why it would be better.',
-    fb_talk_lead: 'Ask or tell whatever you want.',
+    fb_talk_lead: 'For business and specific matters only: collaborations, press, licensing or legal questions. This is not user support: problems and ideas go on GitHub, where they are answered sooner and help everyone.',
+    fb_subject: 'Subject', fb_subject_ph: 'In a few words, what it is about', fb_message: 'Message', fb_message_ph: 'Who you are, and what it is about.',
+    fb_min: '{n} more characters', fb_is_idea: 'An idea?', fb_to_idea: 'Suggest an improvement',
+    fb_talk_confirm: 'This is not a problem or an idea for a game or the launcher: those go on GitHub.',
     fb_recomp_lead: 'Tell which game you would like to see recompiled for PC.',
     fb_where: 'Where is it?', fb_title_label: 'Title', fb_title_ph: 'In a few words, what goes wrong',
     fb_what: 'What happened?', fb_what_ph: 'What you did, what you expected, and what happened instead.',
@@ -253,7 +256,7 @@ const STR = {
     fb_recomp_name: 'Game', fb_recomp_name_ph: 'Name of the game', fb_recomp_system: 'Original system', fb_recomp_system_ph: 'Arcade board or console, e.g. Sega Model 2',
     fb_recomp_why: 'Why this one?', fb_recomp_why_ph: 'What makes it special, and what you would like it to have on PC.',
     fb_recomp_public: 'Every proposal is looked at, but no game is promised.',
-    fb_contact: 'Your contact (optional)', fb_contact_ph: 'Email or Discord name, if you would rather be answered there',
+    fb_contact: 'Your contact (optional)', fb_contact_ph: 'Email, if you would rather be answered there',
     fb_private_note: 'Only snicolast reads this. It is not published anywhere.',
     fb_send: 'Send', fb_sending: 'Sending…', fb_is_bug: 'Is something not working?', fb_to_bug: 'Report a problem instead',
     fb_ok_title: 'Sent. Thank you!', fb_ok_text: 'snicolast reads every message. An answer, if there is one, shows up here in Feedback, under Your messages.',
@@ -261,13 +264,14 @@ const STR = {
     fb_limited: 'Too many messages in a short time. Try again in a while: your text is still here.',
     fb_failed: 'It could not be sent: {err}',
     fb_outbox_one: '1 message is waiting to be sent.', fb_outbox_many: '{n} messages are waiting to be sent.',
-    fb_unavailable: 'Private messages are not available right now.',
+    fb_unavailable: 'Contact is not available right now.',
     fb_launcher_name: 'The launcher', fb_not_installed: 'not installed',
     fbr_title: 'Your messages', fbr_text: 'What you sent from here. When snicolast answers, the answer appears here, and only you can see it.',
     fbr_replied: 'snicolast replied', fbr_sent: 'Sent', fbr_waiting: 'Waiting to send',
     fbr_head: 'snicolast replied', fbr_about: 'About your message',
-    fbr_private: 'Only you can see this answer. Closing it lets snicolast know it reached you, plus your emoji if you pick one.',
-    fbr_react: 'Send an emoji back (optional)',
+    fbr_private: 'Only you can see this answer. Closing it lets snicolast know it reached you.',
+    fbr_write: 'Write back', fbr_write_ph: 'Your answer. It goes to snicolast like a Contact message, and the answer shows up under Your messages.',
+    fbr_send: 'Send answer', fbr_you: 'You wrote back', fbr_sent_ok: 'Sent. If snicolast answers, it shows up under Your messages.',
     fbr_toast_many: 'snicolast replied to {n} of your messages', fbr_read: 'Read',
     fbr_more: 'Show {n} more',
     fbr_days: '{n} days ago',
@@ -367,7 +371,7 @@ const STR = {
     launcher_source: "Código del launcher ↗",
     project_rules: "Licencia y normas del proyecto",
     write: "Nuevo mensaje",
-    get_in_touch: "Contacto",
+    get_in_touch: "Ponte en contacto",
     more_story: "Leer más",
     less_story: "Mostrar menos",
     return_page: "Volver",
@@ -531,22 +535,22 @@ const STR = {
     ach_title: 'Logros', ach_view_all: 'Ver todos', ach_count: '{n} de {total} desbloqueados', ach_unlocked_on: 'Desbloqueado el {date}', ach_locked: 'Bloqueado',
     ach_toast_one: '{name}: logro desbloqueado, {ach}', ach_toast_many: '{name}: {n} logros desbloqueados',
     act_setup: 'instalación', act_build: 'compilación', act_update: 'actualización',
-    nav_feedback: 'Opiniones', fb_sub: '¿Algo falla, tienes una idea o un juego que te encantaría ver? Se leen todos los mensajes.',
-    fb_see_all: 'Ver fallos reportados',
+    nav_feedback: 'Opiniones', fb_sub: '¿Algo falla, o tienes una idea para mejorar un juego o el launcher? Las dos cosas van a GitHub, donde todo el mundo puede seguirlas.',
+    fb_see_all: 'Ver fallos e ideas',
     fb_bug_title: 'Informar de un fallo', fb_bug_text: 'Un juego o el launcher no funciona como debe: se cierra, se ve mal o falla una instalación.',
     fb_idea_title: 'Proponer una mejora', fb_idea_text: 'Un cambio que te gustaría en un juego o en el launcher: un ajuste, un control, algo nuevo.',
     fb_recomp_title: 'Proponer un recomp', fb_recomp_text: '¿Qué juego de recreativa o consola te gustaría ver funcionando de forma nativa?',
     fb_recomp_warn: 'Solo el nombre del juego: nada de ROMs, archivos del juego ni enlaces a ellos.',
-    fb_talk_title: 'Preguntar o comentar', fb_talk_text: 'Una pregunta, un agradecimiento o cualquier otra cosa que no sea un fallo ni una idea.',
-    fb_where_issue: 'Público, abre un informe en GitHub', fb_where_private: 'Privado, solo lo lee snicolast',
+    fb_talk_title: 'Contacto', fb_talk_text: 'Solo temas de negocio y casos concretos: colaboraciones, prensa, licencias o cuestiones legales.',
+    fb_where_issue: 'Público, abre un informe en GitHub', fb_where_idea: 'Público, abre una sugerencia en GitHub', fb_where_private: 'Privado, para negocio y casos concretos',
     fb_sent_title: 'Lo que va con tu mensaje', fb_sent_text: 'Se añade solo, para que nadie tenga que preguntarlo. Lo ves en el formulario antes de enviarlo, y un informe de fallo aún se puede editar en GitHub.',
     fb_launcher: 'Launcher', fb_system: 'Windows', fb_cpu: 'Procesador', fb_gpu: 'Gráfica', portable: 'portátil',
     fb_installed: 'Instalado', fb_portable: 'Portátil',
     fb_rules_title: 'Antes de escribir',
     fb_rule_roms: 'Nunca compartas ROMs, archivos del juego ni enlaces a ellos. Los mensajes que lo hagan se borran.',
-    fb_rule_private: 'Los informes de fallos son públicos en GitHub. Las ideas, propuestas y mensajes son privados: solo los lee snicolast.',
-    fb_rule_one: 'Un fallo o una idea por mensaje, para poder seguir y cerrar cada uno.',
-    fb_rule_account: 'Para informar de un fallo hace falta una cuenta gratuita de GitHub. Las ideas y los mensajes se envían desde aquí, sin cuenta.',
+    fb_rule_private: 'Los fallos y las ideas son públicos en GitHub. Los mensajes de Contacto son privados: solo los lee snicolast.',
+    fb_rule_one: 'Un fallo o una idea por informe, para poder seguir y cerrar cada uno.',
+    fb_rule_account: 'Para los fallos y las ideas hace falta una cuenta gratuita de GitHub. Contacto se envía desde aquí, sin cuenta.',
     ann_title: 'Avisos', ann_new: 'Aviso nuevo', ann_new_many: '{n} avisos nuevos', ann_label: 'Aviso',
     ann_important: 'Importante', ann_of: '{i} de {n}', ann_prev: 'Anterior', ann_next: 'Siguiente',
     cl_badge: 'Actualizado', cl_title: 'Novedades de {name}', cl_one: '1 actualización', cl_many: '{n} actualizaciones',
@@ -555,7 +559,10 @@ const STR = {
     fb_report_this: 'Informar de este fallo', fb_report_game: 'Informar de un fallo',
     fb_bug_lead: 'Cuenta con tus palabras qué pasó. Las versiones y el registro se añaden solos.',
     fb_idea_lead: 'Cuenta qué cambiarías y por qué sería mejor.',
-    fb_talk_lead: 'Pregunta o cuenta lo que quieras.',
+    fb_talk_lead: 'Solo para temas de negocio y casos concretos: colaboraciones, prensa, licencias o cuestiones legales. No es atención al usuario: los fallos y las ideas van a GitHub, donde se responden antes y ayudan a todo el mundo.',
+    fb_subject: 'Asunto', fb_subject_ph: 'En pocas palabras, de qué se trata', fb_message: 'Mensaje', fb_message_ph: 'Quién eres y de qué se trata.',
+    fb_min: 'Faltan {n} caracteres', fb_is_idea: '¿Una idea?', fb_to_idea: 'Proponer una mejora',
+    fb_talk_confirm: 'No es un fallo ni una idea para un juego o el launcher: eso va a GitHub.',
     fb_recomp_lead: 'Di qué juego te gustaría ver recompilado para PC.',
     fb_where: '¿Dónde está?', fb_title_label: 'Título', fb_title_ph: 'En pocas palabras, qué falla',
     fb_what: '¿Qué pasó?', fb_what_ph: 'Qué hiciste, qué esperabas y qué pasó en cambio.',
@@ -566,7 +573,7 @@ const STR = {
     fb_recomp_name: 'Juego', fb_recomp_name_ph: 'Nombre del juego', fb_recomp_system: 'Sistema original', fb_recomp_system_ph: 'Placa de recreativa o consola, p. ej. Sega Model 2',
     fb_recomp_why: '¿Por qué este?', fb_recomp_why_ph: 'Qué lo hace especial y qué te gustaría que tuviera en PC.',
     fb_recomp_public: 'Se miran todas las propuestas, pero no se promete ningún juego.',
-    fb_contact: 'Tu contacto (opcional)', fb_contact_ph: 'Email o nombre de Discord, si prefieres que te respondan ahí',
+    fb_contact: 'Tu contacto (opcional)', fb_contact_ph: 'Email, si prefieres que te respondan ahí',
     fb_private_note: 'Solo lo lee snicolast. No se publica en ningún sitio.',
     fb_send: 'Enviar', fb_sending: 'Enviando…', fb_is_bug: '¿Algo no funciona?', fb_to_bug: 'Mejor informa de un fallo',
     fb_ok_title: 'Enviado. ¡Gracias!', fb_ok_text: 'snicolast lee todos los mensajes. Si hay respuesta, sale aquí mismo, en Opiniones, en Tus mensajes.',
@@ -574,13 +581,14 @@ const STR = {
     fb_limited: 'Demasiados mensajes en poco tiempo. Prueba dentro de un rato: tu texto sigue aquí.',
     fb_failed: 'No se ha podido enviar: {err}',
     fb_outbox_one: 'Hay 1 mensaje esperando para enviarse.', fb_outbox_many: 'Hay {n} mensajes esperando para enviarse.',
-    fb_unavailable: 'Los mensajes privados no están disponibles ahora mismo.',
+    fb_unavailable: 'Contacto no está disponible ahora mismo.',
     fb_launcher_name: 'El launcher', fb_not_installed: 'sin instalar',
     fbr_title: 'Tus mensajes', fbr_text: 'Lo que has enviado desde aquí. Cuando snicolast responda, la respuesta sale aquí y solo la ves tú.',
     fbr_replied: 'snicolast ha respondido', fbr_sent: 'Enviado', fbr_waiting: 'Esperando para enviarse',
     fbr_head: 'snicolast te ha respondido', fbr_about: 'Sobre tu mensaje',
-    fbr_private: 'Esta respuesta solo la ves tú. Al cerrarla, snicolast sabrá que te ha llegado, y verá tu emoticono si eliges uno.',
-    fbr_react: 'Envía un emoticono (opcional)',
+    fbr_private: 'Esta respuesta solo la ves tú. Al cerrarla, snicolast sabrá que te ha llegado.',
+    fbr_write: 'Contestar', fbr_write_ph: 'Tu respuesta. Le llega a snicolast como un mensaje de Contacto, y lo que te conteste sale en Tus mensajes.',
+    fbr_send: 'Enviar respuesta', fbr_you: 'Tu respuesta', fbr_sent_ok: 'Enviado. Si snicolast te contesta, sale en Tus mensajes.',
     fbr_toast_many: 'snicolast ha respondido a {n} de tus mensajes', fbr_read: 'Leer',
     fbr_more: 'Ver {n} más',
     fbr_days: 'hace {n} días',
@@ -665,6 +673,7 @@ const ICONS = {
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4.500M16 6h3a3 3 0 0 1-3 4.500"/><path d="M12 13v4M9 20h6M10 17h4"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.500 6.500l8.500 6.500 8.500-6.500"/>',
   chat: '<path d="M4 5.5A1.500 1.500 0 0 1 5.500 4h13A1.500 1.500 0 0 1 20 5.500v9a1.500 1.500 0 0 1-1.500 1.500H10l-4.500 4v-4h0A1.500 1.500 0 0 1 4 14.500z"/><path d="M8.500 9h7M8.500 12h4"/>',
   bug: '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M3 13h4M17 13h4M4 7l3 2.500M20 7l-3 2.500M4 19l3-2.500M20 19l-3-2.500"/>',
   bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/>',
@@ -3292,18 +3301,22 @@ function renderCredits() {
 }
 
 // ---------------------------------------------------------------- feedback
-// Two ways out. A problem opens GitHub in the browser with an issue already
-// filled in (the versions, and the log when an install or build failed): the
-// user reads it there and sends it. Ideas, recomp proposals and messages are
-// private: the launcher sends them itself to snicolast's mailbox, and keeps
-// them to send later if the mailbox does not answer.
+// Two ways out. A problem or an idea opens GitHub in the browser with an
+// issue already filled in (the versions, and for a problem the log when an
+// install or build failed): the user reads it there and sends it. Contact is
+// private, for business and specific matters: the launcher sends it itself
+// to snicolast's mailbox, and keeps it to send later if the mailbox does not
+// answer. Its kind stays "talk", what the mailbox has always taken.
 const HUB = 'https://github.com/snicolast/NicoLauncher-Hub';
 const FB_KINDS = [
   { id: 'bug', icon: 'bug', where: 'fb_where_issue' },
-  { id: 'idea', icon: 'bulb', where: 'fb_where_private', private: true },
-  { id: 'recomp', icon: 'joystick', where: 'fb_where_private', private: true, warn: 'fb_recomp_warn' },
-  { id: 'talk', icon: 'chat', where: 'fb_where_private', private: true },
+  { id: 'idea', icon: 'bulb', where: 'fb_where_idea' },
+  { id: 'talk', icon: 'mail', where: 'fb_where_private', private: true },
 ];
+// Older launchers also sent recomp proposals: they stay in Your messages
+const FB_ICON = { bug: 'bug', idea: 'bulb', recomp: 'joystick', talk: 'mail' };
+// Shortest Contact message the mailbox takes (nico-inbox TALK_MIN)
+const TALK_MIN = 20;
 let sysInfo = null;      // Windows and graphics card, asked once
 let lastFail = null;     // { project, action, when, log } of the last task that failed
 
@@ -3322,7 +3335,7 @@ function reportedUrl() {
 // Keep a separate form per topic in memory. A background refresh must never
 // replace a draft or copy private contact details into a public report.
 let inboxOpen = false;
-let topic = 'idea';
+let topic = 'bug';
 let previousFormKey = '';
 const forms = new Map();
 function selectTopic(kind) {
@@ -3332,7 +3345,7 @@ function selectTopic(kind) {
 }
 function renderFeedback() {
   const inbox = snap.feedback_inbox !== false;
-  if (!inbox) topic = 'bug';
+  if (!inbox && topic === 'talk') topic = 'bug';
   $('write-tab').setAttribute('aria-pressed', String(!inboxOpen));
   $('sent-tab').setAttribute('aria-pressed', String(inboxOpen));
   $('compose').hidden = inboxOpen;
@@ -3372,13 +3385,14 @@ function field(label, control) {
   return el('label', { class: 'field' }, el('span', {}, label), control);
 }
 
-// The form of one kind of message. A problem goes on to GitHub; the rest is
-// sent from here. `keep` carries what was typed when switching to a problem.
+// The form of one kind of message. A problem or an idea goes on to GitHub;
+// Contact is sent from here. `keep` carries what was typed when switching
+// from one to another.
 function feedback(kind, projectId, withLog, keep, inline = false) {
   const box = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' });
   const close = () => { if (!inline) { closeAsk = null; box.remove(); } };
   const bug = kind === 'bug';
-  const priv = !bug;
+  const priv = kind === 'talk';
   const body = [];
   let where = keep?.where || projectId || (bug ? (snap.projects.find((p) => p.state !== 'not_installed') || {}).id : null) || 'launcher';
   const targets = [{ id: 'launcher', name: t('fb_launcher_name') }, ...snap.projects.map((p) => ({ id: p.id, name: shortName(p) }))];
@@ -3391,42 +3405,53 @@ function feedback(kind, projectId, withLog, keep, inline = false) {
   logBox.checked = keep?.log ?? (withLog !== false);
   const failHere = () => bug && lastFail && lastFail.project === where;
   const drawAttach = () => {
-    const items = details(kind === 'recomp' ? null : where).map(([k, v]) => el('div', { class: 'fb-attach-row' }, icon('check'), el('span', {}, k), el('span', { class: 'dim' }, v)));
+    const items = details(where).map(([k, v]) => el('div', { class: 'fb-attach-row' }, icon('check'), el('span', {}, k), el('span', { class: 'dim' }, v)));
     if (failHere()) items.push(el('label', { class: 'fb-attach-row toggle' }, logBox, icon('file'),
       el('span', {}, t('fb_attach_log', { action: t('act_' + lastFail.action), when: lastFail.when }))));
     attach.replaceChildren(el('h3', {}, t('fb_attach')), ...items);
   };
   const input = (ph, max = 140) => el('input', { type: 'text', placeholder: t(ph), maxlength: max });
-  const title = input(kind === 'recomp' ? 'fb_recomp_name_ph' : bug ? 'fb_title_ph' : 'fb_idea_ph');
-  const system = input('fb_recomp_system_ph');
-  const text = el('textarea', { rows: bug ? 4 : 5, maxlength: 4000, placeholder: t(kind === 'recomp' ? 'fb_recomp_why_ph' : bug ? 'fb_what_ph' : 'fb_idea_what_ph') });
+  const title = input(priv ? 'fb_subject_ph' : bug ? 'fb_title_ph' : 'fb_idea_ph');
+  const text = el('textarea', { rows: bug ? 4 : 5, maxlength: 4000, placeholder: t(priv ? 'fb_message_ph' : bug ? 'fb_what_ph' : 'fb_idea_what_ph') });
   const contact = input('fb_contact_ph', 120);
+  // Contact is not support: said once more, and ticked, before it can go
+  const notSupport = el('input', { type: 'checkbox' });
   if (keep) {
     title.value = keep.title || '';
     text.value = keep.text || '';
     contact.value = keep.contact || '';
-    system.value = keep.system || '';
+    notSupport.checked = !!keep.confirmed;
   }
-  if (kind === 'recomp') {
-    body.push(el('p', { class: 'dim' }, t('fb_recomp_lead')),
-      el('div', { class: 'fb-two' }, field(t('fb_recomp_name'), title), field(t('fb_recomp_system'), system)),
-      field(t('fb_recomp_why'), text),
+  // What was typed goes along to the other form
+  const switchTo = (other) => {
+    const typed = { title: title.value, text: text.value };
+    if (inline) {
+      forms.set(other, feedback(other, null, undefined, { ...(forms.get(other)?.read() || {}), ...typed, where }, true));
+      selectTopic(other);
+    } else {
+      close();
+      feedback(other, where === 'launcher' ? null : where, undefined, typed);
+    }
+  };
+  const toOther = (ico, ask, other, label) => el('span', { class: 'fb-to-one ' + other }, icon(ico), el('span', {}, t(ask)),
+    el('button', { type: 'button', class: 'link', onclick: () => switchTo(other) }, t(label)));
+  if (priv) {
+    body.push(el('p', { class: 'dim' }, t('fb_talk_lead')),
+      field(t('fb_subject'), title),
+      field(t('fb_message'), text),
       field(t('fb_contact'), contact),
-      el('div', { class: 'fb-warn' }, icon('ban'), el('span', {}, t('fb_rule_roms'))),
-      el('div', { class: 'note' }, icon('info'), t('fb_recomp_public')));
+      el('label', { class: 'fb-confirm' }, notSupport, el('span', {}, t('fb_talk_confirm'))),
+      el('div', { class: 'fb-to-bug' }, toOther('bug', 'fb_is_bug', 'bug', 'fb_to_bug'), toOther('bulb', 'fb_is_idea', 'idea', 'fb_to_idea')));
   } else {
     body.push(el('p', { class: 'dim' }, t(`fb_${kind}_lead`)),
       field(t('fb_where'), seg),
       field(t('fb_title_label'), title),
       field(t(bug ? 'fb_what' : 'fb_idea_what'), text));
-    if (priv) body.push(field(t('fb_contact'), contact));
     body.push(attach);
     drawAttach();
+    // An idea that is really a problem: the report, with what was typed
+    if (!bug) body.push(el('div', { class: 'fb-to-bug' }, toOther('bug', 'fb_is_bug', 'bug', 'fb_to_bug')));
   }
-  // A problem written here would be lost in the private mailbox: offer the
-  // public report instead, with what was typed so far
-  if (priv && kind !== 'recomp') body.push(el('div', { class: 'fb-to-bug' }, icon('bug'), el('span', {}, t('fb_is_bug')),
-    el('button', { type: 'button', class: 'link', onclick: () => { close(); feedback('bug', where === 'launcher' ? null : where, undefined, { title: title.value, text: text.value }); } }, t('fb_to_bug'))));
   const status = el('div', { class: 'fb-status', hidden: true });
   const say = (msg) => { status.hidden = false; status.replaceChildren(icon('info'), el('span', {}, msg)); };
   const card = el('div', { class: inline ? 'fb-box inline' : 'modal-box fb-box' });
@@ -3448,9 +3473,10 @@ function feedback(kind, projectId, withLog, keep, inline = false) {
     status.hidden = true;
     try {
       const r = await invoke('send_feedback', { message: {
-        kind, about: kind === 'recomp' ? null : where, title: title.value.trim(), system: system.value.trim() || null,
+        kind, about: null, title: title.value.trim(), system: null,
         text: text.value.trim(), contact: contact.value.trim() || null,
-        details: details(kind === 'recomp' ? null : where, true),
+        // Only the launcher's version: a business message needs no more
+        details: details(null, true).slice(0, 1),
       } });
       if (r.status === 'sent' || r.status === 'queued') { delivered = true; snap.feedback_outbox = r.outbox || 0; done(r.status === 'sent'); await update('snapshot'); return; }
       say(r.status === 'limited' ? t('fb_limited') : t('fb_failed', { err: r.error || '?' }));
@@ -3460,16 +3486,18 @@ function feedback(kind, projectId, withLog, keep, inline = false) {
     go.disabled = false;
     go.replaceChildren(icon('send'), t('fb_send'));
   };
-  const go = el('button', { class: 'btn primary', disabled: !title.value.trim(), onclick: () => {
+  // Nothing to send without a title; Contact also needs a real message and the tick
+  const short = () => Math.max(0, TALK_MIN - text.value.trim().length);
+  const ready = () => !!title.value.trim() && (!priv || (!short() && notSupport.checked));
+  const go = el('button', { class: 'btn primary', disabled: !ready(), onclick: () => {
     if (priv) return send();
     const log = failHere() && logBox.checked ? lastFail.log : null;
-    openLink(feedbackUrl(where, { title: title.value.trim(), text: text.value.trim(), log }));
+    openLink(feedbackUrl(where, { kind, title: title.value.trim(), text: text.value.trim(), log }));
     if (!inline) close();
   } }, icon(priv ? 'send' : 'external'), t(priv ? 'fb_send' : 'fb_go'));
-  // Nothing to send without a title (or the game's name)
-  title.addEventListener('input', () => { go.disabled = !title.value.trim(); });
+  for (const c of [title, text, notSupport]) c.addEventListener(c === notSupport ? 'change' : 'input', () => { go.disabled = !ready(); });
   card.append(
-    el('div', { class: 'fb-box-head' }, el('span', { class: 'fb-badge ' + kind }, icon(FB_KINDS.find((k) => k.id === kind).icon)), el('h2', {}, t(`fb_${kind}_title`))),
+    el('div', { class: 'fb-box-head' }, el('span', { class: 'fb-badge ' + kind }, icon(FB_ICON[kind])), el('h2', {}, t(`fb_${kind}_title`))),
     ...body,
     status,
     priv ? el('p', { class: 'fb-go-note dim small' }, icon('lock'), t('fb_private_note')) : el('p', { class: 'fb-go-note dim small' }, t('fb_go_note')),
@@ -3477,16 +3505,19 @@ function feedback(kind, projectId, withLog, keep, inline = false) {
   if (inline) {
     const fields = card.querySelectorAll('.field');
     const pair = el('div', { class: 'subject-fields' });
-    if (kind !== 'recomp') {
+    if (!priv) {
       fields[0].before(pair);
       pair.append(fields[0], fields[1]);
     }
     const counter = el('small', { class: 'field-count' });
-    const measure = () => { counter.textContent = text.value.length + ' / ' + text.maxLength; };
+    const measure = () => {
+      const left = priv && text.value.trim() ? short() : 0;
+      counter.textContent = left ? t('fb_min', { n: left }) : text.value.length + ' / ' + text.maxLength;
+    };
     text.closest('.field').querySelector('span').append(counter);
     text.addEventListener('input', measure);
     measure();
-    const read = () => delivered ? null : ({ title: title.value, text: text.value, contact: contact.value, system: system.value, log: logBox.checked, where });
+    const read = () => delivered ? null : ({ title: title.value, text: text.value, contact: contact.value, confirmed: notSupport.checked, log: logBox.checked, where });
     if (attach.parentNode) {
       const summary = el('details', { class: 'attachments' }, el('summary', {}, t('fb_attach')));
       attach.replaceWith(summary);
@@ -3508,8 +3539,6 @@ const shortName = (p) => p.name.replace(/ Native$/, '');
 // its own messages with its random sender id (never published), so only it
 // gets them. A new answer lights the Feedback item of the sidebar.
 const sentAll = () => (snap && snap.feedback_sent) || [];
-// What can be sent back to an answer (nico-inbox takes only these)
-const REACTIONS = ['👍', '❤️', '😄', '🙏', '🎉', '🤔'];
 const repliesUnseen = () => sentAll().filter((m) => m.reply && !m.reply_seen);
 let sentMore = false;
 
@@ -3520,6 +3549,7 @@ function sentAgo(when) {
 
 function aboutName(m) {
   if (m.kind === 'recomp') return t('fb_recomp_title');
+  if (m.kind === 'talk' && !m.about) return t('fb_talk_title');
   if (!m.about || m.about === 'launcher') return t('fb_launcher_name');
   const p = snap.projects.find((x) => x.id === m.about);
   return p ? shortName(p) : m.about;
@@ -3546,11 +3576,11 @@ function renderSent() {
   const shown = sentMore ? list : list.slice(0, 4);
   const rows = shown.map((m) => {
     const fresh = m.reply && !m.reply_seen;
-    const state = m.reply ? el('span', { class: 'fbr-chip replied' + (fresh ? ' fresh' : '') }, icon('chat'), t('fbr_replied'), m.reaction && !fresh ? el('span', { class: 'fbr-mine' }, m.reaction) : null)
+    const state = m.reply ? el('span', { class: 'fbr-chip replied' + (fresh ? ' fresh' : '') }, icon('chat'), t('fbr_replied'))
       : m.status === 'queued' ? el('span', { class: 'fbr-chip later' }, icon('send'), t('fbr_waiting'))
       : el('span', { class: 'fbr-chip' }, icon('check'), t('fbr_sent'));
     return el('button', { class: 'fbr-row' + (fresh ? ' fresh' : '') + (m.reply ? '' : ' plain'), disabled: !m.reply, onclick: () => openReply(m.id) },
-      el('span', { class: 'fb-badge ' + m.kind }, icon(FB_KINDS.find((k) => k.id === m.kind).icon)),
+      el('span', { class: 'fb-badge ' + m.kind }, icon(FB_ICON[m.kind] || 'chat')),
       el('span', { class: 'fbr-what' }, el('b', {}, m.title), el('span', { class: 'dim small' }, aboutName(m) + ' · ' + sentAgo(m.written))),
       state,
       m.reply ? el('span', { class: 'fbr-go' }, icon('chevr')) : el('span', { class: 'fbr-go' }));
@@ -3559,25 +3589,56 @@ function renderSent() {
   $('fb-sent-list').replaceChildren(...rows);
 }
 
-// One answer: what the user sent, quoted, and snicolast's reply under it
+// One answer: what the user sent, quoted, snicolast's reply under it, what
+// the user wrote back to it, and a box to write back (once more)
 let replyClose = null;
 function openReply(id) {
   const m = sentAll().find((x) => x.id === id);
   if (!m || !m.reply || replyClose) return;
   const box = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' });
-  // An emoji to send back, or none: no text, an answer is not a conversation
-  let picked = m.reaction || null;
-  // Closing tells snicolast it was read, with the emoji
+  // Closing tells snicolast it was read
   replyClose = async () => {
     replyClose = null;
     box.remove();
-    if (!m.reply_seen || picked !== (m.reaction || null)) await update('mark_reply_read', { id: m.id, reaction: picked });
+    if (!m.reply_seen) await update('mark_reply_read', { id: m.id, reaction: null });
   };
-  const react = el('div', { class: 'fbr-react' });
-  const drawReact = () => react.replaceChildren(el('span', { class: 'dim small' }, t('fbr_react')),
-    ...REACTIONS.map((e) => el('button', { type: 'button', class: 'fbr-emoji' + (picked === e ? ' on' : ''), 'aria-pressed': String(picked === e),
-      onclick: () => { picked = picked === e ? null : e; drawReact(); } }, e)));
-  drawReact();
+  // What was written back already, oldest first
+  const mine = m.inbox_id ? sentAll().filter((x) => x.reply_to === m.inbox_id).sort((a, b) => a.written - b.written) : [];
+  const yours = mine.map((x) => el('div', { class: 'fbr-mine-reply' },
+    el('span', { class: 'dim small' }, t('fbr_you') + ' · ' + sentAgo(x.written) + (x.status === 'queued' ? ' · ' + t('fbr_waiting') : '')),
+    el('div', { class: 'fbr-bubble mine' }, ...x.text.split('\n').filter(Boolean).map((l) => el('p', {}, l)))));
+  // Writing back is a Contact message that names the answer: it goes only
+  // when the mailbox can be reached, and an older answer has no id to name
+  const canWrite = m.inbox_id && snap.feedback_inbox !== false;
+  const write = el('div', { class: 'fbr-write' });
+  if (canWrite) {
+    const text = el('textarea', { rows: 3, maxlength: 4000, placeholder: t('fbr_write_ph') });
+    const status = el('div', { class: 'fb-status', hidden: true });
+    const go = el('button', { class: 'btn primary', disabled: true }, icon('send'), t('fbr_send'));
+    text.addEventListener('input', () => { go.disabled = !text.value.trim(); });
+    go.onclick = async () => {
+      go.disabled = true;
+      go.replaceChildren(el('span', { class: 'spinner' }), t('fb_sending'));
+      status.hidden = true;
+      const fail = (msg) => { status.hidden = false; status.replaceChildren(icon('info'), el('span', {}, msg)); go.disabled = false; go.replaceChildren(icon('send'), t('fbr_send')); };
+      try {
+        const r = await invoke('send_feedback', { message: {
+          kind: 'talk', about: m.about || null, title: ('Re: ' + m.title.replace(/^(Re: )+/, '')).slice(0, 140), system: null,
+          text: text.value.trim(), contact: null, details: details(null, true).slice(0, 1), reply_to: m.inbox_id,
+        } });
+        if (r.status === 'sent' || r.status === 'queued') {
+          snap.feedback_outbox = r.outbox || 0;
+          write.replaceChildren(el('p', { class: 'fbr-sent-ok small' }, icon('check'), t(r.status === 'sent' ? 'fbr_sent_ok' : 'fb_queued_text')));
+          await update('snapshot');
+          return;
+        }
+        fail(r.status === 'limited' ? t('fb_limited') : t('fb_failed', { err: r.error || '?' }));
+      } catch (e) {
+        fail(t('fb_failed', { err: String(e) }));
+      }
+    };
+    write.append(field(t('fbr_write'), text), status, el('div', { class: 'fbr-write-go' }, go));
+  }
   box.addEventListener('click', (e) => { if (e.target === box) replyClose(); });
   const answer = el('div', { class: 'fbr-answer' },
     el('div', { class: 'fbr-by' }, el('img', { src: 'img/snicolast.png', alt: 'snicolast', draggable: 'false' }), el('span', { class: 'dim small' }, sentAgo(m.reply.at))),
@@ -3585,17 +3646,18 @@ function openReply(id) {
   box.append(el('div', { class: 'modal-box fb-box fbr-box' },
     el('div', { class: 'fb-box-head' }, el('span', { class: 'fb-badge talk' }, icon('chat')), el('h2', {}, t('fbr_head'))),
     el('div', { class: 'fbr-quote' },
-      el('div', { class: 'fbr-quote-head dim small' }, el('span', { class: 'fb-badge ' + m.kind }, icon(FB_KINDS.find((k) => k.id === m.kind).icon)),
+      el('div', { class: 'fbr-quote-head dim small' }, el('span', { class: 'fb-badge ' + m.kind }, icon(FB_ICON[m.kind] || 'chat')),
         t('fbr_about') + ' · ' + aboutName(m) + ' · ' + sentAgo(m.written)),
       el('b', {}, m.title),
       m.text ? el('p', { class: 'dim' }, m.text) : null),
     answer,
-    react,
+    ...yours,
+    canWrite ? write : null,
     el('p', { class: 'fb-go-note dim small' }, icon('lock'), t('fbr_private')),
     el('div', { class: 'modal-actions' },
-      el('button', { class: 'btn primary', onclick: () => replyClose() }, t('close')))));
+      el('button', { class: canWrite ? 'btn ghost fbr-close' : 'btn primary fbr-close', onclick: () => replyClose() }, t('close')))));
   document.body.append(box);
-  box.querySelector('.btn.primary').focus();
+  box.querySelector('.fbr-close').focus();
 }
 
 // A notice for answers that arrived and were not opened: once per answer
@@ -3646,10 +3708,10 @@ function details(where, english) {
   return rows;
 }
 
-// Problems go to the issues of the repository they are about. GitHub fills its
-// form from the address: the user reads it there and sends it.
+// Problems and ideas go to the issues of the repository they are about.
+// GitHub fills its form from the address: the user reads it there and sends it.
 const URL_MAX = 7500;
-function feedbackUrl(where, { title, text, log }) {
+function feedbackUrl(where, { kind = 'bug', title, text, log }) {
   const p = snap.projects.find((x) => x.id === where);
   const base = `${p ? p.url : HUB}/issues/new`;
   const facts = details(where, true).map(([k, v]) => `- **${k}:** ${v}`).join('\n');
@@ -3662,7 +3724,8 @@ function feedbackUrl(where, { title, text, log }) {
     .map((l) => (l.length > LINE_MAX ? `${l.slice(0, LINE_MAX)} […]` : l)) : [];
   let lines = all;
   const make = () => {
-    let md = `**What happened?**\n\n${text}\n\n**Details**\n\n${facts}`;
+    const ask = kind === 'idea' ? 'Suggestion' : 'What happened?';
+    let md = `**${ask}**\n\n${text}\n\n**Details**\n\n${facts}`;
     if (lines.length) md += `\n\n<details><summary>Log of the last ${STR.en['act_' + lastFail.action]} (failed)</summary>\n\n\`\`\`\n${lines.join('\n')}\n\`\`\`\n</details>`;
     return `${base}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(md)}`;
   };

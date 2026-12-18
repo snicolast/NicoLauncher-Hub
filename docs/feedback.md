@@ -1,17 +1,25 @@
 # Feedback
 
-The launcher's Feedback page has two ways out:
+The launcher's Feedback page has three ways out:
 
 - **Report a problem** opens a new issue on GitHub, in the repository of the
   game or of the launcher, with the versions (and the log of a failed install
-  or build) already filled in. The user reads it there and sends it. Problem
-  reports are public.
-- **Suggest an improvement**, **Propose a recomp** and **Ask or comment** are
-  private. The launcher sends them itself to the author's mailbox,
-  `nico-inbox` (this repository, `crates/nico-inbox`), which keeps them and
-  sends a notice to his phone. Nothing is published, and no GitHub account
-  is needed. The author can answer from the mailbox's panel, and the answer
-  shows up in the launcher that sent the message, and nowhere else.
+  or build) already filled in. The user reads it there and sends it.
+- **Suggest an improvement** opens a new issue on GitHub the same way, headed
+  "Suggestion", with the versions. Problems and ideas are public, so everyone
+  can follow them.
+- **Contact** is private, for business and specific matters (collaborations,
+  press, licensing, legal), not user support. The launcher sends it itself to
+  the author's mailbox, `nico-inbox` (this repository, `crates/nico-inbox`),
+  which keeps it and sends a notice to his phone. Nothing is published, and no
+  GitHub account is needed. It needs a subject, a message of at least 20
+  characters and a tick that it is not a problem or an idea. The author can
+  answer from the mailbox's panel; the answer shows up in the launcher that
+  sent the message, and nowhere else, and the user can write back.
+
+Launchers before 0.4.22 also sent ideas, recomp proposals and "Ask or
+comment" messages to the mailbox. It still takes them (kinds `idea`, `recomp`,
+`talk`); Contact is kind `talk`, so the mailbox needs no update for it.
 
 Nothing goes to GitHub Discussions any more.
 
@@ -24,31 +32,33 @@ Nothing goes to GitHub Discussions any more.
 ```
 
 Changing it needs no launcher release. Without it (or with an address that is
-not `https://`), the three private cards are greyed out. Launchers older than
+not `https://`), Contact is greyed out. Launchers older than
 0.3.21 ignore the key.
 
 ## The protocol
 
-1. `GET {inbox}/v1/challenge` answers `{"challenge": "…", "bits": 20}`.
+1. `GET {inbox}/v1/challenge` answers `{"challenge": "…", "bits": 22}`.
 2. The launcher finds a number `nonce` such that SHA-256 of
-   `"{challenge}:{nonce}"` starts with `bits` zero bits (well under a second).
+   `"{challenge}:{nonce}"` starts with `bits` zero bits (a second or two).
 3. `POST {inbox}/v1/message` with JSON:
 
 ```json
 {
   "sender": "32 hex characters, random, made once per install",
   "challenge": "…", "nonce": 12345,
-  "kind": "idea | recomp | talk",
+  "kind": "talk (idea | recomp from older launchers)",
   "about": "segarally2 | launcher | null",
   "title": "…", "system": "for recomp proposals", "text": "…",
-  "contact": "optional: email or Discord name",
-  "details": [["Launcher", "v0.3.21 · Installed"], ["Nico SR2", "Version 39 · abc1234"], ["Windows", "…"], ["Graphics", "…"]],
+  "contact": "optional: an email",
+  "details": [["Launcher", "v0.4.22 · Installed"]],
   "lang": "en", "written": 1795462067,
-  "local_id": "16 hex characters, random, made for this message"
+  "local_id": "16 hex characters, random, made for this message",
+  "reply_to": "optional: the mailbox id of the message whose answer this writes back to"
 }
 ```
 
-`local_id` comes from launchers 0.3.24 and later.
+`local_id` comes from launchers 0.3.24 and later, `reply_to` from 0.4.22.
+Older launchers sent more details (the game's version, Windows, graphics).
 
 Answers: `200 {"status":"sent"}`; `429 {"status":"limited"}` (too many from
 this sender or from everyone today: the launcher says so and keeps the form);
@@ -60,11 +70,24 @@ message in `feedback.json` next to its settings (at most 20, for 30 days) and
 sends it on a later start or Refresh. The same file holds the install's
 random `sender` id.
 
-The launcher is open source, so it has no secret: the sum, the limits per
-sender and per address (5 an hour, 20 a day by default, and 300 a day from
-everyone), size limits, and blocking from the panel keep spam down. Messages
-with links or that talk about ROMs are marked in the panel and arrive as quiet
-notices. A blocked sender is told "sent" and its messages are dropped.
+The launcher is open source, so it has no secret, and the public address can
+be called without it. What keeps spam down instead of a captcha:
+
+- the sum before each message (`pow_bits`, 22 by default: a second or two on
+  a PC, but thousands of messages take hours);
+- limits per launcher and per address (2 an hour, 5 a day by default) and 50
+  a day from everyone; past them the launcher keeps the message and sends it
+  later;
+- for Contact (`talk`): at least 20 characters of text and at most 2 links,
+  or the message is refused; the same text again within a week, from anyone,
+  is answered "sent" and dropped;
+- writing back must name an answered message of the same launcher
+  (`reply_to`), or it is refused; it may be short ("Thank you!");
+- size limits, and blocking from the panel: a blocked sender is told "sent"
+  and its messages are dropped.
+
+Messages with links or that talk about ROMs are marked in the panel and arrive
+as quiet notices.
 
 ## Answers
 
@@ -95,25 +118,27 @@ panel says so ("Collected by the launcher").
 In the launcher, a new answer brings a green notice with Read, a count on
 Feedback in the sidebar, and the answer under **Your messages** on the
 Feedback page, where every message sent from there is listed (the copies live
-in `feedback.json`, at most 50). An answer is a one-off: the launcher offers no
-way to reply to it (a new message can always be sent). Changing an answer in the panel shows it to the user again as new; removing
-it before it is collected means it never arrives.
+in `feedback.json`, at most 50). Under the answer, the user can write back: it
+goes as a Contact message titled "Re: …" with `reply_to`, and the panel shows
+it as a reply, linked to the message it answers. Answering that one carries on
+the conversation. Changing an answer in the panel shows it to the user again
+as new; removing it before it is collected means it never arrives.
 
 A mailbox older than this (no `/v1/replies`) just never has answers: the
 launcher asks again next time and says nothing.
 
-### Read, and an emoji back
+### Read
 
-The answer window has a row of emojis (👍 ❤️ 😄 🙏 🎉 🤔); picking one is
-optional, and there is no text. When the user closes the window, the launcher
-tells the mailbox the answer was read:
+When the user closes the answer window, the launcher tells the mailbox the
+answer was read:
 
 ```
 POST {inbox}/v1/read
 {"sender": "…", "id": "1795462067-a1b2c3", "reaction": "❤️"}
 ```
 
-`reaction` is one of those six or `null`. The mailbox answers 200, 404 (`no
+`reaction` is `null` from launchers 0.4.22 and later; older ones had a row of
+emojis and sent one of 👍 ❤️ 😄 🙏 🎉 🤔. The mailbox answers 200, 404 (`no
 such answer`: not this sender's message, or no answer any more) or 400 (any
 other emoji). It keeps the time it was first read and the latest emoji, and
 sends a quiet notice ("❤️ Your answer was read"). The panel then shows Read

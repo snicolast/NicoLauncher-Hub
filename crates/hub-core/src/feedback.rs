@@ -1,7 +1,7 @@
-//! Ideas, recomp proposals and messages for the author, sent from the
-//! launcher to his private mailbox (crates/nico-inbox; protocol in
-//! docs/feedback.md). Problems are not sent from here: they are issues on
-//! GitHub, opened in the browser.
+//! Contact messages for the author, sent from the launcher to his private
+//! mailbox (crates/nico-inbox; protocol in docs/feedback.md). Problems and
+//! ideas are not sent from here: they are issues on GitHub, opened in the
+//! browser. Launchers before 0.4.22 also sent ideas and recomp proposals.
 //!
 //! The launcher is open source, so it carries no secret. Before each message
 //! it works out a small sum the mailbox asks for (about a second), which keeps
@@ -34,7 +34,7 @@ const REPLY_MAX: usize = 5000;
 /// What the user wrote, and what goes with it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Message {
-    /// idea, recomp or talk.
+    /// talk (Contact); idea or recomp from launchers before 0.4.22.
     pub kind: String,
     /// A project id, "launcher", or nothing (recomp proposals).
     #[serde(default)]
@@ -58,6 +58,9 @@ pub struct Message {
     /// author's answer back with it. Made when it is sent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub local_id: Option<String>,
+    /// The mailbox's id of the message whose answer this one replies to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<String>,
 }
 
 /// A copy of a message sent from here, and the author's answer to it.
@@ -69,6 +72,9 @@ pub struct Sent {
     /// names it.
     #[serde(default)]
     pub inbox_id: Option<String>,
+    /// The mailbox's id of the message this one replies to, if it is a reply.
+    #[serde(default)]
+    pub reply_to: Option<String>,
     pub kind: String,
     #[serde(default)]
     pub about: Option<String>,
@@ -83,7 +89,8 @@ pub struct Sent {
     /// The user opened the answer.
     #[serde(default)]
     pub reply_seen: bool,
-    /// The emoji the user sent back, one of REACTIONS.
+    /// The emoji the user sent back, one of REACTIONS (launchers before
+    /// 0.4.22: now the user writes back instead).
     #[serde(default)]
     pub reaction: Option<String>,
     /// The mailbox knows the answer was read, with this reaction. False
@@ -172,6 +179,7 @@ fn keep_copy(file: &mut File, m: &Message, status: &str) {
     file.sent.push(Sent {
         id,
         inbox_id: None,
+        reply_to: m.reply_to.clone(),
         kind: m.kind.clone(),
         about: m.about.clone(),
         title: m.title.clone(),
@@ -424,6 +432,7 @@ pub fn collect(inbox: &str, path: &Path) -> Result<usize> {
                 file.sent.push(Sent {
                     id: r.local_id.clone().filter(|l| !l.is_empty()).unwrap_or_else(|| format!("inbox-{}", r.id)),
                     inbox_id: None,
+                    reply_to: None,
                     kind: r.kind,
                     about: r.about,
                     title: r.title,
@@ -536,7 +545,7 @@ mod tests {
         Message {
             kind: "idea".into(), about: Some("launcher".into()), title: title.into(), system: None, text: "Text".into(),
             contact: None, details: vec![("Launcher".into(), "v0".into())], lang: Some("en".into()), written: 0,
-            local_id: None,
+            local_id: None, reply_to: None,
         }
     }
 
@@ -717,7 +726,7 @@ mod tests {
     #[test]
     fn old_copies_go_but_not_unread_answers() {
         let mk = |n: u64, reply: bool, seen: bool| Sent {
-            id: n.to_string(), inbox_id: None, kind: "idea".into(), about: None, title: "t".into(), text: String::new(), written: n,
+            id: n.to_string(), inbox_id: None, reply_to: None, kind: "idea".into(), about: None, title: "t".into(), text: String::new(), written: n,
             status: "sent".into(), reply: reply.then(|| Answer { text: "a".into(), at: n }), reply_seen: seen,
             reaction: None, read_told: false,
         };
