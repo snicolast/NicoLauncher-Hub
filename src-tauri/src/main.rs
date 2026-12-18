@@ -32,6 +32,8 @@ use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::UpdaterExt;
 
 mod window_shape;
+#[cfg(target_os = "linux")]
+use hub_core::linux;
 
 struct Hub {
     /// Where the settings and the build kit are: AppData, or the launcher's
@@ -268,6 +270,9 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
         .map(|p| {
             let dir = config.project_dir(&p.id);
             let input = config.input(&p.id);
+            #[cfg(target_os = "linux")]
+            let state = linux::state(&p.id, dir.as_deref(), input.as_deref());
+            #[cfg(not(target_os = "linux"))]
             let state = project::state(p, dir.as_deref(), input.as_deref());
             let installed = state != State::NotInstalled;
             let local = match (&dir, installed) {
@@ -317,12 +322,12 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                 },
                 // The launcher updates a project that keeps an update record itself,
                 // with or without an update script of its own
-                can_update: installed && (p.scripts.update.is_some() || p.update_state.is_some()),
+                can_update: !cfg!(target_os = "linux") && installed && (p.scripts.update.is_some() || p.update_state.is_some()),
                 rebuild_pending: state == State::Ready && dir.as_deref().is_some_and(|d| update::rebuild_pending(p, d)),
                 can_rebuild: state == State::Ready && p.scripts.build.is_some(),
                 is_clone: dir.as_ref().is_some_and(|d| d.join(".git").exists()),
                 hidden: config.hidden(&p.id),
-                running: state == State::Ready && dir.as_deref().is_some_and(|d| project::is_running(p, d)),
+                running: (state == State::Ready || (cfg!(target_os = "linux") && installed)) && dir.as_deref().is_some_and(|d| project::is_running(p, d)),
                 last_played: match (&dir, installed) {
                     (Some(d), true) => config.last_played(&p.id).max(achievements::written(d)),
                     _ => config.last_played(&p.id),
@@ -669,12 +674,16 @@ fn set_install_root(hub: tauri::State<Hub>, path: PathBuf) -> Result<Snapshot, S
     if let Some(problem) = config::folder_problem(&path) {
         return Err(problem);
     }
+    #[cfg(target_os = "linux")]
+    let path = linux::writable_root(&path)?;
     if hub.task.lock().unwrap().is_some() {
         return Err("A task is still running: wait for it to end first.".into());
     }
+    #[cfg(not(target_os = "linux"))]
     let old_kit = kit_root(&hub);
     change_config(&hub, |c| c.install_root = Some(c.store(path)))?;
     // The build kit goes with the games
+    #[cfg(not(target_os = "linux"))]
     move_kit(&hub, &old_kit, &kit_root(&hub));
     Ok(snapshot_of(&hub))
 }
@@ -747,6 +756,11 @@ fn quit(app: AppHandle) {
 #[tauri::command]
 fn set_input(hub: tauri::State<Hub>, id: String, path: PathBuf) -> Result<Snapshot, String> {
     find_project(&hub, &id)?;
+    #[cfg(target_os = "linux")]
+    {
+        let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Choose a games folder first.")?;
+        linux::check_input(&id, &dir, &path)?;
+    }
     if !path.is_file() {
         return Err(format!("{} is not a file.", path.display()));
     }
@@ -1021,31 +1035,47 @@ fn disk_usage(hub: tauri::State<Hub>) -> DiskView {
     let projects = hub.registry.lock().unwrap().projects.clone();
     let config = hub.config.lock().unwrap().clone();
     let kit_root = portable::kit_root(&hub.places, &config);
+    #[cfg(target_os = "linux")]
+    let kit_missing = 0;
+    #[cfg(not(target_os = "linux"))]
     let kit_missing = Kit::builtin().tools.iter().filter(|t| !t.is_installed(&kit_root)).map(|t| t.size_mb * MB).sum();
     DiskView {
         projects: projects
             .iter()
             .map(|p| {
                 let dir = config.project_dir(&p.id);
+                #[cfg(target_os = "linux")]
+                let installed = p.id == linux::PILOT && dir.as_deref().is_some_and(linux::prepared);
+                #[cfg(not(target_os = "linux"))]
                 let installed = dir.as_deref().is_some_and(|d| project::is_installed(p, d));
                 ProjectDisk {
                     id: p.id.clone(),
                     used: dir.as_deref().filter(|_| installed).map(disk::folder_size),
-                    needs: p.size_mb.map(|mb| mb * MB),
+                    // The registry size includes the Windows build.
+                    needs: if cfg!(target_os = "linux") { None } else { p.size_mb.map(|mb| mb * MB) },
                     drive: dir.as_deref().and_then(disk::drive_of),
                     free: dir.as_deref().and_then(disk::free_space),
                     with_kit: dir.as_deref().is_some_and(|d| disk::same_drive(d, &kit_root)),
                 }
             })
             .collect(),
-        kit_used: disk::folder_size(&kit_root),
+        kit_used: if cfg!(target_os = "linux") { 0 } else { disk::folder_size(&kit_root) },
         kit_missing,
         kit_drive: disk::drive_of(&kit_root),
         kit_free: disk::free_space(&kit_root),
     }
 }
 
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_shortcut(app: AppHandle, hub: tauri::State<Hub>, id: String) -> Result<(), String> {
+    if id != linux::PILOT { return Err("Only Nico SR2 is available.".into()); }
+    let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Choose a games folder first.")?;
+    linux::shortcut(&dir, &app.path().desktop_dir().map_err(|e| e.to_string())?)
+}
+
 /// A shortcut to the built game on the desktop.
+#[cfg(not(target_os = "linux"))]
 #[tauri::command]
 fn desktop_shortcut(hub: tauri::State<Hub>, id: String) -> Result<(), String> {
     let p = find_project(&hub, &id)?;
@@ -1067,7 +1097,11 @@ fn system_info() -> SystemInfo {
 
 #[tauri::command]
 fn open_folder(hub: tauri::State<Hub>, id: String) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    if id != linux::PILOT { return Err("Only Nico SR2 is available.".into()); }
     let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Not installed.")?;
+    #[cfg(target_os = "linux")]
+    if !linux::prepared(&dir) { return Err("The SR2 source folder is not available.".into()); }
     if !dir.is_dir() {
         return Err("Not installed.".into());
     }
@@ -1185,6 +1219,10 @@ fn cancel_task(hub: tauri::State<Hub>) {
 #[tauri::command]
 fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String, fix: Option<Fix>) -> Result<(), String> {
     let p = find_project(&hub, &id)?;
+    #[cfg(target_os = "linux")]
+    if id != linux::PILOT || action != "setup" || fix.is_some() {
+        return Err("The Linux preview only downloads Nico SR2 source.".into());
+    }
     if !matches!(action.as_str(), "setup" | "build" | "update") {
         return Err(format!("Unknown action: {action}"));
     }
@@ -1192,13 +1230,16 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
         let config = hub.config.lock().unwrap();
         (config.project_dir(&id).ok_or("Choose where to install projects first (Settings).")?, config.input(&id))
     };
+    #[cfg(target_os = "linux")]
+    let _ = input;
     // Chosen before the launcher checked it: nothing would build there
     if let Some(problem) = config::folder_problem(&dir) {
         return Err(problem);
     }
-    if action != "setup" && project::is_running(&p, &dir) {
+    if (cfg!(target_os = "linux") || action != "setup") && project::is_running(&p, &dir) {
         return Err(format!("{} is running: close it first.", p.name));
     }
+    #[cfg(not(target_os = "linux"))]
     let kit_root = kit_root(&hub);
     let cancel = Cancel::new();
     {
@@ -1218,6 +1259,9 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
             }
             let _ = app.emit("task", TaskEvent::Line { project: id.clone(), text: text.to_string() });
         };
+        #[cfg(target_os = "linux")]
+        let result = linux::install(&id, &dir, &cancel, &mut log);
+        #[cfg(not(target_os = "linux"))]
         let result = match &fix {
             Some(f) => f.apply(&kit_root, &dir, &mut log),
             None => Ok(()),
@@ -1228,7 +1272,7 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
             Ok(()) => (true, String::new()),
             Err(e) => (false, e),
         };
-        let diagnosis = if ok || cancel.was_asked() { None } else { diagnose::diagnose(lines.make_contiguous(), &message) };
+        let diagnosis = if cfg!(target_os = "linux") || ok || cancel.was_asked() { None } else { diagnose::diagnose(lines.make_contiguous(), &message) };
         *app.state::<Hub>().task.lock().unwrap() = None;
         let _ = app.emit("task", TaskEvent::Done { project: id.clone(), ok, message, diagnosis });
     });
@@ -1475,7 +1519,7 @@ fn main() {
             announcements: Mutex::new(Vec::new()),
             task: Mutex::new(None),
         })
-        // Do not expose game management or self-update commands in the Linux preview.
+        // The Linux preview stops at selecting a ZIP. No launch, update or removal.
         .invoke_handler(tauri::generate_handler![
             snapshot,
             refresh,
@@ -1483,7 +1527,6 @@ fn main() {
             check_launcher_update,
             #[cfg(not(target_os = "linux"))]
             install_launcher_update,
-            #[cfg(not(target_os = "linux"))]
             set_install_root,
             set_language,
             set_season,
@@ -1492,7 +1535,6 @@ fn main() {
             mark_announcements_seen,
             mark_launcher_seen,
             quit,
-            #[cfg(not(target_os = "linux"))]
             set_input,
             #[cfg(not(target_os = "linux"))]
             set_project_dir,
@@ -1509,21 +1551,17 @@ fn main() {
             discard_art,
             #[cfg(not(target_os = "linux"))]
             launch,
-            #[cfg(not(target_os = "linux"))]
             open_folder,
             system_info,
             send_feedback,
             collect_replies,
             mark_reply_read,
-            #[cfg(not(target_os = "linux"))]
             desktop_shortcut,
             #[cfg(not(target_os = "linux"))]
             uninstall,
             running,
             disk_usage,
-            #[cfg(not(target_os = "linux"))]
             cancel_task,
-            #[cfg(not(target_os = "linux"))]
             start_task
         ])
         .run(context)

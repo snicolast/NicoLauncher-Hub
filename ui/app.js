@@ -62,7 +62,11 @@ const STR = {
     nav_library: 'Library', nav_settings: 'Settings', nav_credits: 'Credits',
     by_author: 'by', refresh: 'Refresh', lib_sub: '{n} projects · {ready} ready to play',
     linux_preview: 'Linux preview',
-    linux_help: 'Browse games and news. Installing and playing games will be available in a later build.',
+    linux_help: 'Choose a games folder to download the Nico SR2 source and select your ZIP. Build and Play are still unavailable.',
+    linux_zip: 'Select your own {file}. Only the path is saved. You can come back later without downloading the source again.',
+    linux_selected: 'ZIP selected',
+    linux_link: 'Add source folder shortcut to desktop',
+    linux_download: 'Download source',
     first_run_title: 'Welcome', about: 'About', screenshots: 'Screenshots', language_help: 'The language of the launcher.',
     credits_projects: 'Projects and credits', show_log: 'Show log', hide_log: 'Hide log',
     first_run: 'Choose the folder where projects will be installed. Each one gets a folder of its own inside it.',
@@ -381,7 +385,11 @@ const STR = {
     nav_library: 'Biblioteca', nav_settings: 'Ajustes', nav_credits: 'Créditos',
     by_author: 'por', refresh: 'Actualizar lista', lib_sub: '{n} proyectos · {ready} listos para jugar',
     linux_preview: 'Vista previa de Linux',
-    linux_help: 'Explora los juegos y las noticias. La instalación y el juego llegarán en otra versión.',
+    linux_help: 'Elige una carpeta para descargar el código de Nico SR2 y seleccionar tu ZIP. Todavía no se puede compilar ni jugar.',
+    linux_zip: 'Selecciona tu propio {file}. Solo se guarda la ruta. Puedes volver más tarde sin descargar el código de nuevo.',
+    linux_selected: 'ZIP seleccionado',
+    linux_link: 'Crear acceso a la carpeta del código en el escritorio',
+    linux_download: 'Descargar código',
     first_run_title: 'Bienvenido', about: 'Acerca de', screenshots: 'Capturas', language_help: 'El idioma del launcher.',
     credits_projects: 'Proyectos y créditos', show_log: 'Ver log', hide_log: 'Ocultar log',
     first_run: 'Elige la carpeta donde se instalarán los proyectos. Cada uno tendrá su propia carpeta dentro.',
@@ -993,6 +1001,7 @@ async function roomToInstall(p) {
 // they go and when they go away again, so nobody finds 580 MB they did not
 // expect. Only while the kit is not there.
 async function kitNotice() {
+  if (snap.linux_preview) return true;
   const d = disk || (await measureDisk());
   if (!d || !d.kit_missing || d.kit_used) return true;
   return ask({
@@ -1469,6 +1478,12 @@ async function showLicense(mustAccept) {
 // happens after it, so the dialog does not come out of nowhere
 function explainInput(p, fresh) {
   const file = { file: p.input_label };
+  if (snap.linux_preview) return ask({
+    title: t('ask_title', { name: p.name }),
+    body: [el('p', { class: 'dim' }, t('linux_zip', file))],
+    go: [icon('file'), t('ask_go')],
+    later: t('ask_later'),
+  });
   return ask({
     title: t('ask_title', { name: p.name }),
     body: [
@@ -1516,12 +1531,17 @@ async function abandon(p) {
 }
 
 async function chooseInput(p, thenBuild, fresh, again) {
+  if (snap.linux_preview) fresh = false; // Keep the source on cancel.
   if (thenBuild && !again && !(await explainInput(p, fresh))) { if (fresh) await abandon(p); return; }
   const ext = (/\.([a-z0-9]+)\b/i.exec(p.input_label || '') || [])[1];
   const filters = ext ? [{ name: p.input_label, extensions: [ext.toLowerCase()] }, { name: '*', extensions: ['*'] }] : undefined;
   const path = await T.dialog.open({ directory: false, multiple: false, title: t('choose_title', { file: p.input_label }), filters });
   if (!path) { if (fresh) await abandon(p); return; }
   const s = await update('set_input', { id: p.id, path });
+  if (snap.linux_preview) {
+    if (s) toast(t('linux_selected'), true);
+    return;
+  }
   if (s && thenBuild) {
     const now = s.projects.find((x) => x.id === p.id);
     if (now && now.state === 'needs_build') startTask(now, 'setup');
@@ -1535,15 +1555,15 @@ async function chooseExisting(p) {
 }
 
 function primaryButton(p, large) {
-  if (snap.linux_preview) {
+  if (snap.linux_preview && (p.id !== 'segarally2' || !['not_installed', 'needs_input'].includes(p.state))) {
     return el('button', { class: 'btn' + (large ? ' lg' : ''), disabled: true, title: t('linux_help') },
-      t(p.state === 'ready' ? 'do_play' : 'do_install'));
+      t(p.state === 'needs_build' ? 'linux_selected' : 'do_install'));
   }
   const busy = !!snap.busy;
   const make = (ic, label, fn, cls = 'primary') =>
     el('button', { class: `btn ${cls}${large ? ' lg' : ''}`, disabled: busy, onclick: (e) => { e.stopPropagation(); fn(); } }, icon(ic), label);
   switch (p.state) {
-    case 'not_installed': return make('download', t('do_install'), () => startTask(p, 'setup'));
+    case 'not_installed': return make('download', t(snap.linux_preview ? 'linux_download' : 'do_install'), () => startTask(p, 'setup'));
     case 'needs_input': return make('file', t('do_choose', { file: p.input_label }), () => chooseInput(p, true));
     case 'needs_build': return make('hammer', t('do_build'), () => startTask(p, 'setup'));
     default:
@@ -1568,7 +1588,7 @@ const updateChip = (p) => (p.new_entries.length ? el('span', { class: 'chip new'
 function stateLine(p) {
   const working = snap.busy === p.id;
   if (!working && p.running) return [el('span', { class: 'dot playing' }), t('st_playing')];
-  return [el('span', { class: 'dot ' + (working ? 'busy' : p.state) }), working ? t('st_busy') : t('st_' + p.state)];
+  return [el('span', { class: 'dot ' + (working ? 'busy' : p.state) }), working ? t('st_busy') : t(snap.linux_preview && p.state === 'needs_build' ? 'linux_selected' : 'st_' + p.state)];
 }
 
 // The installed version: the number of the newest news entry the installed
@@ -2367,8 +2387,7 @@ function renderLibrary() {
   $('first-run-text').textContent = snap.missing_root ? t('root_gone', { path: snap.missing_root }) : t('first_run');
   if (snap.linux_preview) {
     $('first-run-title').textContent = t('linux_preview');
-    $('first-run-text').textContent = t('linux_help');
-    $('first-run-pick').hidden = true;
+    if (!snap.missing_root) $('first-run-text').textContent = t('linux_help');
   }
   const hidden = snap.projects.filter((p) => p.hidden).length;
   if (!hidden) showHidden = false;
@@ -2769,8 +2788,9 @@ function renderProject() {
     if (manageMenu.project === p.id) fillManageMenu(p); else closeManageMenu();
   }
   // Play would start the old version until the update is finished
-  $('p-note').hidden = !p.rebuild_pending;
-  $('p-note').replaceChildren(...(p.rebuild_pending ? [icon('up'), t('unfinished_note', { name: p.name })] : []));
+  const pilot = snap.linux_preview && p.id === 'segarally2';
+  $('p-note').hidden = !p.rebuild_pending && !pilot;
+  $('p-note').replaceChildren(...(pilot ? [icon('info'), t('linux_help')] : p.rebuild_pending ? [icon('up'), t('unfinished_note', { name: p.name })] : []));
 
   // Details are facts only; the one link is the code on GitHub
   $('details-title').textContent = t('details') + ' · ' + p.name;
@@ -3014,18 +3034,19 @@ function manageItems(p) {
   const groups = [[], [], [], []];
   groups[0].push(['info', t('details'), null, false, () => openGameDialog($('details-modal'), manageButton)]);
   if (installed) groups[0].push(['folder', t('m_open_folder'), null, busy, () => call('open_folder', { id: p.id })]);
-  if (p.state === 'ready') groups[0].push(['monitor', t('m_shortcut'), null, busy, () => addShortcut(p)]);
+  if (snap.linux_preview && installed) groups[0].push(['monitor', t('linux_link'), null, busy, () => addShortcut(p)]);
+  else if (p.state === 'ready') groups[0].push(['monitor', t('m_shortcut'), null, busy, () => addShortcut(p)]);
   else if (!snap.linux_preview) groups[0].push(['folder', t('do_existing'), null, busy, () => chooseExisting(p)]);
   // Only a setting: it can change while a task runs
   groups[0].push(['pencil', t('m_rename'), null, false, () => rename(p)]);
   groups[0].push(['image', t('m_artwork'), null, false, () => artwork(p)]);
   if (logoSrc(p)) groups[0].push(['type', t(p.text_title ? 'm_logo' : 'm_text_title'), null, false, () => setTextTitle(p, !p.text_title)]);
   groups[0].push(p.hidden ? ['eye', t('m_unhide'), null, false, () => setHidden(p, false)] : ['eyeoff', t('m_hide'), t('m_hide_sub'), false, () => setHidden(p, true)]);
-  if (!snap.linux_preview && p.input_label) groups[1].push(['file', t('m_change_file'), file, busy, () => chooseInput(p, false)]);
+  if ((!snap.linux_preview || installed) && p.input_label) groups[1].push(['file', t('m_change_file'), file, busy, () => chooseInput(p, false)]);
   if (p.can_rebuild) groups[1].push(['hammer', t('m_rebuild'), t('m_rebuild_sub'), busy, () => startTask(p, 'build')]);
   groups[2].push(['github', t('do_github'), null, false, () => openLink(p.url), 'ext']);
   groups[2].push(['bug', t('fb_report_game'), null, busy, () => feedback('bug', p.id)]);
-  if (installed) groups[3].push(['trash', t('m_uninstall'), null, busy, () => uninstall(p), 'danger']);
+  if (installed && !snap.linux_preview) groups[3].push(['trash', t('m_uninstall'), null, busy, () => uninstall(p), 'danger']);
   const out = [];
   for (const g of groups.filter((x) => x.length)) {
     if (out.length) out.push(el('div', { class: 'menu-sep', role: 'separator' }));
@@ -3252,10 +3273,6 @@ function noticeAchievements() {
 }
 
 function renderSettings() {
-  if (snap.linux_preview) {
-    $('s-pick').closest('.row').hidden = true;
-    $('s-storage').closest('.row').hidden = true;
-  }
   $('s-root').textContent = snap.install_root || (snap.missing_root ? `${snap.missing_root} · ${t('not_found')}` : t('not_chosen'));
   for (const b of $('s-lang').children) b.classList.toggle('on', b.dataset.lang === lang);
   const season = seasonNow();
@@ -3286,6 +3303,10 @@ function renderStorage() {
   if (disk.kit_used) rows.push(line(el('span', { class: 'st-ico' }, icon('box')), t('storage_kit'), t('storage_kit_sub'), disk.kit_used, 'kit'));
   // Every drive once, with what is free on it
   const drives = new Map();
+  if (snap.linux_preview && snap.install_root) {
+    const d = diskOf('segarally2');
+    if (d && d.drive && d.free != null) drives.set(d.drive, d.free);
+  }
   for (const { d } of games) if (d.drive && d.free != null) drives.set(d.drive, d.free);
   if (disk.kit_drive && disk.kit_free != null && disk.kit_used) drives.set(disk.kit_drive, disk.kit_free);
   box.replaceChildren(...rows,
@@ -4517,7 +4538,7 @@ T.event.listen('task', async ({ payload }) => {
     // Cancelled while it was still downloading: the same clean way out
     // The game can be played for the first time: say so, and offer a shortcut
     else if (payload.ok && finished.own && !finished.wasReady && p && p.state === 'ready') celebrate(p);
-    else if (!payload.ok && finished.own && finished.fresh && finished.cancelled && p && p.state !== 'not_installed' && p.state !== 'ready') abandon(p);
+    else if (!snap.linux_preview && !payload.ok && finished.own && finished.fresh && finished.cancelled && p && p.state !== 'not_installed' && p.state !== 'ready') abandon(p);
     // "Update all": the next game
     if (finished.own && finished.action === 'update' && updAll) nextInQueue(finished);
   }

@@ -229,6 +229,12 @@ fn write_shortcut(_file_name: &str, _exe: &Path, _dir: &Path, _icon: &Path, _onl
 /// is none of the launcher's business. Windows keeps the file of a running
 /// program closed to writing, so asking to write to it tells, and no list of
 /// processes is needed.
+#[cfg(target_os = "linux")]
+pub fn is_running(project: &Project, dir: &Path) -> bool {
+    project.exe.as_ref().is_some_and(|name| crate::linux::running(&dir.join(name)))
+}
+
+#[cfg(not(target_os = "linux"))]
 pub fn is_running(project: &Project, dir: &Path) -> bool {
     let Some(exe) = project.exe.as_ref().map(|e| dir.join(e)) else {
         return false;
