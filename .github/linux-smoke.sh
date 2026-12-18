@@ -6,6 +6,10 @@ mode="${2:-library}"
 export GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
 profile="$XDG_CONFIG_HOME/NicoLauncher-linux-preview"
 mkdir -p smoke
+if [[ "$mode" == pilot || "$mode" == restart ]]; then
+  openbox --sm-disable >"smoke/wm-$mode.log" 2>&1 &
+  sleep 1
+fi
 if [[ "${2:-}" == first ]]; then
   "$1" --appimage-extract-and-run >smoke/first-start.log 2>&1 &
   pid=$!
@@ -89,7 +93,7 @@ jq '{launcher: (.launcher_news|length), games: (.news|map_values(length))}' "$pr
 
 if [[ "$mode" != pilot ]]; then exit 0; fi
 
-# Xvfb has no window manager to focus the GTK file picker for us.
+# Focus the native GTK dialog and confirm the selection with the mouse.
 choose_path() {
   local dialog="" id
   for i in {1..20}; do
@@ -108,17 +112,25 @@ choose_path() {
     return 1
   fi
   sleep 1
-  xdotool windowfocus "$dialog" key ctrl+l
+  xdotool windowactivate --sync "$dialog" key --clearmodifiers ctrl+l
   sleep .4
   xdotool key ctrl+a
   xdotool type --delay 35 "$1"
-  sleep .8
-  xdotool key Return
   sleep 1
-  if [[ -d "$1" ]] && xdotool search --onlyvisible --name '.*' | grep -qx "$dialog"; then
-    xdotool key Return
-    sleep 1
-  fi
+  import -window root "smoke/$2-path.png"
+  for action in confirm enter confirm; do
+    if ! xdotool search --onlyvisible --name '.*' | grep -qx "$dialog"; then return 0; fi
+    if [[ "$action" == confirm ]]; then
+      local width height
+      width=$(xdotool getwindowgeometry --shell "$dialog" | sed -n 's/^WIDTH=//p')
+      height=$(xdotool getwindowgeometry --shell "$dialog" | sed -n 's/^HEIGHT=//p')
+      echo "Confirming $2 in GTK dialog $width x $height"
+      xdotool mousemove --window "$dialog" "$((width-48))" "$((height-24))" sleep .2 click 1
+    else
+      xdotool key --clearmodifiers Return
+    fi
+    sleep 2
+  done
   if xdotool search --onlyvisible --name '.*' | grep -qx "$dialog"; then
     capture "$2-error"
     return 1
@@ -138,6 +150,7 @@ echo "Clicking Download source at $x $y"
 xdotool mousemove "$x" "$y" sleep .3 click 1
 choose_path "$games" folder
 sleep 2
+jq '{install_root}' "$profile/config.json"
 jq -e --arg dir "$games" '.install_root == $dir' "$profile/config.json"
 for attempt in {1..90}; do
   [[ -f "$games/segarally2/.nico-linux-source" ]] && break
@@ -147,7 +160,7 @@ sleep 2
 capture prompt
 test -s "$games/segarally2/hub.toml"
 grep -Eiq 'own file|path is saved|your own' smoke/prompt.txt
-xdotool windowfocus "$window" key Return
+xdotool windowactivate --sync "$window" key Return
 choose_path "$fixture" zip
 sleep 2
 capture selected
