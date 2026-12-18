@@ -43,7 +43,7 @@ jobs:
       - name: Install Linux build and display dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2t64 xvfb xauth xdotool imagemagick dbus-x11 tesseract-ocr gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-tools
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2t64 xvfb xauth xdotool x11-utils imagemagick dbus-x11 tesseract-ocr gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-tools
       - name: Core tests
         run: cargo test --locked -p hub-core
       - name: Download SR2 source and test ZIP selection and restart
@@ -53,9 +53,12 @@ jobs:
       - name: Check first launch with an empty profile
         run: |
           dbus-run-session -- xvfb-run -a -s "-screen 0 1440x900x24" bash .github/linux-smoke.sh target/release/bundle/appimage/*.AppImage first
-      - name: Start AppImage and verify catalogue and news
+      - name: Test the catalogue, folder picker and SR2 download in the AppImage
         run: |
-          dbus-run-session -- xvfb-run -a -s "-screen 0 1440x900x24" bash .github/linux-smoke.sh target/release/bundle/appimage/*.AppImage
+          profile=$(mktemp -d)
+          for mode in pilot restart; do
+            dbus-run-session -- xvfb-run -a -s "-screen 0 1440x900x24" bash .github/linux-smoke.sh target/release/bundle/appimage/*.AppImage "$mode" "$profile"
+          done
       - name: Keep screenshots and logs
         if: always()
         uses: actions/upload-artifact@v6

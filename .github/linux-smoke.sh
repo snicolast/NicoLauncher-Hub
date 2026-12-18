@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Run under xvfb-run, without mounting FUSE or changing a real user's settings.
 set -euo pipefail
-export XDG_CONFIG_HOME="$(mktemp -d)"
+export XDG_CONFIG_HOME="${3:-$(mktemp -d)}"
+mode="${2:-library}"
 export GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
 profile="$XDG_CONFIG_HOME/NicoLauncher-linux-preview"
 mkdir -p smoke
@@ -24,14 +25,19 @@ if [[ "${2:-}" == first ]]; then
 fi
 
 mkdir -p "$profile"
-# Synthetic returning user. No games, credentials or installer paths.
-version=$(jq -r .version src-tauri/tauri.conf.json)
-jq --arg v "$version" '{license_accepted:2,last_version:$v,language:"en",
-  seen_announcements:[.. | objects | .id? // empty]}' announcements.json > "$profile/config.json"
+if [[ "$mode" != restart ]]; then
+  # Synthetic returning user. No games, credentials or installer paths.
+  version=$(jq -r .version src-tauri/tauri.conf.json)
+  mkdir -p "$profile/art"
+  cp src-tauri/icons/128x128.png "$profile/art/segarally2-cover-1-0.png"
+  jq --arg v "$version" '{license_accepted:2,last_version:$v,language:"en",
+    pinned:["segarally2"],projects:{segarally2:{cover:{file:"segarally2-cover-1-0.png"}}},
+    seen_announcements:[.. | objects | .id? // empty]}' announcements.json > "$profile/config.json"
+fi
 
-"$1" --appimage-extract-and-run >smoke/startup.log 2>&1 &
+"$1" --appimage-extract-and-run > "smoke/$mode.log" 2>&1 &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true; cat smoke/startup.log' EXIT
+trap 'kill "$pid" 2>/dev/null || true; cat "smoke/$mode.log"' EXIT
 for i in $(seq 1 45); do
   kill -0 "$pid"
   if [[ -s "$profile/cache.json" ]]; then break; fi
@@ -45,6 +51,33 @@ if [[ -n "$window" ]]; then
   timeout 5 xdotool windowfocus "$window" key Escape || true
   sleep 1
 fi
+# Open the pilot through the same search field and primary action as a player.
+open_pilot() {
+  [[ -n "$window" ]] || { echo 'Missing launcher window'; return 1; }
+  xdotool windowfocus "$window" key ctrl+k
+  sleep .5
+  xdotool type --delay 100 sr2
+  sleep .5
+  xdotool key Return
+  sleep 2
+}
+capture() {
+  import -window root "smoke/$1.png"
+  convert "smoke/$1.png" -resize 200% -colorspace Gray -negate png:- |
+    tesseract stdin stdout --psm 11 tsv > "smoke/$1.tsv"
+  awk -F '\t' '$1==5 {print $12}' "smoke/$1.tsv" | paste -sd' ' - | tee "smoke/$1.txt"
+}
+if [[ "$mode" == restart ]]; then
+  open_pilot
+  capture restart
+  grep -Eiq 'ZIP selected' smoke/restart.txt
+  jq -e --arg path "$XDG_CONFIG_HOME/fixture.zip" '
+      .projects.segarally2.input == $path and .language == "en"
+      and .pinned == ["segarally2"]
+      and .projects.segarally2.cover.file == "segarally2-cover-1-0.png"' "$profile/config.json"
+  cmp src-tauri/icons/128x128.png "$profile/art/segarally2-cover-1-0.png"
+  exit 0
+fi
 import -window root smoke/library.png
 # An empty window or a license prompt is not a successful catalogue launch.
 convert smoke/library.png -resize 175% -colorspace Gray -negate smoke/ocr.png
@@ -53,3 +86,64 @@ grep -Eiq 'Linux preview|Browse games' smoke/library.txt
 grep -Eiq 'Library|Biblioteca|Browse games|Not installed' smoke/library.txt
 jq -e '(.launcher_news | length) > 0 and (.news.segarally2 | length) > 0' "$profile/cache.json"
 jq '{launcher: (.launcher_news|length), games: (.news|map_values(length))}' "$profile/cache.json"
+
+if [[ "$mode" != pilot ]]; then exit 0; fi
+
+# Xvfb has no window manager to focus the GTK file picker for us.
+choose_path() {
+  local dialog="" id
+  for i in {1..20}; do
+    for id in $(xdotool search --onlyvisible --name '.*' || true); do
+      if xprop -id "$id" _NET_WM_WINDOW_TYPE 2>/dev/null | grep -q '_DIALOG'; then
+        dialog="$id"
+        break 2
+      fi
+    done
+    sleep .3
+  done
+  import -window root "smoke/$2.png"
+  if [[ -z "$dialog" ]]; then
+    echo "Missing $2 dialog"
+    xwininfo -root -tree
+    return 1
+  fi
+  xdotool windowfocus "$dialog" key ctrl+l
+  sleep .4
+  xdotool key ctrl+a
+  xdotool type --delay 35 "$1"
+  sleep .8
+  xdotool key Return
+  sleep 1
+  if [[ -d "$1" ]] && xdotool search --onlyvisible --name '.*' | grep -qx "$dialog"; then
+    xdotool key Return
+  fi
+}
+games="$XDG_CONFIG_HOME/Nico Games"
+fixture="$XDG_CONFIG_HOME/fixture.zip"
+mkdir "$games"
+python3 -m zipfile -c "$fixture" .github/linux-smoke.sh
+sha256sum "$fixture" > "$XDG_CONFIG_HOME/fixture.sha256"
+open_pilot
+capture pilot
+# OCR coordinates are at 2x scale. Match the action, not the help paragraph.
+read -r x y < <(awk -F '\t' '$12 ~ /Download$/ {x=int(($7+$9/2)/2); y=int(($8+$10/2)/2); next}
+  x && tolower($12)=="source" {print x,y; exit} $1==5 {x=0}' smoke/pilot.tsv)
+xdotool mousemove "$x" "$y" click 1
+choose_path "$games" folder
+sleep 2
+jq -e --arg dir "$games" '.install_root == $dir' "$profile/config.json"
+for attempt in {1..90}; do
+  [[ -f "$games/segarally2/.nico-linux-source" ]] && break
+  sleep 1
+done
+sleep 2
+capture prompt
+test -s "$games/segarally2/hub.toml"
+grep -Eiq 'own file|path is saved|your own' smoke/prompt.txt
+xdotool windowfocus "$window" key Return
+choose_path "$fixture" zip
+sleep 2
+capture selected
+jq -e --arg path "$fixture" '.projects.segarally2.input == $path' "$profile/config.json"
+sha256sum -c "$XDG_CONFIG_HOME/fixture.sha256"
+test ! -e "$games/segarally2/SegaRally2.exe"

@@ -67,6 +67,8 @@ const STR = {
     linux_selected: 'ZIP selected',
     linux_link: 'Add source folder shortcut to desktop',
     linux_download: 'Download source',
+    linux_task: 'Downloading {name} source',
+    linux_ready: 'Source downloaded. You can change your ZIP in the game settings. Build and Play are still unavailable.',
     first_run_title: 'Welcome', about: 'About', screenshots: 'Screenshots', language_help: 'The language of the launcher.',
     credits_projects: 'Projects and credits', show_log: 'Show log', hide_log: 'Hide log',
     first_run: 'Choose the folder where projects will be installed. Each one gets a folder of its own inside it.',
@@ -390,6 +392,8 @@ const STR = {
     linux_selected: 'ZIP seleccionado',
     linux_link: 'Crear acceso a la carpeta del código en el escritorio',
     linux_download: 'Descargar código',
+    linux_task: 'Descargando el código de {name}',
+    linux_ready: 'Código descargado. Puedes cambiar el ZIP en los ajustes del juego. Todavía no se puede compilar ni jugar.',
     first_run_title: 'Bienvenido', about: 'Acerca de', screenshots: 'Capturas', language_help: 'El idioma del launcher.',
     credits_projects: 'Proyectos y créditos', show_log: 'Ver log', hide_log: 'Ocultar log',
     first_run: 'Elige la carpeta donde se instalarán los proyectos. Cada uno tendrá su propia carpeta dentro.',
@@ -2790,7 +2794,12 @@ function renderProject() {
   // Play would start the old version until the update is finished
   const pilot = snap.linux_preview && p.id === 'segarally2';
   $('p-note').hidden = !p.rebuild_pending && !pilot;
-  $('p-note').replaceChildren(...(pilot ? [icon('info'), t('linux_help')] : p.rebuild_pending ? [icon('up'), t('unfinished_note', { name: p.name })] : []));
+  if (pilot) {
+    const hint = p.state === 'not_installed' ? 'linux_help' : p.state === 'needs_input' ? 'linux_zip' : 'linux_ready';
+    $('p-note').replaceChildren(icon('info'), t(hint, { file: p.input_label }));
+  } else {
+    $('p-note').replaceChildren(...(p.rebuild_pending ? [icon('up'), t('unfinished_note', { name: p.name })] : []));
+  }
 
   // Details are facts only; the one link is the code on GitHub
   $('details-title').textContent = t('details') + ' · ' + p.name;
@@ -3792,7 +3801,7 @@ function renderDock() {
   dock.hidden = !task;
   if (!task) return;
   dock.classList.toggle('collapsed', !logOpen);
-  $('dock-title').textContent = t('task_' + task.action, { name: task.name });
+  $('dock-title').textContent = t(snap.linux_preview ? 'linux_task' : 'task_' + task.action, { name: task.name });
   const cls = task.done ? (task.ok ? 'ok' : 'fail') : '';
   $('dock-spin').className = 'spinner ' + cls;
   // In plain words what is going on; the technical lines are in the log
