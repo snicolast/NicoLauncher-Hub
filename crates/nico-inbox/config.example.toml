@@ -8,13 +8,13 @@ public = "127.0.0.1:8787"
 panel = "127.0.0.1:8788"
 # Messages, blocked senders and inbox.log. Relative to this file.
 data = "data"
-# The launcher's sum before each message: 20 is under a second on a PC.
-pow_bits = 20
+# The launcher's sum before each message: 22 is a second or two on a PC.
+pow_bits = 22
 
 [limits]
-per_hour = 5          # messages one sender may send in an hour
-per_day = 20          # ... and in a day
-global_per_day = 300  # from everyone together
+per_hour = 2         # messages one sender may send in an hour
+per_day = 5          # ... and in a day
+global_per_day = 50  # from everyone together
 
 [ntfy]
 # Your topic's address. Anyone who knows it can read the notices: make the

@@ -17,8 +17,8 @@ pub struct Config {
     /// Messages, blocked senders and the log. Relative to the config file.
     #[serde(default = "default_data")]
     pub data: PathBuf,
-    /// How hard the launcher's sum is (see pow.rs). 20 takes a PC well under a
-    /// second; each one more doubles it.
+    /// How hard the launcher's sum is (see pow.rs). 22 takes a PC a second or
+    /// two; each one more doubles it.
     #[serde(default = "default_bits")]
     pub pow_bits: u32,
     /// Use the first address of X-Forwarded-For as the sender's address. Right
@@ -83,7 +83,7 @@ pub struct Limits {
 
 impl Default for Limits {
     fn default() -> Self {
-        Limits { per_hour: 5, per_day: 20, global_per_day: 300 }
+        Limits { per_hour: 2, per_day: 5, global_per_day: 50 }
     }
 }
 
@@ -114,7 +114,7 @@ fn default_data() -> PathBuf {
     "data".into()
 }
 fn default_bits() -> u32 {
-    20
+    22
 }
 fn default_every() -> u64 {
     5

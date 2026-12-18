@@ -8,7 +8,7 @@ pub fn kind_name(kind: &str) -> &'static str {
     match kind {
         "idea" => "Idea",
         "recomp" => "Recomp proposal",
-        _ => "Message",
+        _ => "Contact",
     }
 }
 

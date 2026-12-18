@@ -28,6 +28,8 @@ use tiny_http::{Header, Method, Request, Response, Server};
 
 /// A message bigger than this is not read.
 const BODY_MAX: u64 = 64 * 1024;
+/// A Contact message the same as one kept this recently is dropped.
+const REPEAT_SECS: u64 = 7 * 24 * 3600;
 
 pub fn now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
@@ -144,6 +146,24 @@ fn receive(app: &App, req: &mut Request, addr: &str) -> Response<std::io::Cursor
     if blocked.keys.iter().any(|k| *k == msg.sender || k == addr) {
         app.store.log(&format!("dropped a message from blocked {} {addr}", msg.sender));
         return status(200, "sent", None);
+    }
+    // Writing back names an answer to this same launcher's message: anything
+    // else is refused (and gets none of the room a reply has)
+    if let Some(to) = msg.reply_to.as_deref() {
+        if !app.store.get(to).is_some_and(|o| o.message.sender == msg.sender && o.reply.is_some()) {
+            return status(400, "error", Some("no such answer"));
+        }
+    }
+    // The same Contact message again, from anyone, within a week: kept once.
+    // The sender is told it was sent (a launcher that lost the answer sends
+    // it again; spam learns nothing). Not for answers: "Thank you!" is often
+    // the same
+    if msg.kind == "talk" && msg.reply_to.is_none() {
+        let same = store::same_text(&msg);
+        if app.store.all().iter().any(|m| m.message.kind == "talk" && t.saturating_sub(m.received) < REPEAT_SECS && store::same_text(&m.message) == same) {
+            app.store.log(&format!("dropped a repeated message from {} {addr}", msg.sender));
+            return status(200, "sent", None);
+        }
     }
     {
         let mut lim = app.limiter.lock().unwrap();
