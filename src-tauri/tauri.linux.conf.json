@@ -2,6 +2,7 @@
   "identifier": "io.github.snicolast.nicolauncher.linuxpreview",
   "bundle": {
     "targets": ["appimage"],
+    "linux": { "appimage": { "bundleMediaFramework": true } },
     "createUpdaterArtifacts": false
   }
 }

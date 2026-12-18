@@ -11,6 +11,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  windows-regression:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@v2
+      - name: Run Windows core and launcher tests
+        run: cargo test --locked -p hub-core -p nicolauncher
+      - name: Compile the Windows launcher without packaging
+        run: cargo build --locked -p nicolauncher --features custom-protocol
+
   appimage:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -25,15 +38,19 @@ jobs:
           persist-credentials: false
       - uses: Swatinem/rust-cache@v2
         with:
+          key: appimage-v1
           cache-on-failure: true
       - name: Install Linux build and display dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2t64 xvfb xauth xdotool imagemagick dbus-x11 tesseract-ocr
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2t64 xvfb xauth xdotool imagemagick dbus-x11 tesseract-ocr gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-tools
       - name: Core tests
         run: cargo test --locked -p hub-core
       - name: Build the Linux preview
         run: npx --yes @tauri-apps/cli@2 build --bundles appimage -- --locked
+      - name: Check first launch with an empty profile
+        run: |
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1440x900x24" bash .github/linux-smoke.sh target/release/bundle/appimage/*.AppImage first
       - name: Start AppImage and verify catalogue and news
         run: |
           dbus-run-session -- xvfb-run -a -s "-screen 0 1440x900x24" bash .github/linux-smoke.sh target/release/bundle/appimage/*.AppImage
@@ -44,6 +61,8 @@ jobs:
           name: Linux-smoke
           path: smoke/
           retention-days: 3
+      - name: Launcher tests
+        run: cargo test --release --locked -p nicolauncher --features custom-protocol
       - name: Keep the test build only
         uses: actions/upload-artifact@v6
         with:
@@ -51,5 +70,3 @@ jobs:
           path: target/release/bundle/appimage/*.AppImage
           if-no-files-found: error
           retention-days: 3
-      - name: Launcher tests
-        run: cargo test --release --locked -p nicolauncher --features custom-protocol
