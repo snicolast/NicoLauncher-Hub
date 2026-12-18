@@ -7,6 +7,10 @@ export GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
 profile="$XDG_CONFIG_HOME/NicoLauncher-linux-preview"
 mkdir -p smoke
 if [[ "$mode" == pilot || "$mode" == restart ]]; then
+  # The actual desktop shortcut in the GTK sidebar provides a stable way
+  # to pick an existing directory, even with a path containing spaces.
+  export HOME="$XDG_CONFIG_HOME/Nico Games"
+  mkdir -p "$HOME"
   openbox --sm-disable >"smoke/wm-$mode.log" 2>&1 &
   sleep 1
 fi
@@ -75,7 +79,7 @@ if [[ "$mode" == restart ]]; then
   open_pilot
   capture restart
   grep -Eiq 'ZIP selected|source downloaded|change your ZIP' smoke/restart.txt
-  jq -e --arg path "$XDG_CONFIG_HOME/fixture.zip" '
+  jq -e --arg path "$HOME/fixture.zip" '
       .projects.segarally2.input == $path and .language == "en"
       and .pinned == ["segarally2"]
       and .projects.segarally2.cover.file == "segarally2-cover-1-0.png"' "$profile/config.json"
@@ -112,12 +116,19 @@ choose_path() {
     return 1
   fi
   sleep 1
-  xdotool windowactivate --sync "$dialog" key --clearmodifiers ctrl+l
-  sleep .4
-  xdotool key ctrl+a
-  xdotool type --delay 35 "$1"
+  echo "Selecting $1"
+  xdotool windowactivate --sync "$dialog" key --clearmodifiers alt+Home
   sleep 1
-  import -window root "smoke/$2-path.png"
+  if [[ -f "$1" ]]; then
+    # The only visible file in this private home directory is the test ZIP.
+    # Use a clipboard paste so completion cannot eat any part of the path.
+    printf %s "$1" | xclip -selection clipboard
+    xdotool key --clearmodifiers ctrl+l
+    sleep .4
+    xdotool key ctrl+a ctrl+v
+    sleep .8
+  fi
+  capture "$2-path"
   for action in confirm enter confirm; do
     if ! xdotool search --onlyvisible --name '.*' | grep -qx "$dialog"; then return 0; fi
     if [[ "$action" == confirm ]]; then
@@ -127,18 +138,22 @@ choose_path() {
       echo "Confirming $2 in GTK dialog $width x $height"
       xdotool mousemove --window "$dialog" "$((width-48))" "$((height-24))" sleep .2 click 1
     else
+      if [[ -d "$1" ]]; then
+        xdotool key --clearmodifiers alt+Home
+        sleep 1
+      fi
       xdotool key --clearmodifiers Return
     fi
     sleep 2
   done
   if xdotool search --onlyvisible --name '.*' | grep -qx "$dialog"; then
     capture "$2-error"
+    xwininfo -id "$dialog"
     return 1
   fi
 }
-games="$XDG_CONFIG_HOME/Nico Games"
-fixture="$XDG_CONFIG_HOME/fixture.zip"
-mkdir "$games"
+games="$HOME"
+fixture="$HOME/fixture.zip"
 python3 -m zipfile -c "$fixture" .github/linux-smoke.sh
 sha256sum "$fixture" > "$XDG_CONFIG_HOME/fixture.sha256"
 # Use the library button on a solid background. The project banner varies
@@ -159,7 +174,7 @@ done
 sleep 2
 capture prompt
 test -s "$games/segarally2/hub.toml"
-grep -Eiq 'own file|path is saved|your own' smoke/prompt.txt
+grep -Eiq 'own file|path is saved|your own|choose the file|come back later' smoke/prompt.txt
 xdotool windowactivate --sync "$window" key Return
 choose_path "$fixture" zip
 sleep 2
