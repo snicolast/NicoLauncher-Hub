@@ -18,6 +18,12 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[51] 2026-12-19
+- Launcher 0.4.22: a game's page shows its screenshots in a showcase: one large picture with arrows, the next ones beside it, and a tile to see them all
+- Feedback is simpler: report a problem or suggest an improvement on GitHub. Contact is now only for business and specific matters, such as collaborations, press or licensing
+- When you get an answer to a message you sent, you can now write back to it
+- The title bar no longer shows the launcher's name
+
 [50] 2026-12-18
 - Launcher 0.4.21: Christmas comes to the launcher, with lights, snow and a Santa hat until January 6. You can turn them off in Settings
 - The window keeps its 16:9 shape, and a game's screenshots now show only at the top of its page
