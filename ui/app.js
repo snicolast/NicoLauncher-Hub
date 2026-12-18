@@ -61,6 +61,8 @@ const STR = {
     no_messages: "No messages yet.",
     nav_library: 'Library', nav_settings: 'Settings', nav_credits: 'Credits',
     by_author: 'by', refresh: 'Refresh', lib_sub: '{n} projects · {ready} ready to play',
+    linux_preview: 'Linux preview',
+    linux_help: 'Browse games and news. Installing and playing games will be available in a later build.',
     first_run_title: 'Welcome', about: 'About', screenshots: 'Screenshots', language_help: 'The language of the launcher.',
     credits_projects: 'Projects and credits', show_log: 'Show log', hide_log: 'Hide log',
     first_run: 'Choose the folder where projects will be installed. Each one gets a folder of its own inside it.',
@@ -378,6 +380,8 @@ const STR = {
     no_messages: "Todavía no hay mensajes.",
     nav_library: 'Biblioteca', nav_settings: 'Ajustes', nav_credits: 'Créditos',
     by_author: 'por', refresh: 'Actualizar lista', lib_sub: '{n} proyectos · {ready} listos para jugar',
+    linux_preview: 'Vista previa de Linux',
+    linux_help: 'Explora los juegos y las noticias. La instalación y el juego llegarán en otra versión.',
     first_run_title: 'Bienvenido', about: 'Acerca de', screenshots: 'Capturas', language_help: 'El idioma del launcher.',
     credits_projects: 'Proyectos y créditos', show_log: 'Ver log', hide_log: 'Ocultar log',
     first_run: 'Elige la carpeta donde se instalarán los proyectos. Cada uno tendrá su propia carpeta dentro.',
@@ -1531,6 +1535,10 @@ async function chooseExisting(p) {
 }
 
 function primaryButton(p, large) {
+  if (snap.linux_preview) {
+    return el('button', { class: 'btn' + (large ? ' lg' : ''), disabled: true, title: t('linux_help') },
+      t(p.state === 'ready' ? 'do_play' : 'do_install'));
+  }
   const busy = !!snap.busy;
   const make = (ic, label, fn, cls = 'primary') =>
     el('button', { class: `btn ${cls}${large ? ' lg' : ''}`, disabled: busy, onclick: (e) => { e.stopPropagation(); fn(); } }, icon(ic), label);
@@ -1553,7 +1561,7 @@ function primaryButton(p, large) {
 
 // Something new is waiting for an installed project: news it does not have,
 // or the rebuild of an update that was cancelled or failed
-const hasUpdate = (p) => p.can_update && (p.new_entries.length > 0 || p.rebuild_pending);
+const hasUpdate = (p) => !snap.linux_preview && p.can_update && (p.new_entries.length > 0 || p.rebuild_pending);
 const updateChip = (p) => (p.new_entries.length ? el('span', { class: 'chip new' }, t('update_available'))
   : hasUpdate(p) ? el('span', { class: 'chip new' }, t('update_unfinished')) : null);
 
@@ -1688,7 +1696,7 @@ const soonText = (s) => (s.when ? t('soon_when', { when: s.when }) : t('soon'));
 const soonBadge = (s, cls = '') => el('span', { class: 'soon-badge ' + cls }, icon('lock'), soonText(s));
 // A game's page; before there is a folder to install into, the Library
 // (where that is asked for)
-const openGame = (p, tab) => (!snap.install_root && !p.dir && !isSoon(p) ? show('library') : openProject(p.id, tab));
+const openGame = (p, tab) => (!snap.linux_preview && !snap.install_root && !p.dir && !isSoon(p) ? show('library') : openProject(p.id, tab));
 
 // ------------------------------------------------------------ the collection
 // Where a game is on its way from the original hardware to the user's PC: the
@@ -2357,6 +2365,11 @@ function renderLibrary() {
   $('first-run').hidden = !!snap.install_root;
   $('first-run-title').textContent = snap.missing_root ? t('root_gone_title') : t('first_run_title');
   $('first-run-text').textContent = snap.missing_root ? t('root_gone', { path: snap.missing_root }) : t('first_run');
+  if (snap.linux_preview) {
+    $('first-run-title').textContent = t('linux_preview');
+    $('first-run-text').textContent = t('linux_help');
+    $('first-run-pick').hidden = true;
+  }
   const hidden = snap.projects.filter((p) => p.hidden).length;
   if (!hidden) showHidden = false;
   const available = showHidden ? snap.projects : listed();
@@ -2400,7 +2413,7 @@ function renderLibrary() {
     // the welcome box above is the one thing to do. A project that already
     // has a folder of its own stays in use. A card has no button of its own:
     // it opens the project's page, where everything is done
-    const locked = !snap.install_root && !p.dir;
+    const locked = !snap.linux_preview && !snap.install_root && !p.dir;
     const card = locked
       ? { class: 'card locked', 'aria-disabled': 'true', title: t('first_run') }
       : { class: 'card', tabindex: '0', onclick: () => { if (!dragged) openProject(p.id); } };
@@ -2734,7 +2747,7 @@ function renderProject() {
   const vn = p.version?.number;
   measureDisk();
   // Not installed yet: how much it takes, next to Install
-  const need = installNeeds(p);
+  const need = snap.linux_preview ? null : installNeeds(p);
   const short = need && ((need.here && need.d.free != null && need.d.free < need.here) || (need.apart && disk.kit_free != null && disk.kit_free < need.apart));
   $('p-status').replaceChildren(...stateLine(p), ...(vn != null ? [el('span', { class: 'sep' }, '·'), el('span', { class: 'nowrap' }, t('version_short', { n: vn }))] : []),
     ...(need && need.game ? [el('span', { class: 'sep' }, '·'), el('span', { class: 'nowrap' + (short ? ' size-short' : ''), title: short ? t('size_short') : '' },
@@ -2742,7 +2755,7 @@ function renderProject() {
 
   const btn = (ic, label, fn, cls = '') => el('button', { class: 'btn ' + cls, disabled: busy, onclick: fn }, ic ? icon(ic) : null, label);
   const actions = [primaryButton(p, true)];
-  if (p.can_update) {
+  if (!snap.linux_preview && p.can_update) {
     const up = btn('up', t('do_update'), () => askUpdate(p), 'lg' + (hasUpdate(p) ? ' attn' : ' idle'));
     if (p.running) { up.disabled = true; up.title = t('playing_hint', { name: p.name }); }
     actions.push(up);
@@ -3002,13 +3015,13 @@ function manageItems(p) {
   groups[0].push(['info', t('details'), null, false, () => openGameDialog($('details-modal'), manageButton)]);
   if (installed) groups[0].push(['folder', t('m_open_folder'), null, busy, () => call('open_folder', { id: p.id })]);
   if (p.state === 'ready') groups[0].push(['monitor', t('m_shortcut'), null, busy, () => addShortcut(p)]);
-  else groups[0].push(['folder', t('do_existing'), null, busy, () => chooseExisting(p)]);
+  else if (!snap.linux_preview) groups[0].push(['folder', t('do_existing'), null, busy, () => chooseExisting(p)]);
   // Only a setting: it can change while a task runs
   groups[0].push(['pencil', t('m_rename'), null, false, () => rename(p)]);
   groups[0].push(['image', t('m_artwork'), null, false, () => artwork(p)]);
   if (logoSrc(p)) groups[0].push(['type', t(p.text_title ? 'm_logo' : 'm_text_title'), null, false, () => setTextTitle(p, !p.text_title)]);
   groups[0].push(p.hidden ? ['eye', t('m_unhide'), null, false, () => setHidden(p, false)] : ['eyeoff', t('m_hide'), t('m_hide_sub'), false, () => setHidden(p, true)]);
-  if (p.input_label) groups[1].push(['file', t('m_change_file'), file, busy, () => chooseInput(p, false)]);
+  if (!snap.linux_preview && p.input_label) groups[1].push(['file', t('m_change_file'), file, busy, () => chooseInput(p, false)]);
   if (p.can_rebuild) groups[1].push(['hammer', t('m_rebuild'), t('m_rebuild_sub'), busy, () => startTask(p, 'build')]);
   groups[2].push(['github', t('do_github'), null, false, () => openLink(p.url), 'ext']);
   groups[2].push(['bug', t('fb_report_game'), null, busy, () => feedback('bug', p.id)]);
@@ -3239,6 +3252,10 @@ function noticeAchievements() {
 }
 
 function renderSettings() {
+  if (snap.linux_preview) {
+    $('s-pick').closest('.row').hidden = true;
+    $('s-storage').closest('.row').hidden = true;
+  }
   $('s-root').textContent = snap.install_root || (snap.missing_root ? `${snap.missing_root} · ${t('not_found')}` : t('not_chosen'));
   for (const b of $('s-lang').children) b.classList.toggle('on', b.dataset.lang === lang);
   const season = seasonNow();
@@ -4225,6 +4242,7 @@ function render() {
   // still returns there)
   for (const n of document.querySelectorAll('.nav, .tb-btn')) n.classList.toggle('on', n.dataset.view === (view === 'project' ? 'library' : view));
   for (const v of ['home', 'about', 'library', 'roadmap', 'project', 'settings', 'credits', 'feedback']) $('view-' + v).hidden = v !== view;
+  if (snap.linux_preview) document.querySelector('.titlebar-name').textContent = t('linux_preview');
   $('version').textContent = 'v' + snap.version + (snap.portable ? ' · ' + t('portable') : '');
   $('version').title = snap.portable || '';
   $('side-coffee').title = t('support_text');
@@ -4422,7 +4440,7 @@ async function refresh() {
     lastRefresh = Date.now();
   } finally { refreshing = false; $('nav-refresh').classList.remove('busy'); }
   collectReplies();
-  if (selfUpdate && selfUpdate.installing) return;
+  if (snap?.linux_preview || (selfUpdate && selfUpdate.installing)) return;
   try { selfUpdate = await invoke('check_launcher_update'); render(); } catch (e) { /* offline, or no release yet */ }
 }
 

@@ -1,0 +1,7 @@
+{
+  "identifier": "io.github.snicolast.nicolauncher.linuxpreview",
+  "bundle": {
+    "targets": ["appimage"],
+    "createUpdaterArtifacts": false
+  }
+}

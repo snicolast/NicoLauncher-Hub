@@ -67,6 +67,8 @@ struct Running {
 
 #[derive(Serialize)]
 struct Snapshot {
+    #[cfg(target_os = "linux")]
+    linux_preview: bool,
     version: &'static str,
     /// The launcher's folder, when it runs portable.
     portable: Option<PathBuf>,
@@ -355,6 +357,8 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
     // never be granted, and the window would wait for its snapshot forever
     let launcher_news = hub.launcher_news.lock().unwrap().clone();
     Snapshot {
+        #[cfg(target_os = "linux")]
+        linux_preview: true,
         version: env!("CARGO_PKG_VERSION"),
         portable: hub.places.portable.clone(),
         kit_dir: portable::kit_root(&hub.places, &config),
@@ -1347,6 +1351,19 @@ fn built(p: &Project, dir: &std::path::Path, log: &mut dyn FnMut(&str)) {
     }
 }
 
+// Keep this experiment out of installed and portable libraries, including
+// Windows folders made available through a shared drive.
+#[cfg(target_os = "linux")]
+fn preview_places() -> Places {
+    let root = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
+        .expect("Set HOME or XDG_CONFIG_HOME before starting NicoLauncher")
+        .join("NicoLauncher-linux-preview");
+    Places { portable: None, config: root.join("config.json"), kit: root.join("kit"), webview: None }
+}
+
 fn main() {
     // Asked by the installer (src-tauri/windows/hooks.nsh) when the registry
     // does not show WebView2: it is only downloaded if the launcher cannot
@@ -1358,6 +1375,7 @@ fn main() {
     // The uninstaller asks the launcher to take its own files off the PC
     // before it deletes the exe (windows/hooks.nsh): only the launcher knows
     // where the user's games are, and keeps them
+    #[cfg(not(target_os = "linux"))]
     if std::env::args().nth(1).as_deref() == Some("--uninstall-cleanup") {
         std::process::exit(if cleanup::uninstall(&Places::here(), PRODUCT) == 0 { 0 } else { 1 });
     }
@@ -1369,6 +1387,9 @@ fn main() {
         hub_core::webview::explain_missing(&e.to_string());
         return;
     }
+    #[cfg(target_os = "linux")]
+    let places = preview_places();
+    #[cfg(not(target_os = "linux"))]
     let places = Places::here();
     // Projects tried on this PC only, before they are in the public list
     let registry = Registry::bundled().with_local(&registry::local_file_next_to(&places.config));
@@ -1390,13 +1411,15 @@ fn main() {
     for window in &mut context.config_mut().app.windows {
         window.create = false;
     }
+    #[cfg(not(target_os = "linux"))]
     // What a portable update left aside, once the old launcher has closed
     if let Ok(exe) = std::env::current_exe() {
         std::thread::spawn(move || portable::remove_old_exe(&exe));
     }
     // The installers earlier self-updates left in %TEMP%
+    #[cfg(not(target_os = "linux"))]
     std::thread::spawn(|| cleanup::remove_updater_leftovers(&std::env::temp_dir(), PRODUCT));
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .setup(move |app| {
             for window in app.config().app.windows.clone() {
                 let handle = app.handle().clone();
@@ -1420,6 +1443,9 @@ fn main() {
             std::thread::spawn(move || {
                 let hub = handle.state::<Hub>();
                 prune_art(&hub);
+                if cfg!(target_os = "linux") {
+                    return; // No build kit to move or clean in the catalogue preview.
+                }
                 if hub.places.portable.is_none() {
                     move_kit(&hub, &hub.places.kit, &kit_root(&hub));
                 }
@@ -1433,8 +1459,10 @@ fn main() {
             std::thread::spawn(move || responder.respond(art_response(&dir, &name)));
         })
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_opener::init());
+    #[cfg(not(target_os = "linux"))]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    builder
         .manage(Hub {
             places,
             config: Mutex::new(config),
@@ -1447,11 +1475,15 @@ fn main() {
             announcements: Mutex::new(Vec::new()),
             task: Mutex::new(None),
         })
+        // Do not expose game management or self-update commands in the Linux preview.
         .invoke_handler(tauri::generate_handler![
             snapshot,
             refresh,
+            #[cfg(not(target_os = "linux"))]
             check_launcher_update,
+            #[cfg(not(target_os = "linux"))]
             install_launcher_update,
+            #[cfg(not(target_os = "linux"))]
             set_install_root,
             set_language,
             set_season,
@@ -1460,7 +1492,9 @@ fn main() {
             mark_announcements_seen,
             mark_launcher_seen,
             quit,
+            #[cfg(not(target_os = "linux"))]
             set_input,
+            #[cfg(not(target_os = "linux"))]
             set_project_dir,
             set_project_name,
             set_project_text_title,
@@ -1473,17 +1507,23 @@ fn main() {
             prepare_art,
             set_project_art,
             discard_art,
+            #[cfg(not(target_os = "linux"))]
             launch,
+            #[cfg(not(target_os = "linux"))]
             open_folder,
             system_info,
             send_feedback,
             collect_replies,
             mark_reply_read,
+            #[cfg(not(target_os = "linux"))]
             desktop_shortcut,
+            #[cfg(not(target_os = "linux"))]
             uninstall,
             running,
             disk_usage,
+            #[cfg(not(target_os = "linux"))]
             cancel_task,
+            #[cfg(not(target_os = "linux"))]
             start_task
         ])
         .run(context)
@@ -1493,6 +1533,15 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_preview_uses_its_own_profile() {
+        let places = preview_places();
+        assert!(places.config.ends_with("NicoLauncher-linux-preview/config.json"));
+        assert_ne!(places.config, Config::default_path());
+        assert!(places.portable.is_none());
+    }
 
     // Every command answers with a snapshot: one that never comes back leaves
     // the window empty. It takes each lock once.
