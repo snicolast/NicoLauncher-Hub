@@ -250,15 +250,33 @@ summary:hover { color: white; }
 #p-actions .btn.idle { background: none; border-color: var(--line); color: #b8c4d9; }
 #p-eng { position: absolute; top: 15px; right: var(--pad); border: 0; background: none; padding: 0; margin: 0; }
 #p-eng button { padding: 7px 10px; border-radius: 6px; color: #ffd39c; background: #101318c9; }
-/* The game's screenshots: on the page's picture only, larger than a strip */
-#film { position: absolute; bottom: 78px; right: var(--pad); display: flex; gap: 8px; align-items: center; max-width: 40%; overflow-x: auto; scrollbar-width: thin; padding-top: 22px; }
-#film .film-count { position: absolute; top: 0; right: 0; font: 700 11px DM; letter-spacing: .1em; text-transform: uppercase; color: #c9d3e6; text-shadow: 0 1px 8px #000c; white-space: nowrap; }
-#film button { flex: none; border-radius: 7px; color: white; padding: 3px; background: #171921a8; }
-#film img { width: clamp(84px, 8.7vw, 150px); display: block; aspect-ratio: 16/9; object-fit: cover; opacity: .8; border-radius: 5px; }
-#film button[aria-pressed=true] img { cursor: zoom-in; }
-#film button:is(:hover,[aria-pressed=true]) img { opacity: 1; }
-#film button[aria-pressed=true] { background: var(--accent-2); }
-#film button.plain { position: sticky; right: 0; padding: 9px; }
+/* The game's screenshots: a showcase at the right of the header, the chosen
+   one big and three small ones under it. The header's picture softens behind */
+#view-project .hero.showcase { min-height: clamp(350px, 40vh, 500px); }
+.hero.showcase .hero-content { max-width: 58%; }
+.hero.showcase .hero-bg img { filter: blur(3px) brightness(.8); transform: scale(1.03); }
+#film { position: absolute; z-index: 2; bottom: 22px; right: var(--pad); width: min(35%, 470px); display: flex; flex-direction: column; gap: 8px; }
+#film button { color: #fff; padding: 0; }
+.film-big { position: relative; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; cursor: zoom-in; background: #0b0e14; box-shadow: 0 18px 50px #000c, 0 0 0 1px #ffffff22; }
+.film-big:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.film-shot, .film-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.film-shot img { animation: film-in .35s ease; }
+@keyframes film-in { from { opacity: .3; } }
+.film-bar { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; padding: 26px 10px 8px; background: linear-gradient(transparent, #000b); opacity: .85; transition: opacity .15s; }
+.film-big:hover .film-bar { opacity: 1; }
+#film .film-arrow { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #0d111acc; border: 1px solid #ffffff26; cursor: pointer; }
+#film .film-arrow:hover { background: #1d2534; border-color: #ffffff55; }
+.film-arrow svg { width: 17px; height: 17px; }
+.film-count { font: 700 12px DM; letter-spacing: .12em; color: #dbe4f3; text-shadow: 0 1px 8px #000c; font-variant-numeric: tabular-nums; }
+.film-count b { color: #fff; font-size: 14px; }
+.film-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#film .film-thumbs button { aspect-ratio: 16/9; border-radius: 6px; overflow: hidden; position: relative; opacity: .6; outline: 2px solid transparent; outline-offset: -2px; transition: opacity .15s; cursor: pointer; }
+#film .film-thumbs button:hover { opacity: .9; }
+#film .film-thumbs button[aria-pressed=true] { opacity: 1; outline-color: var(--accent); }
+.film-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#film .film-thumbs .film-all { grid-column: 4; display: grid; place-content: center; justify-items: center; gap: 3px; opacity: 1; background: #151a24d9; border: 1px solid #ffffff2e; font: 700 12px DM; color: #cfd9ea; }
+#film .film-all:hover { background: #1f2635; color: #fff; }
+.film-all svg { width: 16px; height: 16px; }
 .tab-line { margin-inline: var(--pad); justify-content: space-between; position: sticky; top: 0; z-index: 4; background: var(--bg); border-bottom: var(--rule); }
 .tab-line:has([hidden]#p-tabs) { display: none; }
 .tab-line .p-tabs { margin: 0; padding: 0; border: 0; background: transparent; gap: 26px; }
