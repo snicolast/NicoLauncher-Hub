@@ -32,7 +32,7 @@ const STR = {
     editor_today: "That’s one of the ideas behind Nico Engine. Today, the editor lets us inspect the 3D models that make up a single frame while the game is running.",
     editor_future: "It’s still a development tool. One day, we’d like players to use it to build levels, modify existing environments and share their own creations.",
     editor_caption: "The Lost World · Nico Engine editor",
-    enlarge: "Enlarge",
+    enlarge: "Enlarge", film_all: 'All {n}',
     explore: "Explore {name} →",
     process: "How it works",
     copy_step: "Your copy",
@@ -345,7 +345,7 @@ const STR = {
     editor_today: "Es una de las ideas detrás de Nico Engine. El editor ya permite inspeccionar los modelos 3D de un fotograma mientras el juego está en marcha.",
     editor_future: "De momento es una herramienta de desarrollo. Nos gustaría que algún día los jugadores pudieran crear niveles, modificar escenarios y compartir sus creaciones.",
     editor_caption: "The Lost World · Editor de Nico Engine",
-    enlarge: "Ampliar",
+    enlarge: "Ampliar", film_all: 'Todas ({n})',
     explore: "Ver {name} →",
     process: "Cómo funciona",
     copy_step: "Tu copia",
@@ -675,6 +675,7 @@ const ICONS = {
   chevl: '<path d="M15 6l-6 6 6 6"/>',
   chevr: '<path d="M9 6l6 6-6 6"/>',
   type: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16.5l-5.5-5.5L5 20"/>',
   move: '<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
   pencil: '<path d="M4 20h4L19 9a2.100 2.100 0 0 0-4-4L4 16z"/><path d="M13.500 6.500l4 4"/>',
@@ -2607,26 +2608,55 @@ function filmFrames(g) {
   const background = artSrc(g, 'background');
   return [background, ...g.screens.filter((src) => src !== background)].filter(Boolean);
 }
+// The screenshots in a showcase at the right of the header: the chosen one
+// big, with arrows, and up to three small ones under it to pick from. The
+// header's own picture stays the game's background, softened behind it
 function renderFilm(g) {
   const film = $('film');
   const cover = artSrc(g, 'background');
   const frames = filmFrames(g);
-  if (heroSlide >= frames.length) heroSlide = 0;
+  const n = frames.length;
+  if (heroSlide >= n) heroSlide = 0;
+  backdrop($('p-bg'), frames[0], frames[0] === cover ? artFocus(g, 'background') : '50% 50%');
+  const show = n > 1;
+  film.hidden = !show;
+  $('p-hero').classList.toggle('showcase', show);
+  if (!show) { film.dataset.frames = ''; return; }
+  const shot = (i) => (i === 0 && cover ? artPicture(g, 'background') : picture(frames[i]));
   const select = (i) => {
-    heroSlide = i;
-    backdrop($('p-bg'), frames[i], frames[i] === cover ? artFocus(g, 'background') : '50% 50%');
-    for (const b of film.querySelectorAll('[data-hero-slide]')) b.setAttribute('aria-pressed', String(+b.dataset.heroSlide === i));
+    heroSlide = (i + n) % n;
+    const big = film.querySelector('.film-big');
+    if (big.dataset.i !== String(heroSlide)) {
+      big.dataset.i = heroSlide;
+      big.querySelector('.film-shot').replaceChildren(shot(heroSlide));
+    }
+    film.querySelector('.film-count').replaceChildren(el('b', {}, String(heroSlide + 1)), ' / ' + n);
+    // Three small ones at most, a window that follows the chosen one
+    const first = Math.max(0, Math.min(heroSlide - 1, n - 3));
+    const thumbs = film.querySelector('.film-thumbs');
+    const key = first + ' ' + heroSlide;
+    if (thumbs.dataset.key === key) return;
+    thumbs.dataset.key = key;
+    thumbs.replaceChildren(...frames.slice(first, first + 3).map((src, k) => {
+      const i = first + k;
+      return el('button', { 'aria-label': t('screenshots') + ' ' + (i + 1), 'aria-pressed': String(i === heroSlide), onclick: () => select(i) }, shot(i));
+    }), el('button', { class: 'film-all', title: t('enlarge'), onclick: () => openImage(frames[heroSlide], frames) },
+      icon('expand'), el('span', {}, t('film_all', { n }))));
   };
   const key = JSON.stringify([lang, frames, artFocus(g, 'background')]);
   if (film.dataset.frames !== key) {
     film.dataset.frames = key;
-    film.replaceChildren(el('span', { class: 'film-count' }, t('screenshots') + ' · ' + frames.length), ...frames.map((src, i) =>
-      // The picture already behind the page opens in the viewer
-      el('button', { 'data-hero-slide': i, 'aria-label': t('screenshots') + ' ' + (i + 1), onclick: () => (i === heroSlide ? openImage(frames[i], frames) : select(i)) },
-        i === 0 && cover ? artPicture(g, 'background') : picture(src))),
-      el('button', { class: 'plain', title: t('enlarge'), 'aria-label': t('enlarge'), onclick: () => openImage(frames[heroSlide], frames) }, icon('image')));
+    const arrow = (step, name) => el('button', { class: 'film-arrow', 'aria-label': t(step < 0 ? 'ann_prev' : 'ann_next'),
+      onclick: (e) => { e.stopPropagation(); select(heroSlide + step); } }, icon(name));
+    const big = el('div', { class: 'film-big', role: 'button', tabindex: '0', title: t('enlarge'), 'aria-label': t('enlarge'),
+      onclick: () => openImage(frames[heroSlide], frames) },
+      el('div', { class: 'film-shot' }),
+      el('div', { class: 'film-bar' }, arrow(-1, 'chevl'), el('span', { class: 'film-count' }), arrow(1, 'chevr')));
+    big.addEventListener('keydown', (e) => {
+      if (e.target === big && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openImage(frames[heroSlide], frames); }
+    });
+    film.replaceChildren(big, el('div', { class: 'film-thumbs' }));
   }
-  film.hidden = frames.length < 2;
   select(heroSlide);
 }
 
