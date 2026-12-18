@@ -52,12 +52,12 @@ jobs:
         run: npx --yes @tauri-apps/cli@2 build --bundles appimage -- --locked
       - name: Check first launch with an empty profile
         run: |
-          dbus-run-session -- xvfb-run -a -s "-screen 0 1440x900x24" bash .github/linux-smoke.sh target/release/bundle/appimage/*.AppImage first
+          xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash .github/linux-smoke.sh target/release/bundle/appimage/*.AppImage first
       - name: Test the catalogue, folder picker and SR2 download in the AppImage
         run: |
           profile=$(mktemp -d)
           for mode in pilot restart; do
-            dbus-run-session -- xvfb-run -a -s "-screen 0 1440x900x24" bash .github/linux-smoke.sh target/release/bundle/appimage/*.AppImage "$mode" "$profile"
+            xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash .github/linux-smoke.sh target/release/bundle/appimage/*.AppImage "$mode" "$profile"
           done
       - name: Keep screenshots and logs
         if: always()

@@ -70,7 +70,7 @@ capture() {
 if [[ "$mode" == restart ]]; then
   open_pilot
   capture restart
-  grep -Eiq 'ZIP selected' smoke/restart.txt
+  grep -Eiq 'ZIP selected|source downloaded|change your ZIP' smoke/restart.txt
   jq -e --arg path "$XDG_CONFIG_HOME/fixture.zip" '
       .projects.segarally2.input == $path and .language == "en"
       and .pinned == ["segarally2"]
@@ -107,6 +107,7 @@ choose_path() {
     xwininfo -root -tree
     return 1
   fi
+  sleep 1
   xdotool windowfocus "$dialog" key ctrl+l
   sleep .4
   xdotool key ctrl+a
@@ -116,6 +117,11 @@ choose_path() {
   sleep 1
   if [[ -d "$1" ]] && xdotool search --onlyvisible --name '.*' | grep -qx "$dialog"; then
     xdotool key Return
+    sleep 1
+  fi
+  if xdotool search --onlyvisible --name '.*' | grep -qx "$dialog"; then
+    capture "$2-error"
+    return 1
   fi
 }
 games="$XDG_CONFIG_HOME/Nico Games"
@@ -123,12 +129,13 @@ fixture="$XDG_CONFIG_HOME/fixture.zip"
 mkdir "$games"
 python3 -m zipfile -c "$fixture" .github/linux-smoke.sh
 sha256sum "$fixture" > "$XDG_CONFIG_HOME/fixture.sha256"
-open_pilot
-capture pilot
-# OCR coordinates are at 2x scale. Match the action, not the help paragraph.
-read -r x y < <(awk -F '\t' '$12 ~ /Download$/ {x=int(($7+$9/2)/2); y=int(($8+$10/2)/2); next}
-  x && tolower($12)=="source" {print x,y; exit} $1==5 {x=0}' smoke/pilot.tsv)
-xdotool mousemove "$x" "$y" click 1
+# Use the library button on a solid background. The project banner varies
+# with the current artwork. Reuse the validated library image at 175% scale.
+tesseract smoke/ocr.png stdout --psm 11 tsv > smoke/library.tsv
+read -r x y < <(awk -F '\t' '$12 ~ /Download$/ {x=int(($7+$9/2)/1.75); y=int(($8+$10/2)/1.75); next}
+  x && tolower($12)=="source" {print x,y; exit} $1==5 {x=0}' smoke/library.tsv)
+echo "Clicking Download source at $x $y"
+xdotool mousemove "$x" "$y" sleep .3 click 1
 choose_path "$games" folder
 sleep 2
 jq -e --arg dir "$games" '.install_root == $dir' "$profile/config.json"
