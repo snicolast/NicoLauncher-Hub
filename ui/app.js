@@ -2839,7 +2839,8 @@ function markMore(selector) {
   for (const n of document.querySelectorAll(selector)) n.classList.toggle('more', n.scrollTop + n.clientHeight < n.scrollHeight - 4);
 }
 const markFeedbackMore = () => markMore('#fb-side, #inline-form, #fb-sent');
-for (const [id, fn] of [['view-project', markProjectMore], ['view-feedback', markFeedbackMore]]) {
+const markCreditsMore = () => markMore('#contributors, #c-repos');
+for (const [id, fn] of [['view-project', markProjectMore], ['view-feedback', markFeedbackMore], ['view-credits', markCreditsMore]]) {
   for (const type of ['scroll', 'toggle', 'input']) $(id).addEventListener(type, fn, true);
   addEventListener('resize', fn);
 }
@@ -3289,6 +3290,7 @@ function renderCredits() {
       el('button', { class: 'plain credit-text', onclick: () => openGame(p) },
         el('b', {}, p.name), el('small', {}, p.about?.original || p.default_name)),
       el('button', { class: 'plain', title: p.url, onclick: () => openLink(p.url) }, icon('github'), t('source'), '↗'))));
+  requestAnimationFrame(markCreditsMore);
 }
 
 // ---------------------------------------------------------------- feedback
@@ -4321,18 +4323,22 @@ $('ab-contact').onclick = () => {
   show('feedback');
   selectTopic('talk');
 };
-// What goes with a message and the rules, in a window over the page
-$('fb-info').onclick = () => {
-  const body = $('fb-info-body'), place = body.previousSibling;
+// Text kept out of a page so it fits the window, shown in a window over it
+// (what goes with a feedback message, the license and project rules). The
+// text goes back to its place when the window closes
+function infoWindow(bodyId, cls) {
+  const body = $(bodyId), place = body.previousSibling;
   const close = () => { closeAsk = null; body.hidden = true; place.after(body); box.remove(); };
-  const box = el('div', { class: 'modal fb-info-modal', role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if (e.target === box) close(); } },
+  const box = el('div', { class: 'modal info-modal ' + cls, role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if (e.target === box) close(); } },
     el('div', { class: 'modal-box' }, body,
       el('div', { class: 'modal-actions' }, el('button', { class: 'btn primary', onclick: close }, t('close')))));
   body.hidden = false;
   closeAsk = close;
   document.body.append(box);
-  box.querySelector('.btn.primary').focus();
-};
+  box.querySelector('.modal-actions .btn.primary').focus();
+}
+$('fb-info').onclick = () => infoWindow('fb-info-body', 'fb-info-modal');
+$('c-rules').onclick = () => infoWindow('c-rules-body', 'rules-modal');
 $('write-tab').onclick = () => { inboxOpen = false; renderFeedback(); };
 $('sent-tab').onclick = () => { inboxOpen = true; renderFeedback(); };
 for (const panel of ['credits', 'feedback']) {
@@ -4372,7 +4378,7 @@ if (win) {
   shape();
 } else document.querySelector('.titlebar').hidden = true;
 
-$('c-license').addEventListener('click', () => showLicense(false));
+$('c-license').addEventListener('click', () => { if (closeAsk) closeAsk(); showLicense(false); });
 for (const b of $('s-lang').children) b.addEventListener('click', () => { lang = b.dataset.lang; update('set_language', { language: lang }); });
 for (const b of $('s-season').children) b.addEventListener('click', () => update('set_season', { on: b.dataset.on === '1' }));
 $('dock-toggle').addEventListener('click', () => { logOpen = !logOpen; renderDock(); const l = $('dock-log'); l.scrollTop = l.scrollHeight; });

@@ -292,9 +292,10 @@
           </section>
           <section><div class="section-head"><h2 data-i18n="projects"></h2><button class="plain" data-url="https://github.com/snicolast/NicoLauncher-Hub" data-i18n="launcher_source"></button></div>
             <div id="c-repos"></div>
+            <button class="plain info-link" id="c-rules"><span class="ico" data-icon="shield"></span><span data-i18n="project_rules"></span></button>
           </section>
         </div>
-        <details class="credits-rules"><summary data-i18n="project_rules"></summary>
+        <div class="credits-rules" id="c-rules-body" hidden>
         <section class="block">
           <h2 data-i18n="license_title"></h2>
           <p class="dim" data-i18n="license_credits"></p>
@@ -308,8 +309,8 @@
             <li><span class="ico" data-icon="shield"></span><span data-i18n="credits_rule_affiliation"></span></li>
           </ul>
         </section>
-        <p>DM Sans · Barlow Condensed · SIL Open Font License 1.1</p>
-        </details>
+        <p class="dim small">DM Sans · Barlow Condensed · SIL Open Font License 1.1</p>
+        </div>
       </section>
 
       <section id="view-feedback" class="view" hidden>
@@ -334,7 +335,7 @@
           <p class="dim small" data-i18n="fbr_text"></p>
           <div class="fbr-list" id="fb-sent-list"></div>
         </section>
-        <button class="plain fb-info" id="fb-info"><span class="ico" data-icon="info"></span><span data-i18n="fb_sent_title"></span></button>
+        <button class="plain fb-info info-link" id="fb-info"><span class="ico" data-icon="info"></span><span data-i18n="fb_sent_title"></span></button>
         <div class="fb-bottom" id="fb-info-body" hidden>
           <section class="panel">
             <h2 data-i18n="fb_sent_title"></h2>
