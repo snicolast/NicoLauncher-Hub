@@ -78,7 +78,10 @@ def compile_game(kit):
         f"-DPython3_EXECUTABLE={sys.executable}",
         f"-DCMAKE_C_COMPILER={zig};cc;-target;x86_64-linux-musl",
         f"-DCMAKE_CXX_COMPILER={zig};c++;-target;x86_64-linux-musl",
-        "-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG", "-DENABLE_PCH=OFF",
+        # Zig's driver cannot pass CMake's --dependency-file to the linker.
+        # Only the host generator needs this. Keep Ninja header depfiles.
+        "-DCMAKE_LINK_DEPENDS_USE_LINKER=OFF", "-DCMAKE_CXX_LINKER_DEPFILE_SUPPORTED=FALSE",
+        "-DCMAKE_CXX_FLAGS_RELEASE=-O0 -DNDEBUG", "-DENABLE_PCH=OFF",
         "-DENABLE_OPT=OFF", "-DENABLE_HLSL=OFF", "-DGLSLANG_TESTS=OFF",
         "-DGLSLANG_ENABLE_INSTALL=OFF", f"-DCMAKE_RUNTIME_OUTPUT_DIRECTORY={host}/bin")
     run(cmake, "--build", host, "--parallel", jobs, "--target", "glslang-standalone")
