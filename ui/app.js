@@ -3370,8 +3370,8 @@ function renderFeedback() {
     el('dt', {}, t('fb_gpu')), el('dd', {}, sysInfo ? sysInfo.gpu : '...'));
   for (const p of snap.projects) sys.append(el('dt', {}, shortName(p)), el('dd', { class: p.state === 'not_installed' ? 'dim' : '' }, versionLine(p)));
   renderSent();
-  // What goes with a message: under the three ways to write, or under the
-  // messages, so the page fits the window
+  // The button to what goes with a message: under the three ways to write,
+  // or under the messages, so the page fits the window
   const info = $('fb-info'), home = inboxOpen ? $('fb-sent') : $('fb-side');
   if (info.parentNode !== home) home.append(info);
   requestAnimationFrame(markFeedbackMore);
@@ -4320,6 +4320,18 @@ $('ab-contact').onclick = () => {
   if (snap.feedback_inbox === false) { toast(t('fb_unavailable')); return; }
   show('feedback');
   selectTopic('talk');
+};
+// What goes with a message and the rules, in a window over the page
+$('fb-info').onclick = () => {
+  const body = $('fb-info-body'), place = body.previousSibling;
+  const close = () => { closeAsk = null; body.hidden = true; place.after(body); box.remove(); };
+  const box = el('div', { class: 'modal fb-info-modal', role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if (e.target === box) close(); } },
+    el('div', { class: 'modal-box' }, body,
+      el('div', { class: 'modal-actions' }, el('button', { class: 'btn primary', onclick: close }, t('close')))));
+  body.hidden = false;
+  closeAsk = close;
+  document.body.append(box);
+  box.querySelector('.btn.primary').focus();
 };
 $('write-tab').onclick = () => { inboxOpen = false; renderFeedback(); };
 $('sent-tab').onclick = () => { inboxOpen = true; renderFeedback(); };
