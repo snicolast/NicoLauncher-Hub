@@ -167,10 +167,13 @@
         <div class="hero" id="p-hero">
           <div class="hero-bg" id="p-bg"></div>
           <div class="hero-scrim"></div>
-          <button class="back" id="back"><span class="ico" data-icon="back"></span><span id="back-label"></span></button>
+          <div class="hero-top">
+            <button class="back" id="back"><span class="ico" data-icon="back"></span><span id="back-label"></span></button>
+            <div class="chips" id="p-badges"></div>
+            <div class="eng-band" id="p-eng" hidden></div>
+          </div>
           <div id="film"></div>
           <div class="hero-content">
-            <div class="chips" id="p-badges"></div>
             <div class="hero-logo" id="p-logo"></div>
             <h1 id="p-name"></h1>
             <p id="p-orig" class="orig" hidden></p>
@@ -183,7 +186,6 @@
             <div id="p-note" class="note warn unfinished" hidden></div>
           </div>
         </div>
-        <div class="eng-band" id="p-eng" hidden></div>
         <div class="tab-line">
         <nav class="p-tabs" id="p-tabs">
           <button data-tab="overview"><span data-i18n="tab_overview"></span></button>
@@ -204,20 +206,21 @@
             </section>
           </div>
           <div class="col-side" id="p-col-side">
-            <section class="block get-game" id="p-get-block" hidden>
-              <h2 data-i18n="get_title"></h2>
-              <div id="p-get"></div>
-            </section>
             <section class="block" id="p-glance-block">
               <h2 data-i18n="at_glance"></h2>
               <dl id="p-glance" class="glance"></dl>
+            </section>
+          </div>
+          <div class="col-side col-more" id="p-col-more">
+            <section class="block get-game" id="p-get-block" hidden>
+              <h2 data-i18n="get_title"></h2>
+              <div id="p-get"></div>
             </section>
             <section class="block" id="p-latest-block" hidden>
               <h2 id="p-latest-title"></h2>
               <div id="p-latest" class="latest"></div>
             </section>
           </div>
-          <div class="col-wide" id="p-col-wide" hidden></div>
         </div>
         <div class="body one" id="p-tab-news" hidden>
           <section class="block">
@@ -289,9 +292,10 @@
           </section>
           <section><div class="section-head"><h2 data-i18n="projects"></h2><button class="plain" data-url="https://github.com/snicolast/NicoLauncher-Hub" data-i18n="launcher_source"></button></div>
             <div id="c-repos"></div>
+            <button class="plain info-link" id="c-rules"><span class="ico" data-icon="shield"></span><span data-i18n="project_rules"></span></button>
           </section>
         </div>
-        <details class="credits-rules"><summary data-i18n="project_rules"></summary>
+        <div class="credits-rules" id="c-rules-body" hidden>
         <section class="block">
           <h2 data-i18n="license_title"></h2>
           <p class="dim" data-i18n="license_credits"></p>
@@ -305,8 +309,8 @@
             <li><span class="ico" data-icon="shield"></span><span data-i18n="credits_rule_affiliation"></span></li>
           </ul>
         </section>
-        <p>DM Sans · Barlow Condensed · SIL Open Font License 1.1</p>
-        </details>
+        <p class="dim small">DM Sans · Barlow Condensed · SIL Open Font License 1.1</p>
+        </div>
       </section>
 
       <section id="view-feedback" class="view" hidden>
@@ -323,7 +327,7 @@
         </div>
         <div class="fb-outbox" id="fb-outbox" hidden></div>
         <div id="compose">
-          <div><h2 data-i18n="get_in_touch"></h2><div id="fb-cards"></div><p class="dim" data-i18n="fb_rule_roms"></p></div>
+          <div id="fb-side"><h2 data-i18n="get_in_touch"></h2><div id="fb-cards"></div><p class="dim" data-i18n="fb_rule_roms"></p></div>
           <div id="inline-form"></div>
         </div>
         <section class="panel fb-sent" id="fb-sent" hidden>
@@ -331,8 +335,8 @@
           <p class="dim small" data-i18n="fbr_text"></p>
           <div class="fbr-list" id="fb-sent-list"></div>
         </section>
-        <details class="fb-info"><summary data-i18n="fb_sent_title"></summary>
-        <div class="fb-bottom">
+        <button class="plain fb-info info-link" id="fb-info"><span class="ico" data-icon="info"></span><span data-i18n="fb_sent_title"></span></button>
+        <div class="fb-bottom" id="fb-info-body" hidden>
           <section class="panel">
             <h2 data-i18n="fb_sent_title"></h2>
             <p class="dim small" data-i18n="fb_sent_text"></p>
@@ -348,7 +352,6 @@
             </ul>
           </section>
         </div>
-        </details>
       </section>
     </main>
 

@@ -18,6 +18,12 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[52] 2026-12-20
+- Launcher 0.4.23: a game's page now fits in the window without scrolling, with a lower header and its information side by side. Anything longer scrolls in its own column
+- Feedback and Credits fit in the window too. "What goes with your message" and "License and project rules" open in a window
+- On Home, each machine in The collection is now one tile with its monogram (M3, M2, PC)
+- Credits: thanks to antonioneves69 and norpius for their work on Nico SR2
+
 [51] 2026-12-19
 - Launcher 0.4.22: a game's page shows its screenshots in a showcase: one large picture with arrows, the next ones beside it, and a tile to see them all
 - Feedback is simpler: report a problem or suggest an improvement on GitHub. Contact is now only for business and specific matters, such as collaborations, press or licensing

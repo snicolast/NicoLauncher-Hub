@@ -2585,9 +2585,13 @@ let projectTab = 'overview';
 function setProjectTab(tab) {
   projectTab = tab;
   renderProject();
-  const tabs = $('p-tabs').parentElement;
-  // The tabs stay in sight: the page scrolls up to them, not past them
-  if (tabs.offsetTop < $('view-project').scrollTop) $('view-project').scrollTop = tabs.offsetTop;
+  scrollProjectTop();
+  markProjectMore();
+}
+// The page fits the window; what is longer scrolls in its own panel or
+// column, and opens at its top
+function scrollProjectTop() {
+  for (const n of document.querySelectorAll('#view-project, #view-project .body, #view-project .body > div')) n.scrollTop = 0;
 }
 
 // A game's page: its picture and what to do with it on top, and under it in
@@ -2683,7 +2687,7 @@ function renderProject() {
     if (!openTab) projectTab = 'overview';
     openTab = null;
     $('p-bg').style.backgroundImage = gradient(g);
-    $('view-project').scrollTop = 0;
+    scrollProjectTop();
     if (p) achSeen = markAchievementsSeen(p);
   }
   if (soon) projectTab = 'overview';
@@ -2726,7 +2730,7 @@ function renderProject() {
   $('p-tab-record').hidden = projectTab !== 'record';
 
   renderOverview(g, !!soon);
-  if (soon) { renderTeaser(soon); balanceOverview(); return; }
+  if (soon) { renderTeaser(soon); placeOverview(); return; }
   renderRecord(p);
 
   const busy = !!snap.busy;
@@ -2818,39 +2822,27 @@ function renderProject() {
       el('button', { class: 'link-btn', onclick: () => setProjectTab('news') }, t('all_news') + ' →'));
   }
   renderAchievements(p);
-  balanceOverview();
+  placeOverview();
 }
 
-// The two columns of the Overview about as long as each other. What the game
-// is stays first on the left and At a glance on the right; the box to get a
-// PC game goes to either side, and the latest news to either side or across
-// both under them, whichever keeps the two columns even (then the shorter
-// page). Done again only when what is in them or the window changes
-function balanceOverview() {
-  if (view !== 'project' || $('p-tab-overview').hidden) return;
-  const main = $('p-col-main'), side = $('p-col-side'), wide = $('p-col-wide');
-  const about = $('p-about-block'), glance = $('p-glance-block'), get = $('p-get-block'), latest = $('p-latest-block');
-  const key = [innerWidth, innerHeight, get.hidden, latest.hidden, about.textContent, glance.textContent, get.textContent, latest.textContent].join('\u0001');
-  if (main.dataset.balanced === key) return;
-  main.dataset.balanced = key;
-  const place = (getAt, newsAt) => {
-    main.replaceChildren(about, ...(getAt === 'left' ? [get] : []), ...(newsAt === 'left' ? [latest] : []));
-    side.replaceChildren(...(getAt === 'right' ? [get] : []), glance, ...(newsAt === 'right' ? [latest] : []));
-    wide.replaceChildren(...(newsAt === 'wide' ? [latest] : []));
-    wide.hidden = newsAt !== 'wide' || latest.hidden;
-  };
-  // A column is as long as what is in it, not as the grid row
-  const length = (col) => [...col.children].reduce((sum, b) => sum + (b.hidden ? 0 : b.offsetHeight), 0);
-  let best = null;
-  for (const getAt of get.hidden ? ['right'] : ['left', 'right']) {
-    for (const newsAt of latest.hidden ? ['right'] : ['left', 'right', 'wide']) {
-      place(getAt, newsAt);
-      const a = length(main), b = length(side);
-      const diff = Math.abs(a - b), total = Math.max(a, b) + length(wide);
-      if (!best || diff < best.diff - 24 || (diff <= best.diff + 24 && total < best.total)) best = { getAt, newsAt, diff, total };
-    }
-  }
-  place(best.getAt, best.newsAt);
+// The Overview in three columns that fit under the header: what the game is,
+// At a glance, then the box to get a PC game and the latest news. The third
+// goes when it has nothing in it
+function placeOverview() {
+  $('p-col-more').hidden = $('p-get-block').hidden && $('p-latest-block').hidden;
+  requestAnimationFrame(markProjectMore);
+}
+// A column or panel with more below fades out at its foot, until scrolled
+// to the end
+function markProjectMore() { markMore('#view-project .body.one, #view-project .body > div'); }
+function markMore(selector) {
+  for (const n of document.querySelectorAll(selector)) n.classList.toggle('more', n.scrollTop + n.clientHeight < n.scrollHeight - 4);
+}
+const markFeedbackMore = () => markMore('#fb-side, #inline-form, #fb-sent');
+const markCreditsMore = () => markMore('#contributors, #c-repos');
+for (const [id, fn] of [['view-project', markProjectMore], ['view-feedback', markFeedbackMore], ['view-credits', markCreditsMore]]) {
+  for (const type of ['scroll', 'toggle', 'input']) $(id).addEventListener(type, fn, true);
+  addEventListener('resize', fn);
 }
 
 // The Details rows on space: what the game takes now, or what it will take
@@ -3298,6 +3290,7 @@ function renderCredits() {
       el('button', { class: 'plain credit-text', onclick: () => openGame(p) },
         el('b', {}, p.name), el('small', {}, p.about?.original || p.default_name)),
       el('button', { class: 'plain', title: p.url, onclick: () => openLink(p.url) }, icon('github'), t('source'), '↗'))));
+  requestAnimationFrame(markCreditsMore);
 }
 
 // ---------------------------------------------------------------- feedback
@@ -3379,6 +3372,11 @@ function renderFeedback() {
     el('dt', {}, t('fb_gpu')), el('dd', {}, sysInfo ? sysInfo.gpu : '...'));
   for (const p of snap.projects) sys.append(el('dt', {}, shortName(p)), el('dd', { class: p.state === 'not_installed' ? 'dim' : '' }, versionLine(p)));
   renderSent();
+  // The button to what goes with a message: under the three ways to write,
+  // or under the messages, so the page fits the window
+  const info = $('fb-info'), home = inboxOpen ? $('fb-sent') : $('fb-side');
+  if (info.parentNode !== home) home.append(info);
+  requestAnimationFrame(markFeedbackMore);
 }
 
 function field(label, control) {
@@ -4325,6 +4323,22 @@ $('ab-contact').onclick = () => {
   show('feedback');
   selectTopic('talk');
 };
+// Text kept out of a page so it fits the window, shown in a window over it
+// (what goes with a feedback message, the license and project rules). The
+// text goes back to its place when the window closes
+function infoWindow(bodyId, cls) {
+  const body = $(bodyId), place = body.previousSibling;
+  const close = () => { closeAsk = null; body.hidden = true; place.after(body); box.remove(); };
+  const box = el('div', { class: 'modal info-modal ' + cls, role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if (e.target === box) close(); } },
+    el('div', { class: 'modal-box' }, body,
+      el('div', { class: 'modal-actions' }, el('button', { class: 'btn primary', onclick: close }, t('close')))));
+  body.hidden = false;
+  closeAsk = close;
+  document.body.append(box);
+  box.querySelector('.modal-actions .btn.primary').focus();
+}
+$('fb-info').onclick = () => infoWindow('fb-info-body', 'fb-info-modal');
+$('c-rules').onclick = () => infoWindow('c-rules-body', 'rules-modal');
 $('write-tab').onclick = () => { inboxOpen = false; renderFeedback(); };
 $('sent-tab').onclick = () => { inboxOpen = true; renderFeedback(); };
 for (const panel of ['credits', 'feedback']) {
@@ -4364,7 +4378,7 @@ if (win) {
   shape();
 } else document.querySelector('.titlebar').hidden = true;
 
-$('c-license').addEventListener('click', () => showLicense(false));
+$('c-license').addEventListener('click', () => { if (closeAsk) closeAsk(); showLicense(false); });
 for (const b of $('s-lang').children) b.addEventListener('click', () => { lang = b.dataset.lang; update('set_language', { language: lang }); });
 for (const b of $('s-season').children) b.addEventListener('click', () => update('set_season', { on: b.dataset.on === '1' }));
 $('dock-toggle').addEventListener('click', () => { logOpen = !logOpen; renderDock(); const l = $('dock-log'); l.scrollTop = l.scrollHeight; });
@@ -4381,7 +4395,6 @@ $('fb-open-list').addEventListener('click', () => openLink(reportedUrl()));
 $('lightbox').addEventListener('click', () => { $('lightbox').hidden = true; });
 $('lightbox-prev').addEventListener('click', (e) => { e.stopPropagation(); stepImage(-1); });
 $('lightbox-next').addEventListener('click', (e) => { e.stopPropagation(); stepImage(1); });
-addEventListener('resize', balanceOverview);
 document.addEventListener('keydown', (e) => {
   if (!$('lightbox').hidden && imageList.length > 1 && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
     stepImage(e.key === 'ArrowLeft' ? -1 : 1);
