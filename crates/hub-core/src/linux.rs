@@ -1,8 +1,9 @@
-//! Source-only Linux preview. A project can be prepared without invoking
-//! build tools, scripts, Steam or a Windows executable.
+//! Experimental Linux install and build path for Nico SR2.
+mod cross;
 use crate::{
     build, config, err, project::State, registry::Registry, runner::Cancel, source, Result,
 };
+pub use cross::build_sr2;
 use rustix::fs::{renameat_with, RenameFlags, CWD};
 use std::fs;
 use std::os::unix::fs::{symlink, MetadataExt};
@@ -192,7 +193,7 @@ mod tests {
     #[ignore = "downloads the public SR2 source archive"]
     fn source_to_rom_and_restart() {
         let tmp = tempfile::tempdir().unwrap();
-        let root = tmp.path().join("Nico Games á");
+        let root = tmp.path().join("Nico Games Ã¡");
         fs::create_dir(&root).unwrap();
         let root = writable_root(&root).unwrap();
         let dir = root.join(PILOT);
@@ -257,6 +258,8 @@ mod tests {
             )
         };
         assert_eq!(current(), State::NeedsBuild);
+        assert_eq!(before, fs::read(&input).unwrap());
+        cross::smoke(&dir, &input, dir.parent().unwrap());
         assert_eq!(before, fs::read(&input).unwrap());
         fs::remove_file(input).unwrap();
         assert_eq!(current(), State::NeedsInput);

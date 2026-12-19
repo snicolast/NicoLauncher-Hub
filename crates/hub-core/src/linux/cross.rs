@@ -1,0 +1,198 @@
+//! SR2 pilot: Linux host tools, Windows x64 target. No ROM in CI.
+use super::*;
+use crate::{manifest::Fetch, runner};
+use std::process::Command;
+
+const KIT: &str = include_str!("../../../../kit-linux.json");
+const DRIVER: &str = include_str!("cross.py");
+const PYTHON: &str = "python/bin/python3";
+const GENERATED: &str = "build/linux/source/build/gen";
+const EXE: &str = "SegaRally2.exe";
+
+struct Job<'a> {
+    cancel: &'a Cancel,
+    log: &'a mut dyn FnMut(&str),
+}
+
+impl Job<'_> {
+    fn run(&mut self, cwd: &Path, kit: &Path, args: &[&std::ffi::OsStr]) -> Result<()> {
+        if self.cancel.was_asked() {
+            return Err("Cancelled.".into());
+        }
+        let mut cmd = Command::new(kit.join(PYTHON));
+        // Do not pass the AppImage's library search path to the compilers.
+        cmd.current_dir(cwd)
+            .args(["-E", "-s", "-B", "-u"])
+            .args(args)
+            .env_remove("LD_LIBRARY_PATH")
+            .env_remove("LD_PRELOAD")
+            .env("PATH", "/usr/bin:/bin");
+        let code = runner::run(cmd, self.cancel, self.log).map_err(err(
+            "Cannot run Linux build tools. Check execute permissions",
+        ))?;
+        if code == 0 && !self.cancel.was_asked() {
+            Ok(())
+        } else {
+            Err(format!(
+                "Linux build stopped (exit {code}). See the log above."
+            ))
+        }
+    }
+
+    fn kit(&mut self, root: &Path) -> Result<PathBuf> {
+        if !cfg!(target_arch = "x86_64") {
+            return Err("The pilot requires x86-64 Linux.".into());
+        }
+        let tools: Vec<Fetch> = serde_json::from_str(KIT).map_err(err("Invalid Linux kit"))?;
+        let dest = root.join(format!(
+            "linux-{}",
+            &build::sha256_of_bytes(KIT.as_bytes())[..16]
+        ));
+        if dest.join(".complete").is_file() && !dest.is_symlink() {
+            return Ok(dest);
+        }
+        fs::create_dir_all(root).map_err(err("Cannot create the Linux kit folder"))?;
+        let tmp = tempfile::Builder::new()
+            .prefix(".nico-kit-")
+            .tempdir_in(root)
+            .map_err(err("Cannot stage the Linux kit"))?;
+        let stage = tmp.path();
+        for tool in &tools {
+            build::fetch(tool, stage, self.cancel, self.log)?;
+        }
+        (self.log)("Extracting verified Linux build tools");
+        let archive =
+            fs::File::open(stage.join("python.tar.gz")).map_err(err("Cannot read Python"))?;
+        let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(std::io::BufReader::new(
+            archive,
+        )));
+        tar.unpack(stage).map_err(err("Cannot extract Python"))?;
+        self.run(
+            stage,
+            stage,
+            &[
+                "-I".as_ref(),
+                "-c".as_ref(),
+                DRIVER.as_ref(),
+                "unpack".as_ref(),
+            ],
+        )?;
+        for tool in &tools {
+            fs::remove_file(stage.join(&tool.to)).map_err(err("Cannot remove tool archive"))?;
+        }
+        fs::write(stage.join(".complete"), KIT).map_err(err("Cannot mark the Linux kit"))?;
+        renameat_with(CWD, stage, CWD, &dest, RenameFlags::NOREPLACE)
+            .map_err(err("Cannot install the Linux kit"))?;
+        Ok(dest)
+    }
+
+    fn compile(&mut self, dir: &Path, kit: &Path) -> Result<PathBuf> {
+        let manifest = build::manifest_in(dir)?.ok_or("Missing hub.toml")?;
+        if manifest.exe != EXE {
+            return Err("Expected Nico SR2.".into());
+        }
+        for dep in &manifest.fetches {
+            build::fetch(dep, dir, self.cancel, self.log)?;
+        }
+        self.run(
+            dir,
+            kit,
+            &[
+                "-I".as_ref(),
+                "-c".as_ref(),
+                DRIVER.as_ref(),
+                kit.as_os_str(),
+            ],
+        )?;
+        Ok(dir.join("build/linux/win64").join(EXE))
+    }
+}
+
+pub fn build_sr2(
+    dir: &Path,
+    input: &Path,
+    root: &Path,
+    cancel: &Cancel,
+    log: &mut dyn FnMut(&str),
+) -> Result<()> {
+    check_input(PILOT, dir, input)?;
+    let mut job = Job { cancel, log };
+    let kit = job.kit(root)?;
+    (job.log)("Extracting the ROM");
+    job.run(
+        dir,
+        &kit,
+        &[
+            "tools/romtool.py".as_ref(),
+            input.as_os_str(),
+            "data".as_ref(),
+        ],
+    )?;
+    (job.log)("Recompiling the PowerPC code");
+    job.run(
+        dir,
+        &kit,
+        &[
+            "tools/recomp.py".as_ref(),
+            "data/crom.bin".as_ref(),
+            GENERATED.as_ref(),
+        ],
+    )?;
+    let exe = job.compile(dir, &kit)?;
+    fs::rename(exe, dir.join(EXE)).map_err(err("Cannot place SegaRally2.exe"))?;
+    (job.log)("SegaRally2.exe built. Proton is not enabled yet.");
+    Ok(())
+}
+
+#[cfg(test)]
+pub(super) fn smoke(dir: &Path, input: &Path, root: &Path) {
+    let cancel = Cancel::new();
+    let mut log = |line: &str| println!("{line}");
+    let kit_root = root.join("Linux kit");
+    let mut job = Job {
+        cancel: &cancel,
+        log: &mut log,
+    };
+    let kit = job.kit(&kit_root).unwrap();
+    assert_eq!(job.kit(&kit_root).unwrap(), kit);
+    // Real extractor must reject this arbitrary ZIP. Only a test builds
+    // against the placeholder interface below, inside a temporary directory.
+    assert!(build_sr2(dir, input, &kit_root, &cancel, &mut log).is_err());
+    assert!(!dir.join(EXE).exists());
+    let generated = dir.join(GENERATED);
+    fs::create_dir_all(&generated).unwrap();
+    fs::write(
+        generated.join("files.cmake"),
+        "set(GEN_SOURCES \x24{GEN_DIR}/table.cpp)\n",
+    )
+    .unwrap();
+    fs::write(
+        generated.join("fns.h"),
+        r#"#pragma once
+#include "ppc_rt.h"
+#include "game_hooks.h"
+void fn_FFF00100(Ctx&);
+struct FnEntry { uint32_t addr; void (*fn)(Ctx&); };
+extern const FnEntry g_fn_table[];
+extern const int g_fn_count;
+"#,
+    )
+    .unwrap();
+    fs::write(
+        generated.join("table.cpp"),
+        r#"#include "fns.h"
+void fn_FFF00100(Ctx&) {}
+const FnEntry g_fn_table[] = {{0xfff00100u, fn_FFF00100}};
+const int g_fn_count = 1;
+"#,
+    )
+    .unwrap();
+    let exe = Job {
+        cancel: &cancel,
+        log: &mut log,
+    }
+    .compile(dir, &kit)
+    .unwrap();
+    assert!(exe.is_file());
+    assert!(!dir.join(EXE).exists());
+}
