@@ -62,13 +62,15 @@ const STR = {
     nav_library: 'Library', nav_settings: 'Settings', nav_credits: 'Credits',
     by_author: 'by', refresh: 'Refresh', lib_sub: '{n} projects · {ready} ready to play',
     linux_preview: 'Linux preview',
-    linux_help: 'Choose a games folder to download the Nico SR2 source and select your ZIP. Build and Play are still unavailable.',
+    linux_help: 'Choose a folder, download Nico SR2 and select your ZIP to build the Windows executable on Linux. Play is not available yet.',
     linux_zip: 'Select your own {file}. Only the path is saved. You can come back later without downloading the source again.',
     linux_selected: 'ZIP selected',
     linux_link: 'Add source folder shortcut to desktop',
     linux_download: 'Download source',
     linux_task: 'Downloading {name} source',
-    linux_ready: 'Source downloaded. You can change your ZIP in the game settings. Build and Play are still unavailable.',
+    linux_ready: 'ZIP selected. Build downloads the tools (about 209 MiB) and game dependencies, then extracts your ZIP locally. Play is not available yet.',
+    linux_built: 'SegaRally2.exe is in the game folder. Play with Proton is not available yet.',
+    linux_done: 'Executable built',
     first_run_title: 'Welcome', about: 'About', screenshots: 'Screenshots', language_help: 'The language of the launcher.',
     credits_projects: 'Projects and credits', show_log: 'Show log', hide_log: 'Hide log',
     first_run: 'Choose the folder where projects will be installed. Each one gets a folder of its own inside it.',
@@ -387,13 +389,15 @@ const STR = {
     nav_library: 'Biblioteca', nav_settings: 'Ajustes', nav_credits: 'Créditos',
     by_author: 'por', refresh: 'Actualizar lista', lib_sub: '{n} proyectos · {ready} listos para jugar',
     linux_preview: 'Vista previa de Linux',
-    linux_help: 'Elige una carpeta para descargar el código de Nico SR2 y seleccionar tu ZIP. Todavía no se puede compilar ni jugar.',
+    linux_help: 'Elige una carpeta, descarga el código de Nico SR2 y selecciona tu ZIP para compilar el ejecutable de Windows desde Linux. Aún no se puede jugar.',
     linux_zip: 'Selecciona tu propio {file}. Solo se guarda la ruta. Puedes volver más tarde sin descargar el código de nuevo.',
     linux_selected: 'ZIP seleccionado',
     linux_link: 'Crear acceso a la carpeta del código en el escritorio',
     linux_download: 'Descargar código',
     linux_task: 'Descargando el código de {name}',
-    linux_ready: 'Código descargado. Puedes cambiar el ZIP en los ajustes del juego. Todavía no se puede compilar ni jugar.',
+    linux_ready: 'ZIP seleccionado. Al compilar se descargan las herramientas (unos 209 MiB) y las dependencias del juego. Tu ZIP se extrae en local. Aún no se puede jugar.',
+    linux_built: 'SegaRally2.exe está en la carpeta del juego. Aún no se puede jugar con Proton.',
+    linux_done: 'Ejecutable generado',
     first_run_title: 'Bienvenido', about: 'Acerca de', screenshots: 'Capturas', language_help: 'El idioma del launcher.',
     credits_projects: 'Proyectos y créditos', show_log: 'Ver log', hide_log: 'Ocultar log',
     first_run: 'Elige la carpeta donde se instalarán los proyectos. Cada uno tendrá su propia carpeta dentro.',
@@ -1559,7 +1563,7 @@ async function chooseExisting(p) {
 }
 
 function primaryButton(p, large) {
-  if (snap.linux_preview && (p.id !== 'segarally2' || !['not_installed', 'needs_input'].includes(p.state))) {
+  if (snap.linux_preview && (p.id !== 'segarally2' || !['not_installed', 'needs_input', 'needs_build'].includes(p.state))) {
     return el('button', { class: 'btn' + (large ? ' lg' : ''), disabled: true, title: t('linux_help') },
       t(p.state === 'needs_build' ? 'linux_selected' : 'do_install'));
   }
@@ -1569,7 +1573,7 @@ function primaryButton(p, large) {
   switch (p.state) {
     case 'not_installed': return make('download', t(snap.linux_preview ? 'linux_download' : 'do_install'), () => startTask(p, 'setup'));
     case 'needs_input': return make('file', t('do_choose', { file: p.input_label }), () => chooseInput(p, true));
-    case 'needs_build': return make('hammer', t('do_build'), () => startTask(p, 'setup'));
+    case 'needs_build': return make('hammer', t(p.linux_built ? 'm_rebuild' : 'do_build'), () => startTask(p, snap.linux_preview ? 'build' : 'setup'));
     default:
       // Already open: a second copy would only fight the first for the
       // settings and saves
@@ -1592,7 +1596,7 @@ const updateChip = (p) => (p.new_entries.length ? el('span', { class: 'chip new'
 function stateLine(p) {
   const working = snap.busy === p.id;
   if (!working && p.running) return [el('span', { class: 'dot playing' }), t('st_playing')];
-  return [el('span', { class: 'dot ' + (working ? 'busy' : p.state) }), working ? t('st_busy') : t(snap.linux_preview && p.state === 'needs_build' ? 'linux_selected' : 'st_' + p.state)];
+  return [el('span', { class: 'dot ' + (working ? 'busy' : p.state) }), working ? t('st_busy') : t(p.linux_built ? 'linux_done' : 'st_' + p.state)];
 }
 
 // The installed version: the number of the newest news entry the installed
@@ -2795,7 +2799,7 @@ function renderProject() {
   const pilot = snap.linux_preview && p.id === 'segarally2';
   $('p-note').hidden = !p.rebuild_pending && !pilot;
   if (pilot) {
-    const hint = p.state === 'not_installed' ? 'linux_help' : p.state === 'needs_input' ? 'linux_zip' : 'linux_ready';
+    const hint = p.state === 'not_installed' ? 'linux_help' : p.state === 'needs_input' ? 'linux_zip' : p.linux_built ? 'linux_built' : 'linux_ready';
     $('p-note').replaceChildren(icon('info'), t(hint, { file: p.input_label }));
   } else {
     $('p-note').replaceChildren(...(p.rebuild_pending ? [icon('up'), t('unfinished_note', { name: p.name })] : []));
@@ -3801,7 +3805,7 @@ function renderDock() {
   dock.hidden = !task;
   if (!task) return;
   dock.classList.toggle('collapsed', !logOpen);
-  $('dock-title').textContent = t(snap.linux_preview ? 'linux_task' : 'task_' + task.action, { name: task.name });
+  $('dock-title').textContent = t(snap.linux_preview && task.action === 'setup' ? 'linux_task' : 'task_' + task.action, { name: task.name });
   const cls = task.done ? (task.ok ? 'ok' : 'fail') : '';
   $('dock-spin').className = 'spinner ' + cls;
   // In plain words what is going on; the technical lines are in the log
@@ -3889,7 +3893,7 @@ function appendLog(text) {
 const PHASES = [
   [/^Downloading the source of /, 'ph_source'],
   [/^Unpacking\.\.\.$/, 'ph_unpack'],
-  [/^(Getting the build tools|Downloading (llvm-mingw|cmake|ninja|python)\b|Unpacking )/i, 'ph_tools'],
+  [/^(Getting the build tools|Extracting verified Linux|Downloading (llvm-mingw|llvm|zig|cmake|ninja|python)\b|Unpacking )/i, 'ph_tools'],
   [/^(Up to date|New version)/, 'ph_check_update'],
   [/winget|Installing (Python|Build Tools|the C\+\+)|Visual Studio Installer/i, 'ph_pc_tools'],
   [/^(Getting the libraries|Downloading )/, 'ph_libs'],

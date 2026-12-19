@@ -176,6 +176,8 @@ struct CreditView {
 
 #[derive(Serialize)]
 struct ProjectView {
+    #[cfg(target_os = "linux")]
+    linux_built: bool,
     id: String,
     /// The name the user gave it, or the registry's.
     name: String,
@@ -288,6 +290,8 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                 _ => None,
             };
             ProjectView {
+                #[cfg(target_os = "linux")]
+                linux_built: installed && dir.as_deref().is_some_and(|d| d.join("SegaRally2.exe").is_file()),
                 id: p.id.clone(),
                 name: config.name(&p.id).unwrap_or(&p.name).to_string(),
                 default_name: p.name.clone(),
@@ -1059,7 +1063,7 @@ fn disk_usage(hub: tauri::State<Hub>) -> DiskView {
                 }
             })
             .collect(),
-        kit_used: if cfg!(target_os = "linux") { 0 } else { disk::folder_size(&kit_root) },
+        kit_used: disk::folder_size(&kit_root),
         kit_missing,
         kit_drive: disk::drive_of(&kit_root),
         kit_free: disk::free_space(&kit_root),
@@ -1220,8 +1224,8 @@ fn cancel_task(hub: tauri::State<Hub>) {
 fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String, fix: Option<Fix>) -> Result<(), String> {
     let p = find_project(&hub, &id)?;
     #[cfg(target_os = "linux")]
-    if id != linux::PILOT || action != "setup" || fix.is_some() {
-        return Err("The Linux preview only downloads Nico SR2 source.".into());
+    if id != linux::PILOT || !matches!(action.as_str(), "setup" | "build") || fix.is_some() {
+        return Err("Only Nico SR2 download and build are enabled on Linux.".into());
     }
     if !matches!(action.as_str(), "setup" | "build" | "update") {
         return Err(format!("Unknown action: {action}"));
@@ -1230,8 +1234,6 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
         let config = hub.config.lock().unwrap();
         (config.project_dir(&id).ok_or("Choose where to install projects first (Settings).")?, config.input(&id))
     };
-    #[cfg(target_os = "linux")]
-    let _ = input;
     // Chosen before the launcher checked it: nothing would build there
     if let Some(problem) = config::folder_problem(&dir) {
         return Err(problem);
@@ -1239,7 +1241,6 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
     if (cfg!(target_os = "linux") || action != "setup") && project::is_running(&p, &dir) {
         return Err(format!("{} is running: close it first.", p.name));
     }
-    #[cfg(not(target_os = "linux"))]
     let kit_root = kit_root(&hub);
     let cancel = Cancel::new();
     {
@@ -1260,7 +1261,11 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
             let _ = app.emit("task", TaskEvent::Line { project: id.clone(), text: text.to_string() });
         };
         #[cfg(target_os = "linux")]
-        let result = linux::install(&id, &dir, &cancel, &mut log);
+        let result = match (action.as_str(), input.as_deref()) {
+            ("setup", _) => linux::install(&id, &dir, &cancel, &mut log),
+            ("build", Some(zip)) => linux::build_sr2(&dir, zip, &kit_root, &cancel, &mut log),
+            _ => Err("Select your own srally2.zip before building.".into()),
+        };
         #[cfg(not(target_os = "linux"))]
         let result = match &fix {
             Some(f) => f.apply(&kit_root, &dir, &mut log),
@@ -1519,7 +1524,7 @@ fn main() {
             announcements: Mutex::new(Vec::new()),
             task: Mutex::new(None),
         })
-        // The Linux preview stops at selecting a ZIP. No launch, update or removal.
+        // The Linux preview stops after cross-compilation. No launch, update or removal.
         .invoke_handler(tauri::generate_handler![
             snapshot,
             refresh,

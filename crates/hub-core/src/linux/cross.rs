@@ -48,7 +48,9 @@ impl Job<'_> {
             "linux-{}",
             &build::sha256_of_bytes(KIT.as_bytes())[..16]
         ));
-        if dest.join(".complete").is_file() && !dest.is_symlink() {
+        if !dest.is_symlink()
+            && fs::read_to_string(dest.join(".complete")).as_deref().ok() == Some(KIT)
+        {
             return Ok(dest);
         }
         fs::create_dir_all(root).map_err(err("Cannot create the Linux kit folder"))?;
@@ -116,6 +118,14 @@ pub fn build_sr2(
     log: &mut dyn FnMut(&str),
 ) -> Result<()> {
     check_input(PILOT, dir, input)?;
+    if cancel.was_asked() {
+        return Err("Cancelled.".into());
+    }
+    if dir.file_name().is_none_or(|name| name != PILOT)
+        || dir.canonicalize().as_deref().ok() != Some(dir)
+    {
+        return Err("Choose the original Nico SR2 folder.".into());
+    }
     let mut job = Job { cancel, log };
     let kit = job.kit(root)?;
     (job.log)("Extracting the ROM");
@@ -139,6 +149,9 @@ pub fn build_sr2(
         ],
     )?;
     let exe = job.compile(dir, &kit)?;
+    if job.cancel.was_asked() {
+        return Err("Cancelled.".into());
+    }
     fs::rename(exe, dir.join(EXE)).map_err(err("Cannot place SegaRally2.exe"))?;
     (job.log)("SegaRally2.exe built. Proton is not enabled yet.");
     Ok(())
@@ -157,13 +170,14 @@ pub(super) fn smoke(dir: &Path, input: &Path, root: &Path) {
     assert_eq!(job.kit(&kit_root).unwrap(), kit);
     // Real extractor must reject this arbitrary ZIP. Only a test builds
     // against the placeholder interface below, inside a temporary directory.
-    assert!(build_sr2(dir, input, &kit_root, &cancel, &mut log).is_err());
+    let error = build_sr2(dir, input, &kit_root, &cancel, &mut log).unwrap_err();
+    assert!(error.contains("exit 1"), "{error}");
     assert!(!dir.join(EXE).exists());
     let generated = dir.join(GENERATED);
     fs::create_dir_all(&generated).unwrap();
     fs::write(
         generated.join("files.cmake"),
-        "set(GEN_SOURCES \x24{GEN_DIR}/table.cpp)\n",
+        "set(GEN_SOURCES ${GEN_DIR}/table.cpp)\n",
     )
     .unwrap();
     fs::write(

@@ -78,7 +78,8 @@ capture() {
 if [[ "$mode" == restart ]]; then
   open_pilot
   capture restart
-  grep -Eiq 'ZIP selected|source downloaded|change your ZIP' smoke/restart.txt
+  grep -Eiq 'ZIP selected|Ready to build' smoke/restart.txt
+  grep -Eiq '(^| )Build( |$)' smoke/restart.txt
   jq -e --arg path "$HOME/fixture.zip" '
       .projects.segarally2.input == $path and .language == "en"
       and .pinned == ["segarally2"]

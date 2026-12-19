@@ -26,7 +26,10 @@ def unpack():
                  "llvm/bin/x86_64-w64-mingw32-clang",
                  "llvm/bin/x86_64-w64-mingw32-clang++",
                  "llvm/bin/x86_64-w64-mingw32-windres"):
-        run(Path.cwd() / tool, "--version")
+        if not os.access(tool, os.X_OK):
+            raise PermissionError(f"Not executable: {tool}")
+        if not tool.endswith("windres"):
+            run(Path.cwd() / tool, "version" if tool == "zig/zig" else "--version")
 
 
 def cross_source(source, shadow):
@@ -64,7 +67,7 @@ def compile_game(kit):
     llvm = kit / "llvm/bin"
     zig = kit / "zig/zig"
     cmake = kit / "cmake/bin/cmake"
-    os.environ["PATH"] = os.pathsep.join(map(str, [kit, llvm, "/usr/bin", "/bin"]))
+    os.environ["PATH"] = os.pathsep.join(map(str, [kit, kit / "python/bin", llvm, "/usr/bin", "/bin"]))
     os.environ["ZIG_GLOBAL_CACHE_DIR"] = str(kit / "zig-cache")
     jobs = str(min(4, len(os.sched_getaffinity(0))))
     common = ["-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={kit}/ninja",
@@ -72,6 +75,7 @@ def compile_game(kit):
               f"-DCMAKE_RANLIB={llvm}/llvm-ranlib"]
     print("Building Linux shader and opcode tools")
     run(cmake, "-S", "third_party/glslang", "-B", host, *common,
+        f"-DPython3_EXECUTABLE={sys.executable}",
         f"-DCMAKE_C_COMPILER={zig};cc;-target;x86_64-linux-musl",
         f"-DCMAKE_CXX_COMPILER={zig};c++;-target;x86_64-linux-musl",
         "-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG", "-DENABLE_PCH=OFF",
@@ -90,6 +94,10 @@ def compile_game(kit):
     print("Compiling SegaRally2.exe")
     run(cmake, "--build", target, "--parallel", jobs, "--target", "SegaRally2")
     exe = target / "SegaRally2.exe"
+    verify_executable(exe)
+
+
+def verify_executable(exe):
     with exe.open("rb") as f:
         if f.read(2) != b"MZ":
             raise ValueError("Missing executable header")

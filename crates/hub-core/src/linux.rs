@@ -190,7 +190,33 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "downloads the public SR2 source archive"]
+    fn cancelled_build_leaves_the_previous_executable_and_zip_intact() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join(PILOT);
+        let kit = tmp.path().join("kit");
+        fs::create_dir(&dir).unwrap();
+        for file in [MARKER, crate::manifest::FILE, "SegaRally2.exe"] {
+            fs::write(dir.join(file), "keep").unwrap();
+        }
+        let input = tmp.path().join("fixture.zip");
+        let mut zip = zip::ZipWriter::new(fs::File::create(&input).unwrap());
+        zip.start_file("test", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.finish().unwrap();
+        let bytes = fs::read(&input).unwrap();
+        let cancel = Cancel::new();
+        cancel.cancel();
+        let result = build_sr2(&dir, &input, &kit, &cancel, &mut |_| {
+            panic!("unexpected work")
+        });
+        assert_eq!(result.unwrap_err(), "Cancelled.");
+        assert_eq!(fs::read(&input).unwrap(), bytes);
+        assert_eq!(fs::read(dir.join("SegaRally2.exe")).unwrap(), b"keep");
+        assert!(!kit.exists());
+    }
+
+    #[test]
+    #[ignore = "downloads public SR2 source, build tools and dependencies, then tests the link with no ROM"]
     fn source_to_rom_and_restart() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().join("Nico Games Ã¡");
