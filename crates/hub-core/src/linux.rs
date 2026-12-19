@@ -1,5 +1,6 @@
 //! Experimental Linux install and build path for Nico SR2.
 mod cross;
+pub mod proton;
 use crate::{
     build, config, err, project::State, registry::Registry, runner::Cancel, source, Result,
 };
@@ -36,6 +37,8 @@ pub fn prepared(dir: &Path) -> bool {
 pub fn state(id: &str, dir: Option<&Path>, input: Option<&Path>) -> State {
     if id != PILOT || !dir.is_some_and(prepared) {
         State::NotInstalled
+    } else if dir.is_some_and(proton::ready) {
+        State::Ready
     } else if input.is_some_and(Path::is_file) {
         State::NeedsBuild
     } else {
@@ -126,8 +129,11 @@ pub fn shortcut(dir: &Path, desktop: &Path) -> Result<()> {
 }
 
 /// Compare executable file identity, not the command line or a game name.
-/// Wine/Proton process tracking belongs to the later runtime integration.
+/// An umu process is tracked by its locked log, not the Wine loader name.
 pub fn running(exe: &Path) -> bool {
+    if exe.ends_with(proton::EXE) && exe.parent().is_some_and(proton::active) {
+        return true;
+    }
     let Ok(target) = exe.metadata() else {
         return false;
     };

@@ -177,7 +177,7 @@ struct CreditView {
 #[derive(Serialize)]
 struct ProjectView {
     #[cfg(target_os = "linux")]
-    linux_built: bool,
+    umu_available: bool,
     id: String,
     /// The name the user gave it, or the registry's.
     name: String,
@@ -291,7 +291,7 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
             };
             ProjectView {
                 #[cfg(target_os = "linux")]
-                linux_built: installed && dir.as_deref().is_some_and(|d| d.join("SegaRally2.exe").is_file()),
+                umu_available: state == State::Ready && linux::proton::umu().is_some(),
                 id: p.id.clone(),
                 name: config.name(&p.id).unwrap_or(&p.name).to_string(),
                 default_name: p.name.clone(),
@@ -327,8 +327,8 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                 // The launcher updates a project that keeps an update record itself,
                 // with or without an update script of its own
                 can_update: !cfg!(target_os = "linux") && installed && (p.scripts.update.is_some() || p.update_state.is_some()),
-                rebuild_pending: state == State::Ready && dir.as_deref().is_some_and(|d| update::rebuild_pending(p, d)),
-                can_rebuild: state == State::Ready && p.scripts.build.is_some(),
+                rebuild_pending: !cfg!(target_os = "linux") && state == State::Ready && dir.as_deref().is_some_and(|d| update::rebuild_pending(p, d)),
+                can_rebuild: state == State::Ready && if cfg!(target_os = "linux") { input.as_deref().is_some_and(Path::is_file) } else { p.scripts.build.is_some() },
                 is_clone: dir.as_ref().is_some_and(|d| d.join(".git").exists()),
                 hidden: config.hidden(&p.id),
                 running: (state == State::Ready || (cfg!(target_os = "linux") && installed)) && dir.as_deref().is_some_and(|d| project::is_running(p, d)),
@@ -680,6 +680,10 @@ fn set_install_root(hub: tauri::State<Hub>, path: PathBuf) -> Result<Snapshot, S
     }
     #[cfg(target_os = "linux")]
     let path = linux::writable_root(&path)?;
+    #[cfg(target_os = "linux")]
+    if !running(hub.clone()).is_empty() {
+        return Err("Close Nico SR2 before changing folders.".into());
+    }
     if hub.task.lock().unwrap().is_some() {
         return Err("A task is still running: wait for it to end first.".into());
     }
@@ -763,6 +767,9 @@ fn set_input(hub: tauri::State<Hub>, id: String, path: PathBuf) -> Result<Snapsh
     #[cfg(target_os = "linux")]
     {
         let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Choose a games folder first.")?;
+        if linux::running(&dir.join(linux::proton::EXE)) {
+            return Err("Close Nico SR2 before changing the ZIP.".into());
+        }
         linux::check_input(&id, &dir, &path)?;
     }
     if !path.is_file() {
@@ -975,6 +982,27 @@ fn art_response(dir: &Path, name: &str) -> tauri::http::Response<Vec<u8>> {
     .expect("a response with fixed headers")
 }
 
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn launch(app: AppHandle, hub: tauri::State<Hub>, id: String) -> Result<(), String> {
+    if id != linux::PILOT { return Err("Only Nico SR2 can run in this preview.".into()); }
+    let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Not installed.")?;
+    let task = hub.task.lock().unwrap();
+    if task.is_some() { return Err("Wait for the current task to finish.".into()); }
+    let session = linux::proton::launch(&id, &dir)?;
+    drop(task);
+    let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    std::thread::spawn(move || {
+        let result = session.wait();
+        if result.is_ok() {
+            let _ = change_config(&app.state::<Hub>(), |c| c.projects.entry(id).or_default().last_played = Some(started));
+        }
+        let _ = app.emit("proton-exit", result.err());
+    });
+    Ok(())
+}
+
+#[cfg(not(target_os = "linux"))]
 #[tauri::command]
 fn launch(hub: tauri::State<Hub>, id: String) -> Result<(), String> {
     let p = find_project(&hub, &id)?;
@@ -1493,7 +1521,7 @@ fn main() {
                 let hub = handle.state::<Hub>();
                 prune_art(&hub);
                 if cfg!(target_os = "linux") {
-                    return; // No build kit to move or clean in the catalogue preview.
+                    return; // Windows kit management does not own the Linux tools.
                 }
                 if hub.places.portable.is_none() {
                     move_kit(&hub, &hub.places.kit, &kit_root(&hub));
@@ -1524,7 +1552,7 @@ fn main() {
             announcements: Mutex::new(Vec::new()),
             task: Mutex::new(None),
         })
-        // The Linux preview stops after cross-compilation. No launch, update or removal.
+        // Linux enables SR2 via umu only. Updates and removal remain disabled.
         .invoke_handler(tauri::generate_handler![
             snapshot,
             refresh,
@@ -1554,7 +1582,6 @@ fn main() {
             prepare_art,
             set_project_art,
             discard_art,
-            #[cfg(not(target_os = "linux"))]
             launch,
             open_folder,
             system_info,

@@ -1,0 +1,287 @@
+//! Linux pilot. umu owns the Proton and runtime versions and waits for the game.
+use super::{prepared, running, MARKER, PILOT};
+use crate::{err, Result};
+use std::ffi::OsStr;
+use std::fs::{self, File, OpenOptions, TryLockError};
+use std::io::{Read, Seek, SeekFrom};
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+
+pub const EXE: &str = "SegaRally2.exe";
+const RUNTIME: &str = ".nico-proton";
+const LOG: &str = ".nico-proton/last-run.log";
+
+pub fn ready(dir: &Path) -> bool {
+    let exe = dir.join(EXE);
+    if exe.is_symlink()
+        || !exe.is_file()
+        || !["data/crom.bin", "data/drive_program.bin"]
+            .iter()
+            .all(|name| dir.join(name).is_file())
+    {
+        return false;
+    }
+    let Ok(mut file) = File::open(exe) else {
+        return false;
+    };
+    let mut dos = [0; 64];
+    let mut pe = [0; 6];
+    file.read_exact(&mut dos).is_ok()
+        && &dos[..2] == b"MZ"
+        && file
+            .seek(SeekFrom::Start(
+                u32::from_le_bytes(dos[60..64].try_into().unwrap()) as u64,
+            ))
+            .is_ok()
+        && file.read_exact(&mut pe).is_ok()
+        && &pe == b"PE\0\0\x64\x86"
+}
+
+fn find(paths: &OsStr, home: Option<&Path>, appdir: Option<&Path>) -> Option<PathBuf> {
+    std::env::split_paths(paths)
+        .chain(home.map(|p| p.join(".local/bin")))
+        .filter(|p| p.is_absolute() && !appdir.is_some_and(|base| p.starts_with(base)))
+        .map(|p| p.join("umu-run"))
+        .find(|p| {
+            p.metadata()
+                .is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+        })
+}
+
+pub fn umu() -> Option<PathBuf> {
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    let appdir = std::env::var_os("APPDIR").map(PathBuf::from);
+    find(
+        &std::env::var_os("PATH").unwrap_or_default(),
+        home.as_deref(),
+        appdir.as_deref(),
+    )
+}
+
+// The same marker serializes compiler and launcher startup across processes.
+// The build holds this guard until the executable has been replaced.
+pub(super) fn exclusive(dir: &Path) -> Result<File> {
+    let marker =
+        File::open(dir.join(MARKER)).map_err(err("Cannot open the Nico SR2 installation"))?;
+    marker.try_lock().map_err(err("Nico SR2 is busy"))?;
+    if running(&dir.join(EXE)) {
+        return Err("Close Nico SR2 first.".into());
+    }
+    Ok(marker)
+}
+
+// The parent's handle spans the entire wait. umu inherits the same locked file
+// on stdout/stderr, so a restarted launcher can also see an active session.
+pub(super) fn active(dir: &Path) -> bool {
+    File::open(dir.join(LOG)).is_ok_and(|f| matches!(f.try_lock(), Err(TryLockError::WouldBlock)))
+}
+
+pub struct Session {
+    child: Child,
+    _log: File,
+    path: PathBuf,
+}
+
+impl Session {
+    pub fn wait(mut self) -> Result<()> {
+        let status = self.child.wait().map_err(err("Cannot wait for umu-run"))?;
+        if status.success() {
+            Ok(())
+        } else {
+            Err(format!(
+                "umu-run ({status}). Check Proton and Vulkan. Log: {}",
+                self.path.display()
+            ))
+        }
+    }
+}
+
+pub fn launch(id: &str, dir: &Path) -> Result<Session> {
+    start(id, dir, umu())
+}
+
+fn start(id: &str, dir: &Path, runner: Option<PathBuf>) -> Result<Session> {
+    if id != PILOT
+        || !dir.ends_with(PILOT)
+        || !prepared(dir)
+        || dir.canonicalize().as_deref().ok() != Some(dir)
+    {
+        return Err("Choose the installed Nico SR2 folder.".into());
+    }
+    let _guard = exclusive(dir)?;
+    if !ready(dir) {
+        return Err("Build Nico SR2 before pressing Play.".into());
+    }
+    let runner =
+        runner.ok_or("Install umu-launcher (umu-run) in PATH or ~/.local/bin, then retry Play.")?;
+    let runtime = dir.join(RUNTIME);
+    let prefix = runtime.join("prefix");
+    let path = dir.join(LOG);
+    if runtime.is_symlink() || prefix.is_symlink() || path.is_symlink() {
+        return Err("The Nico SR2 Proton folder must not redirect to another location.".into());
+    }
+    fs::create_dir_all(&prefix).map_err(err("Cannot create the SR2 Proton prefix"))?;
+    let file = OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .mode(0o600)
+        .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+        .open(&path)
+        .map_err(err("Cannot open the Proton log"))?;
+    file.try_lock()
+        .map_err(err("Nico SR2 is already running"))?;
+    file.set_len(0)
+        .map_err(err("Cannot reset the Proton log"))?;
+    let mut cmd = Command::new(runner);
+    cmd.current_dir(dir)
+        .arg(dir.join(EXE))
+        .env("WINEPREFIX", &prefix)
+        .env("GAMEID", "umu-nico-sr2")
+        .env("PROTON_VERB", "waitforexitandrun")
+        .stdin(Stdio::null())
+        .stdout(
+            file.try_clone()
+                .map_err(err("Cannot redirect umu-run output"))?,
+        )
+        .stderr(
+            file.try_clone()
+                .map_err(err("Cannot redirect umu-run errors"))?,
+        );
+    // Do not load the AppImage's GTK/Python libraries in the system runner.
+    // Preserve display, audio, GPU settings and an explicit user PROTONPATH.
+    for key in [
+        "LD_LIBRARY_PATH",
+        "LD_PRELOAD",
+        "PYTHONHOME",
+        "PYTHONPATH",
+        "GSETTINGS_SCHEMA_DIR",
+        "GDK_PIXBUF_MODULE_FILE",
+        "GTK_PATH",
+        "APPDIR",
+        "APPIMAGE",
+        "UMU_NO_PROTON",
+        "STEAM_COMPAT_DATA_PATH",
+        "STEAM_COMPAT_INSTALL_PATH",
+        "STEAM_COMPAT_TOOL_PATHS",
+    ] {
+        cmd.env_remove(key);
+    }
+    if let (Some(base), Some(paths)) = (std::env::var_os("APPDIR"), std::env::var_os("PATH")) {
+        let paths = std::env::split_paths(&paths)
+            .filter(|p| p.is_absolute() && !p.starts_with(Path::new(&base)));
+        cmd.env(
+            "PATH",
+            std::env::join_paths(paths).map_err(err("Invalid PATH"))?,
+        );
+    }
+    let child = cmd.spawn().map_err(err("Cannot start umu-run"))?;
+    Ok(Session {
+        child,
+        _log: file,
+        path,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{linux, project::State};
+    use std::os::unix::fs::symlink;
+
+    fn fixture() -> (tempfile::TempDir, PathBuf, PathBuf) {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("Games & test").join(PILOT);
+        fs::create_dir_all(dir.join("data")).unwrap();
+        for name in [
+            MARKER,
+            "hub.toml",
+            "data/crom.bin",
+            "data/drive_program.bin",
+        ] {
+            fs::write(dir.join(name), "fixture").unwrap();
+        }
+        let mut bytes = [0u8; 70];
+        bytes[..2].copy_from_slice(b"MZ");
+        bytes[60] = 64;
+        bytes[64..].copy_from_slice(b"PE\0\0\x64\x86");
+        fs::write(dir.join(EXE), bytes).unwrap();
+        let bin = tmp.path().join(".local/bin");
+        fs::create_dir_all(&bin).unwrap();
+        (tmp, dir, bin.join("umu-run"))
+    }
+
+    #[test]
+    fn only_the_complete_pilot_can_play_even_without_the_original_zip() {
+        let (_tmp, dir, _) = fixture();
+        assert_eq!(linux::state(PILOT, Some(&dir), None), State::Ready);
+        assert!(start("other", &dir, None).is_err());
+        assert!(start(PILOT, &dir, None)
+            .err()
+            .unwrap()
+            .contains("umu-launcher"));
+        assert!(!dir.join(RUNTIME).exists());
+        fs::write(dir.join(EXE), b"invalid").unwrap();
+        assert!(!ready(&dir));
+        assert_eq!(linux::state(PILOT, Some(&dir), None), State::NeedsInput);
+    }
+
+    #[test]
+    fn discovers_executable_only_in_absolute_paths_outside_appimage() {
+        let (tmp, _, runner) = fixture();
+        let paths = runner.parent().unwrap().as_os_str();
+        fs::write(&runner, "").unwrap();
+        assert!(find(paths, None, None).is_none());
+        fs::set_permissions(&runner, fs::Permissions::from_mode(0o700)).unwrap();
+        assert_eq!(find(paths, None, None), Some(runner.clone()));
+        assert_eq!(
+            find(OsStr::new(".:relative"), Some(tmp.path()), None),
+            Some(runner.clone())
+        );
+        assert!(find(paths, None, Some(tmp.path())).is_none());
+    }
+
+    #[test]
+    fn isolated_launch_mutual_exclusion_and_exit_status() {
+        let (tmp, dir, runner) = fixture();
+        fs::write(
+            &runner,
+            r#"#!/bin/sh
+set -eu
+test "$#" = 1
+test "$1" = "$PWD/SegaRally2.exe"
+test "$WINEPREFIX" = "$PWD/.nico-proton/prefix"
+test "$GAMEID" = umu-nico-sr2
+test "$PROTON_VERB" = waitforexitandrun
+test -z "${APPDIR:-}" || exit 11
+echo "prefix ok"
+exit 17
+"#,
+        )
+        .unwrap();
+        fs::set_permissions(&runner, fs::Permissions::from_mode(0o700)).unwrap();
+        let launch = || start(PILOT, &dir, Some(runner.clone()));
+        let guard = exclusive(&dir).unwrap();
+        assert!(launch().is_err());
+        drop(guard);
+        let session = launch().unwrap();
+        assert!(running(&dir.join(EXE)));
+        assert!(launch().is_err());
+        assert!(exclusive(&dir).is_err());
+        assert!(session.wait().unwrap_err().contains("17"));
+        assert!(!running(&dir.join(EXE)));
+        assert!(fs::read_to_string(dir.join(LOG))
+            .unwrap()
+            .contains("prefix ok"));
+        fs::write(&runner, "#!/bin/sh\nexit 0\n").unwrap();
+        launch().unwrap().wait().unwrap();
+        assert!(!active(&dir));
+        let outside = tmp.path().join("untouched");
+        fs::write(&outside, "keep").unwrap();
+        fs::remove_file(dir.join(LOG)).unwrap();
+        symlink(&outside, dir.join(LOG)).unwrap();
+        assert!(launch().is_err());
+        assert_eq!(fs::read_to_string(outside).unwrap(), "keep");
+    }
+}

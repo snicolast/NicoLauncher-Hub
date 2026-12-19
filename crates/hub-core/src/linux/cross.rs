@@ -7,7 +7,7 @@ const KIT: &str = include_str!("../../../../kit-linux.json");
 const DRIVER: &str = include_str!("cross.py");
 const PYTHON: &str = "python/bin/python3";
 const GENERATED: &str = "build/linux/source/build/gen";
-const EXE: &str = "SegaRally2.exe";
+use super::proton::EXE;
 
 struct Job<'a> {
     cancel: &'a Cancel,
@@ -126,6 +126,7 @@ pub fn build_sr2(
     {
         return Err("Choose the original Nico SR2 folder.".into());
     }
+    let _guard = super::proton::exclusive(dir)?;
     let mut job = Job { cancel, log };
     let kit = job.kit(root)?;
     (job.log)("Extracting the ROM");
@@ -153,7 +154,7 @@ pub fn build_sr2(
         return Err("Cancelled.".into());
     }
     fs::rename(exe, dir.join(EXE)).map_err(err("Cannot place SegaRally2.exe"))?;
-    (job.log)("SegaRally2.exe built. Proton is not enabled yet.");
+    (job.log)("SegaRally2.exe built. Use Play to start with umu-run.");
     Ok(())
 }
 

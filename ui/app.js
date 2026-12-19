@@ -62,15 +62,18 @@ const STR = {
     nav_library: 'Library', nav_settings: 'Settings', nav_credits: 'Credits',
     by_author: 'by', refresh: 'Refresh', lib_sub: '{n} projects · {ready} ready to play',
     linux_preview: 'Linux preview',
-    linux_help: 'Choose a folder, download Nico SR2 and select your ZIP to build the Windows executable on Linux. Play is not available yet.',
+    linux_help: 'Choose a folder, download Nico SR2 and select your ZIP. Build runs locally. Play uses Proton through umu-run.',
     linux_zip: 'Select your own {file}. Only the path is saved. You can come back later without downloading the source again.',
     linux_selected: 'ZIP selected',
     linux_link: 'Add source folder shortcut to desktop',
     linux_download: 'Download source',
     linux_task: 'Downloading {name} source',
-    linux_ready: 'ZIP selected. Build downloads the tools (about 209 MiB) and game dependencies, then extracts your ZIP locally. Play is not available yet.',
-    linux_built: 'SegaRally2.exe is in the game folder. Play with Proton is not available yet.',
-    linux_done: 'Executable built',
+    linux_ready: 'ZIP selected. Build downloads the tools (about 209 MiB) and game dependencies, then extracts your ZIP locally.',
+    linux_built: 'Play uses umu-run. The first launch may download Proton and the Steam runtime. This can take several minutes.',
+    linux_missing: 'Install umu-launcher so umu-run is available in PATH or ~/.local/bin. Then press Play again.',
+    linux_starting: 'Starting Nico SR2 with Proton. First launch can take several minutes.',
+    linux_failed: 'Nico SR2 could not run with Proton. Check the log in the game folder.',
+    linux_rebuild: 'ZIP selected. Choose Rebuild game in settings to use it.',
     first_run_title: 'Welcome', about: 'About', screenshots: 'Screenshots', language_help: 'The language of the launcher.',
     credits_projects: 'Projects and credits', show_log: 'Show log', hide_log: 'Hide log',
     first_run: 'Choose the folder where projects will be installed. Each one gets a folder of its own inside it.',
@@ -389,15 +392,18 @@ const STR = {
     nav_library: 'Biblioteca', nav_settings: 'Ajustes', nav_credits: 'Créditos',
     by_author: 'por', refresh: 'Actualizar lista', lib_sub: '{n} proyectos · {ready} listos para jugar',
     linux_preview: 'Vista previa de Linux',
-    linux_help: 'Elige una carpeta, descarga el código de Nico SR2 y selecciona tu ZIP para compilar el ejecutable de Windows desde Linux. Aún no se puede jugar.',
+    linux_help: 'Elige una carpeta, descarga Nico SR2 y selecciona tu ZIP. El juego se compila en tu equipo y se abre con Proton mediante umu-run.',
     linux_zip: 'Selecciona tu propio {file}. Solo se guarda la ruta. Puedes volver más tarde sin descargar el código de nuevo.',
     linux_selected: 'ZIP seleccionado',
     linux_link: 'Crear acceso a la carpeta del código en el escritorio',
     linux_download: 'Descargar código',
     linux_task: 'Descargando el código de {name}',
-    linux_ready: 'ZIP seleccionado. Al compilar se descargan las herramientas (unos 209 MiB) y las dependencias del juego. Tu ZIP se extrae en local. Aún no se puede jugar.',
-    linux_built: 'SegaRally2.exe está en la carpeta del juego. Aún no se puede jugar con Proton.',
-    linux_done: 'Ejecutable generado',
+    linux_ready: 'ZIP seleccionado. Al compilar se descargan las herramientas (unos 209 MiB) y las dependencias del juego. Tu ZIP se extrae en local.',
+    linux_built: 'Jugar usa umu-run. El primer arranque puede descargar Proton y el entorno de Steam y tardar varios minutos.',
+    linux_missing: 'Instala umu-launcher para que umu-run esté en el PATH o en ~/.local/bin. Después vuelve a pulsar Jugar.',
+    linux_starting: 'Iniciando Nico SR2 con Proton. La primera vez puede tardar varios minutos.',
+    linux_failed: 'No se ha podido ejecutar Nico SR2 con Proton. Consulta el registro en la carpeta del juego.',
+    linux_rebuild: 'ZIP seleccionado. Para usarlo, elige Recompilar el juego en los ajustes.',
     first_run_title: 'Bienvenido', about: 'Acerca de', screenshots: 'Capturas', language_help: 'El idioma del launcher.',
     credits_projects: 'Proyectos y créditos', show_log: 'Ver log', hide_log: 'Ocultar log',
     first_run: 'Elige la carpeta donde se instalarán los proyectos. Cada uno tendrá su propia carpeta dentro.',
@@ -1547,7 +1553,7 @@ async function chooseInput(p, thenBuild, fresh, again) {
   if (!path) { if (fresh) await abandon(p); return; }
   const s = await update('set_input', { id: p.id, path });
   if (snap.linux_preview) {
-    if (s) toast(t('linux_selected'), true);
+    if (s) toast(t(p.state === 'ready' ? 'linux_rebuild' : 'linux_selected'), true);
     return;
   }
   if (s && thenBuild) {
@@ -1563,9 +1569,9 @@ async function chooseExisting(p) {
 }
 
 function primaryButton(p, large) {
-  if (snap.linux_preview && (p.id !== 'segarally2' || !['not_installed', 'needs_input', 'needs_build'].includes(p.state))) {
+  if (snap.linux_preview && p.id !== 'segarally2') {
     return el('button', { class: 'btn' + (large ? ' lg' : ''), disabled: true, title: t('linux_help') },
-      t(p.state === 'needs_build' ? 'linux_selected' : 'do_install'));
+      t('do_install'));
   }
   const busy = !!snap.busy;
   const make = (ic, label, fn, cls = 'primary') =>
@@ -1573,7 +1579,7 @@ function primaryButton(p, large) {
   switch (p.state) {
     case 'not_installed': return make('download', t(snap.linux_preview ? 'linux_download' : 'do_install'), () => startTask(p, 'setup'));
     case 'needs_input': return make('file', t('do_choose', { file: p.input_label }), () => chooseInput(p, true));
-    case 'needs_build': return make('hammer', t(p.linux_built ? 'm_rebuild' : 'do_build'), () => startTask(p, snap.linux_preview ? 'build' : 'setup'));
+    case 'needs_build': return make('hammer', t('do_build'), () => startTask(p, snap.linux_preview ? 'build' : 'setup'));
     default:
       // Already open: a second copy would only fight the first for the
       // settings and saves
@@ -1583,7 +1589,19 @@ function primaryButton(p, large) {
         b.title = t('playing_hint', { name: p.name });
         return b;
       }
-      return make('play', t('do_play'), async () => { if ((await call('launch', { id: p.id })) !== undefined) update('snapshot'); }, 'play');
+      return make('play', t('do_play'), async () => {
+        if (snap.linux_preview && !p.umu_available) {
+          const current = await update('snapshot');
+          if (!current?.projects.find((x) => x.id === p.id)?.umu_available) {
+            toast(t('linux_missing'));
+            return;
+          }
+        }
+        if ((await call('launch', { id: p.id })) !== undefined) {
+          if (snap.linux_preview) toast(t('linux_starting'), true);
+          update('snapshot');
+        }
+      }, 'play');
   }
 }
 
@@ -1596,7 +1614,7 @@ const updateChip = (p) => (p.new_entries.length ? el('span', { class: 'chip new'
 function stateLine(p) {
   const working = snap.busy === p.id;
   if (!working && p.running) return [el('span', { class: 'dot playing' }), t('st_playing')];
-  return [el('span', { class: 'dot ' + (working ? 'busy' : p.state) }), working ? t('st_busy') : t(p.linux_built ? 'linux_done' : 'st_' + p.state)];
+  return [el('span', { class: 'dot ' + (working ? 'busy' : p.state) }), working ? t('st_busy') : t('st_' + p.state)];
 }
 
 // The installed version: the number of the newest news entry the installed
@@ -2799,7 +2817,7 @@ function renderProject() {
   const pilot = snap.linux_preview && p.id === 'segarally2';
   $('p-note').hidden = !p.rebuild_pending && !pilot;
   if (pilot) {
-    const hint = p.state === 'not_installed' ? 'linux_help' : p.state === 'needs_input' ? 'linux_zip' : p.linux_built ? 'linux_built' : 'linux_ready';
+    const hint = p.state === 'not_installed' ? 'linux_help' : p.state === 'needs_input' ? 'linux_zip' : p.state !== 'ready' ? 'linux_ready' : p.umu_available ? 'linux_built' : 'linux_missing';
     $('p-note').replaceChildren(icon('info'), t(hint, { file: p.input_label }));
   } else {
     $('p-note').replaceChildren(...(p.rebuild_pending ? [icon('up'), t('unfinished_note', { name: p.name })] : []));
@@ -3041,7 +3059,7 @@ const manageButton = el('button', { class: 'btn lg icon-only manage', 'aria-hasp
 let manageMenu = null;   // the open menu, with .project = the id it is for
 
 function manageItems(p) {
-  const busy = !!snap.busy;
+  const busy = !!snap.busy || (snap.linux_preview && p.running);
   const installed = p.state !== 'not_installed';
   const file = p.input ? p.input.split(/[\\/]/).pop() : p.input_label;
   const groups = [[], [], [], []];
@@ -4517,6 +4535,11 @@ window.addEventListener('focus', () => {
   else if (snap && !working()) update('snapshot');
 });
 
+T.event.listen('proton-exit', async ({ payload }) => {
+  await update('snapshot');
+  if (payload) toast(t('linux_failed') + ' ' + payload);
+});
+
 T.event.listen('task', async ({ payload }) => {
   if (!task || task.project !== payload.project || task.done) {
     // A task this window did not start itself (after a reload)
@@ -4550,7 +4573,10 @@ T.event.listen('task', async ({ payload }) => {
     else if (payload.ok && finished.own && finished.action === 'update' && p && (p.news.some((e) => e.number > finished.fromVersion) || finished.wasPending)) toast(t('updated_toast', { name: p.name }), true);
     // Cancelled while it was still downloading: the same clean way out
     // The game can be played for the first time: say so, and offer a shortcut
-    else if (payload.ok && finished.own && !finished.wasReady && p && p.state === 'ready') celebrate(p);
+    else if (payload.ok && finished.own && !finished.wasReady && p && p.state === 'ready') {
+      if (snap.linux_preview) toast(t(p.umu_available ? 'linux_built' : 'linux_missing'), p.umu_available);
+      else celebrate(p);
+    }
     else if (!snap.linux_preview && !payload.ok && finished.own && finished.fresh && finished.cancelled && p && p.state !== 'not_installed' && p.state !== 'ready') abandon(p);
     // "Update all": the next game
     if (finished.own && finished.action === 'update' && updAll) nextInQueue(finished);

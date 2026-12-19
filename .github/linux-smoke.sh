@@ -6,12 +6,12 @@ mode="${2:-library}"
 export GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
 profile="$XDG_CONFIG_HOME/NicoLauncher-linux-preview"
 mkdir -p smoke
-if [[ "$mode" == pilot || "$mode" == restart ]]; then
+if [[ "$mode" == pilot || "$mode" == restart || "$mode" == play ]]; then
   # The actual desktop shortcut in the GTK sidebar provides a stable way
   # to pick an existing directory, even with a path containing spaces.
   export HOME="$XDG_CONFIG_HOME/Nico Games"
   mkdir -p "$HOME"
-  openbox --sm-disable >"smoke/wm-$mode.log" 2>&1 &
+  if [[ "$mode" != play ]]; then openbox --sm-disable >"smoke/wm-$mode.log" 2>&1 & fi
   sleep 1
 fi
 if [[ "${2:-}" == first ]]; then
@@ -33,7 +33,7 @@ if [[ "${2:-}" == first ]]; then
 fi
 
 mkdir -p "$profile"
-if [[ "$mode" != restart ]]; then
+if [[ "$mode" != restart && "$mode" != play ]]; then
   # Synthetic returning user. No games, credentials or installer paths.
   version=$(jq -r .version src-tauri/tauri.conf.json)
   mkdir -p "$profile/art"
@@ -75,6 +75,13 @@ capture() {
     tesseract stdin stdout --psm 11 tsv > "smoke/$1.tsv"
   awk -F '\t' '$1==5 {print $12}' "smoke/$1.tsv" | paste -sd' ' - | tee "smoke/$1.txt"
 }
+if [[ "$mode" == play ]]; then
+  open_pilot
+  capture proton
+  grep -Eiq 'umu-run|first launch|Steam runtime|Proton' smoke/proton.txt
+  test ! -e "$HOME/segarally2/.nico-proton"
+  exit 0
+fi
 if [[ "$mode" == restart ]]; then
   open_pilot
   capture restart
@@ -89,6 +96,22 @@ if [[ "$mode" == restart ]]; then
       and .pinned == ["segarally2"]
       and .projects.segarally2.cover.file == "segarally2-cover-1-0.png"' "$profile/config.json"
   cmp src-tauri/icons/128x128.png "$profile/art/segarally2-cover-1-0.png"
+  # A minimal header in this temporary profile lets the real AppImage show
+  # Play without packaging a game or starting a Proton download.
+  xdotool windowactivate --sync "$window" key alt+F4
+  sleep 2
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" || true
+  trap - EXIT
+  mkdir -p "$HOME/segarally2/data" "$HOME/.local/bin"
+  touch "$HOME/segarally2/data/"{crom,drive_program}.bin
+  printf '#!/bin/sh\nexit 17\n' > "$HOME/.local/bin/umu-run"
+  chmod +x "$HOME/.local/bin/umu-run"
+  python3 - "$HOME/segarally2/SegaRally2.exe" <<'PY'
+import pathlib, sys
+pathlib.Path(sys.argv[1]).write_bytes(b"MZ" + bytes(58) + (64).to_bytes(4,"little") + b"PE\0\0\x64\x86")
+PY
+  bash "$0" "$1" play "$XDG_CONFIG_HOME"
   exit 0
 fi
 import -window root smoke/library.png
