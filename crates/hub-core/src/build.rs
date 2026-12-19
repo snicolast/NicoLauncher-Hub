@@ -162,7 +162,7 @@ pub fn sha256_of(path: &Path) -> Result<String> {
     Ok(hasher.finalize().iter().map(|b| format!("{b:02x}")).collect())
 }
 
-#[cfg(test)]
+#[cfg(any(test, target_os = "linux"))]
 pub(crate) fn sha256_of_bytes(bytes: &[u8]) -> String {
     Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
