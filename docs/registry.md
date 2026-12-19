@@ -9,7 +9,10 @@ optional; launchers older than 0.4.0 skip them.
 
 The top-level `hardware` list is the machines games first ran on. Home has a
 tile for each, in this order, which opens a window with the machine's facts
-(`years`, `cpu`, `graphics`, `blurb`) and its games. The sidebar groups the
+(`years`, `cpu`, `graphics`, `blurb`) and its games. The tile shows the
+machine's name, how many games it has and a monogram in outline: `short` if
+it has one (up to 3 characters), otherwise made from the name ("Sega Model 3"
+is M3, "PC" is PC, other names give their initials). The sidebar groups the
 games the same way. With no machines named at all, Home lists the games.
 
 ```json
@@ -17,6 +20,7 @@ games the same way. With no machines named at all, Home lists the games.
   {
     "id": "model3",
     "name": "Sega Model 3",
+    "short": "M3",
     "years": "1996–1999",
     "cpu": "PowerPC 603e",
     "graphics": "Real3D Pro-1000",
