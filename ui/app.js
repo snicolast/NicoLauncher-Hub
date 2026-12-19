@@ -294,7 +294,7 @@ const STR = {
     mission_over: 'Nico · Game preservation project', mission_title: 'Classic 3D games,\nkept alive.',
     mission_sub: "Arcade and PC 3D classics: the original code, recompiled into native programs and rebuilt for today's screens and controllers. You bring your own copy; the launcher builds the game on your PC.",
     stat_titles: 'titles in the collection', stat_playable: 'playable today', stat_boards: 'hardware platforms', stat_bytes: 'of game data shipped', stat_bytes_n: '0 bytes',
-    home_collection: 'The collection', home_collection_sub: 'Grouped by the machine each game first ran on. Pick one to see its games.', hw_count: '{n} games', hw_count1: '1 game', hw_original: 'Original hardware', social_on: 'on YouTube', social_channel: 'Visit channel', social_latest: 'Latest video',
+    home_collection: 'The collection', home_collection_sub: 'Grouped by the machine each game first ran on. Pick one to see its games.', hw_count: '{n} games', hw_count1: '1 game', hw_original: 'Original hardware', social_on: 'on YouTube', social_channel: 'Visit channel', social_latest: 'Latest video', social_featured: 'Featured video',
     stage_radar: 'On the radar', stage_research: 'Research', stage_recompiling: 'Recompiling', stage_preview: 'Preview', stage_playable: 'Playable', stage_polished: 'Polished',
     hw_years: 'Years', hw_cpu: 'CPU', hw_graphics: 'Graphics',
         rm_sub: 'The games on their way from the original hardware to your PC. Once one plays well, it moves to the Library. Follow one to hear when it moves.',
@@ -623,7 +623,7 @@ const STR = {
     mission_over: 'Nico · Proyecto de preservación de juegos', mission_title: 'Clásicos 3D,\nvivos.',
     mission_sub: 'Clásicos 3D de arcade y de PC: el código original, recompilado a programas nativos y rehecho para las pantallas y mandos de hoy. Tú pones tu copia; el launcher compila el juego en tu PC.',
     stat_titles: 'títulos en la colección', stat_playable: 'jugables hoy', stat_boards: 'plataformas de hardware', stat_bytes: 'de datos del juego enviados', stat_bytes_n: '0 bytes',
-    home_collection: 'La colección', home_collection_sub: 'Agrupados por la máquina en la que salió cada juego. Elige una para ver sus juegos.', hw_count: '{n} juegos', hw_count1: '1 juego', hw_original: 'Hardware original', social_on: 'en YouTube', social_channel: 'Ver el canal', social_latest: 'Último vídeo',
+    home_collection: 'La colección', home_collection_sub: 'Agrupados por la máquina en la que salió cada juego. Elige una para ver sus juegos.', hw_count: '{n} juegos', hw_count1: '1 juego', hw_original: 'Hardware original', social_on: 'en YouTube', social_channel: 'Ver el canal', social_latest: 'Último vídeo', social_featured: 'Vídeo destacado',
     stage_radar: 'En el radar', stage_research: 'Investigación', stage_recompiling: 'Recompilando', stage_preview: 'Preview', stage_playable: 'Jugable', stage_polished: 'Pulido',
     hw_years: 'Años', hw_cpu: 'CPU', hw_graphics: 'Gráficos',
         rm_sub: 'Los juegos en camino del hardware original a tu PC. Cuando uno ya se juega bien, pasa a la Biblioteca. Sigue uno para enterarte cuando avance.',
@@ -1936,6 +1936,37 @@ function gameIcon(p) {
   return el('span', { class: 'game-icon', style: iconClear(p) ? '' : 'background-image:' + gradient(p) }, iconPicture(p));
 }
 
+// A fresh Linux profile can have no cached video while the channel feed
+// is unavailable. Keep this pick out of the cache so a refresh always wins.
+const featuredSR2 = {
+  id: '40t6ClPYXCk',
+  title: 'Sega Rally 2 now has 2-player split screen (and 59 updates since launch)',
+  date: '2026-12-16',
+  url: 'https://www.youtube.com/watch?v=40t6ClPYXCk',
+  thumbnails: ['maxresdefault', 'hq720', 'mqdefault'].map(size => `https://i.ytimg.com/vi/40t6ClPYXCk/${size}.jpg`),
+};
+
+function renderHomeVideo() {
+  const card = $('home-video');
+  const video = snap.latest_video || (snap.linux_preview ? featuredSR2 : null);
+  card.hidden = !video;
+  if (!video) { card.onclick = null; return; }
+  const featured = video === featuredSR2;
+  const key = JSON.stringify([video.url, video.title, video.date, featured, lang]);
+  card.onclick = () => watchVideo(video);
+  if (card.dataset.video === key) return;
+  card.dataset.video = key;
+  card.title = t('home_video_play');
+  card.replaceChildren(
+    el('span', { class: 'video-art' }, videoPicture(video),
+      featured ? el('span', { class: 'video-featured' }, t('social_featured')) : null,
+      el('span', { class: 'video-play' }, icon('play'))),
+    el('span', { class: 'video-text' },
+      featured ? null : el('span', { class: 'video-over' }, t('social_latest')),
+      el('strong', { title: video.title }, video.title),
+      el('span', { class: 'small' }, [video.date && dayLabel(video.date), 'YouTube'].filter(Boolean).join(' · '))));
+}
+
 function renderHome() {
   const games = listed();
   $('engine-story').replaceChildren(engineLogo(), el('span', {}, el('b', {}, 'Nico Engine'),
@@ -1952,19 +1983,7 @@ function renderHome() {
   }
   $('xmas-greet').hidden = !decorated();
 
-  // The author's newest video: rebuilt only when it is another one. Its title
-  // goes under the picture, where any thumbnail leaves it readable. Without
-  // one (no connection) the card keeps only the link to the channel
-  const video = snap.latest_video;
-  $('home-video').hidden = !video;
-  $('home-video').title = t('home_video_play');
-  if (video && $('home-video').dataset.url !== video.url) {
-    $('home-video').dataset.url = video.url;
-    $('home-video').replaceChildren(
-      el('span', { class: 'video-art' }, videoPicture(video), el('span', { class: 'video-play' }, icon('play'))),
-      el('span', { class: 'video-text' }, el('span', { class: 'video-over' }, t('social_latest')), el('strong', { title: video.title }, video.title),
-        el('span', { class: 'small' }, [video.date && dayLabel(video.date), 'YouTube'].filter(Boolean).join(' · '))));
-  }
+  renderHomeVideo();
 
   // The collection: a tile for each machine, its games in a window of their own
   // (Without any machine named in the registry: the games themselves)
@@ -4369,7 +4388,6 @@ let selfUpdate = null;
 $('tb-updates').addEventListener('click', (e) => { e.stopPropagation(); openUpdates(); });
 $('announce').addEventListener('click', () => openAnnouncements());
 $('nav-refresh').addEventListener('click', () => refresh());
-$('home-video').addEventListener('click', () => { if (snap && snap.latest_video) watchVideo(snap.latest_video); });
 $('home-more').addEventListener('click', () => {
   const next = homeDays;
   homeDays += HOME_DAYS_MORE;

@@ -43,6 +43,13 @@ if [[ "$mode" != restart && "$mode" != play ]]; then
     seen_announcements:[.. | objects | .id? // empty]}' announcements.json > "$profile/config.json"
 fi
 
+# Reproduce a missing YouTube feed on a profile without a cached video.
+# Simulate an unreachable network for the final process only.
+if [[ "$mode" == play ]]; then
+  jq '.latest_video = null' "$profile/cache.json" > "$profile/offline.json"
+  mv "$profile/offline.json" "$profile/cache.json"
+  export ALL_PROXY=http://127.0.0.1:1
+fi
 "$1" --appimage-extract-and-run > "smoke/$mode.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; cat "smoke/$mode.log"' EXIT
@@ -76,6 +83,9 @@ capture() {
   awk -F '\t' '$1==5 {print $12}' "smoke/$1.tsv" | paste -sd' ' - | tee "smoke/$1.txt"
 }
 if [[ "$mode" == play ]]; then
+  capture featured
+  grep -Eiq 'Featured video|2.player|split screen|59 updates' smoke/featured.txt
+  jq -e '.latest_video == null' "$profile/cache.json"
   open_pilot
   capture proton
   grep -Eiq 'umu-run|first launch|Steam runtime|Proton' smoke/proton.txt
