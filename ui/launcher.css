@@ -426,9 +426,29 @@ summary:hover { color: white; }
 .panel-back { position: absolute; z-index: 2; top: 16px; right: var(--pad); color: #d1def1; }
 
 /* Feedback uses the same form for the composer and contextual reports. */
-#view-feedback .page-head { align-items: center; }
+/* Feedback fits the window: the title, Back and the GitHub link on one
+   line, the tabs, then the form; a column that is longer scrolls in itself */
+#view-feedback { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); column-gap: 34px; overflow: hidden; padding-block: 14px 0; padding-right: calc(var(--pad) + 92px); }
+#view-feedback .page-head { display: contents; }
+#view-feedback .page-head h1 { font-size: 40px; }
 #view-feedback .page-head p { display: none; }
-#view-feedback .page-head button { margin-top: 17px; }
+#view-feedback .page-head > div { grid-column: 1; grid-row: 1; align-self: center; }
+#view-feedback #fb-open-list { grid-column: 3; grid-row: 1; align-self: center; margin: 0; }
+#view-feedback .panel-back { top: 26px; }
+#view-feedback .mail-tabs { grid-column: 2; grid-row: 1; align-self: end; margin: 0; border: 0; }
+#view-feedback > :not(.page-head, .mail-tabs, .panel-back) { grid-column: 1 / -1; margin-right: -92px; }
+#view-feedback .fb-outbox { grid-row: 2; margin-top: 12px; }
+#view-feedback :is(#compose, #fb-sent) { grid-row: 3; min-height: 0; border-top: var(--rule); padding-top: 18px; }
+#view-feedback #compose[hidden] { display: none; }
+#view-feedback :is(#fb-side, #inline-form, #fb-sent) { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #44516b transparent; overscroll-behavior: contain; padding-bottom: 16px; }
+#view-feedback #fb-sent[hidden] { display: none; }
+#view-feedback .more { mask-image: linear-gradient(#000 calc(100% - 46px), transparent); }
+#fb-side .fb-info { margin-top: 16px; padding: 14px 0 0; }
+#fb-side .fb-bottom { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+#fb-side .fb-bottom .panel { padding: 14px 16px; }
+#fb-side .fb-bottom .panel:first-child > h2 { display: none; }
+#fb-side .fb-bottom .panel > h2 { font-size: 18px; }
+#fb-sent .fb-info { margin-top: 18px; padding: 14px 0 0; }
 .mail-tabs { border-bottom: var(--rule); margin-bottom: 26px; }
 .mail-tabs button { padding: 13px 0; border-bottom: 2px solid transparent; }
 .mail-tabs button[aria-pressed=true] { border-color: var(--accent); }
@@ -487,6 +507,14 @@ summary:hover { color: white; }
 #compose .fb-to-bug { font-size: 12px; }
 #compose .fb-go-note { margin-block: 9px; }
 #compose .modal-actions { margin-top: 8px; }
+/* The form in less height: a shorter box to write in, and the last note
+   beside Send */
+#compose .fb-box.inline { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; align-items: center; }
+#compose .fb-box.inline > * { grid-column: 1 / -1; }
+#compose .fb-box.inline > .fb-go-note { grid-column: 1; margin: 8px 0 0; }
+#compose .fb-box.inline > .modal-actions { grid-column: 2; margin-top: 8px; }
+#compose .fb-box.inline > p.dim:not(.fb-go-note) { margin: 2px 0 4px; }
+#compose .field textarea { min-height: 84px; height: 96px; }
 #compose .inline .fb-box-head { margin-bottom: 8px; }
 @media(max-height: 700px) {
   .side-game { min-height: 34px; }

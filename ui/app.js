@@ -2834,14 +2834,15 @@ function placeOverview() {
 }
 // A column or panel with more below fades out at its foot, until scrolled
 // to the end
-function markProjectMore() {
-  for (const n of document.querySelectorAll('#view-project .body.one, #view-project .body > div')) {
-    n.classList.toggle('more', n.scrollTop + n.clientHeight < n.scrollHeight - 4);
-  }
+function markProjectMore() { markMore('#view-project .body.one, #view-project .body > div'); }
+function markMore(selector) {
+  for (const n of document.querySelectorAll(selector)) n.classList.toggle('more', n.scrollTop + n.clientHeight < n.scrollHeight - 4);
 }
-$('view-project').addEventListener('scroll', markProjectMore, true);
-$('view-project').addEventListener('toggle', markProjectMore, true);
-addEventListener('resize', markProjectMore);
+const markFeedbackMore = () => markMore('#fb-side, #inline-form, #fb-sent');
+for (const [id, fn] of [['view-project', markProjectMore], ['view-feedback', markFeedbackMore]]) {
+  for (const type of ['scroll', 'toggle', 'input']) $(id).addEventListener(type, fn, true);
+  addEventListener('resize', fn);
+}
 
 // The Details rows on space: what the game takes now, or what it will take
 // and what the drive has free
@@ -3369,6 +3370,11 @@ function renderFeedback() {
     el('dt', {}, t('fb_gpu')), el('dd', {}, sysInfo ? sysInfo.gpu : '...'));
   for (const p of snap.projects) sys.append(el('dt', {}, shortName(p)), el('dd', { class: p.state === 'not_installed' ? 'dim' : '' }, versionLine(p)));
   renderSent();
+  // What goes with a message: under the three ways to write, or under the
+  // messages, so the page fits the window
+  const info = $('fb-info'), home = inboxOpen ? $('fb-sent') : $('fb-side');
+  if (info.parentNode !== home) home.append(info);
+  requestAnimationFrame(markFeedbackMore);
 }
 
 function field(label, control) {
