@@ -102,14 +102,21 @@ pub fn launch(id: &str, dir: &Path) -> Result<Session> {
 }
 
 // Tauri's GStreamer hook points at helpers linked against the AppImage's
-// GLib. Proton needs its own scanner once we drop LD_LIBRARY_PATH.
+// GLib. Drop both spellings: even an empty GST_PLUGIN_SYSTEM_PATH disables
+// host plug-in discovery when GST_PLUGIN_SYSTEM_PATH_1_0 is absent.
 fn isolate_gstreamer(cmd: &mut Command, appdir: Option<&OsStr>) {
     if appdir.is_some_and(|dir| !dir.is_empty()) {
         for key in [
+            "GST_PLUGIN_SCANNER",
             "GST_PLUGIN_SCANNER_1_0",
+            "GST_PLUGIN_PATH",
             "GST_PLUGIN_PATH_1_0",
+            "GST_PLUGIN_SYSTEM_PATH",
             "GST_PLUGIN_SYSTEM_PATH_1_0",
+            "GST_PTP_HELPER",
             "GST_PTP_HELPER_1_0",
+            "GST_REGISTRY",
+            "GST_REGISTRY_1_0",
             "GST_REGISTRY_REUSE_PLUGIN_SCANNER",
         ] {
             cmd.env_remove(key);
@@ -264,10 +271,16 @@ mod tests {
     fn gstreamer_settings_are_isolated_only_for_the_appimage() {
         let mut cmd = Command::new("umu-run");
         let vars = [
+            "GST_PLUGIN_SCANNER",
             "GST_PLUGIN_SCANNER_1_0",
+            "GST_PLUGIN_PATH",
             "GST_PLUGIN_PATH_1_0",
+            "GST_PLUGIN_SYSTEM_PATH",
             "GST_PLUGIN_SYSTEM_PATH_1_0",
+            "GST_PTP_HELPER",
             "GST_PTP_HELPER_1_0",
+            "GST_REGISTRY",
+            "GST_REGISTRY_1_0",
             "GST_REGISTRY_REUSE_PLUGIN_SCANNER",
         ];
         for key in vars {

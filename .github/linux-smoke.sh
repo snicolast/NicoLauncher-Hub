@@ -48,6 +48,10 @@ fi
 if [[ "$mode" == play ]]; then
   jq '.latest_video = null' "$profile/cache.json" > "$profile/offline.json"
   mv "$profile/offline.json" "$profile/cache.json"
+  # Compare the same audio pipeline outside and inside the AppImage.
+  GST_REGISTRY="$HOME/host-registry.bin" /usr/bin/gst-launch-1.0 -q \
+    audiotestsrc num-buffers=12 ! audioconvert ! audioresample ! fakesink
+  echo "GStreamer host OK"
   export PATH="$HOME/.local/bin:$PATH"
   export ALL_PROXY=http://127.0.0.1:1
 fi
@@ -154,10 +158,13 @@ set -eu
 test "$1" = "$PWD/SegaRally2.exe"
 test "$WINEPREFIX" = "$PWD/.nico-proton/prefix"
 for key in GST_PLUGIN_SCANNER_1_0 GST_PTP_HELPER_1_0 GST_PLUGIN_PATH_1_0 \
-           GST_PLUGIN_SYSTEM_PATH_1_0 GST_REGISTRY_REUSE_PLUGIN_SCANNER; do
+           GST_PLUGIN_SYSTEM_PATH_1_0 GST_REGISTRY_REUSE_PLUGIN_SCANNER \
+           GST_PLUGIN_SCANNER GST_PTP_HELPER GST_PLUGIN_PATH GST_PLUGIN_SYSTEM_PATH \
+           GST_REGISTRY GST_REGISTRY_1_0; do
   if [[ -v $key ]]; then echo "Inherited $key"; exit 1; fi
 done
 export GST_REGISTRY="$PWD/.nico-proton/test-registry.bin"
+export GST_DEBUG=2 GST_DEBUG_NO_COLOR=1
 /usr/bin/gst-launch-1.0 -q audiotestsrc num-buffers=12 ! audioconvert ! audioresample ! fakesink
 echo "GStreamer child OK"
 SH
