@@ -78,8 +78,12 @@ capture() {
 if [[ "$mode" == restart ]]; then
   open_pilot
   capture restart
-  grep -Eiq 'ZIP selected|Ready to build' smoke/restart.txt
-  grep -Eiq '(^| )Build( |$)' smoke/restart.txt
+  # The status sits on the game's artwork and is unreliable to OCR. This
+  # build-specific note is only shown after the user has selected a ZIP.
+  grep -Eiq 'Build downloads the tools|extracts your ZIP locally' smoke/restart.txt
+  sha256sum -c "$XDG_CONFIG_HOME/fixture.sha256"
+  test ! -e "$HOME/segarally2/SegaRally2.exe"
+  test ! -e "$HOME/segarally2/build"
   jq -e --arg path "$HOME/fixture.zip" '
       .projects.segarally2.input == $path and .language == "en"
       and .pinned == ["segarally2"]
