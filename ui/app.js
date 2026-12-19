@@ -2585,9 +2585,13 @@ let projectTab = 'overview';
 function setProjectTab(tab) {
   projectTab = tab;
   renderProject();
-  const tabs = $('p-tabs').parentElement;
-  // The tabs stay in sight: the page scrolls up to them, not past them
-  if (tabs.offsetTop < $('view-project').scrollTop) $('view-project').scrollTop = tabs.offsetTop;
+  scrollProjectTop();
+  markProjectMore();
+}
+// The page fits the window; what is longer scrolls in its own panel or
+// column, and opens at its top
+function scrollProjectTop() {
+  for (const n of document.querySelectorAll('#view-project, #view-project .body, #view-project .body > div')) n.scrollTop = 0;
 }
 
 // A game's page: its picture and what to do with it on top, and under it in
@@ -2683,7 +2687,7 @@ function renderProject() {
     if (!openTab) projectTab = 'overview';
     openTab = null;
     $('p-bg').style.backgroundImage = gradient(g);
-    $('view-project').scrollTop = 0;
+    scrollProjectTop();
     if (p) achSeen = markAchievementsSeen(p);
   }
   if (soon) projectTab = 'overview';
@@ -2726,7 +2730,7 @@ function renderProject() {
   $('p-tab-record').hidden = projectTab !== 'record';
 
   renderOverview(g, !!soon);
-  if (soon) { renderTeaser(soon); balanceOverview(); return; }
+  if (soon) { renderTeaser(soon); placeOverview(); return; }
   renderRecord(p);
 
   const busy = !!snap.busy;
@@ -2818,40 +2822,26 @@ function renderProject() {
       el('button', { class: 'link-btn', onclick: () => setProjectTab('news') }, t('all_news') + ' →'));
   }
   renderAchievements(p);
-  balanceOverview();
+  placeOverview();
 }
 
-// The two columns of the Overview about as long as each other. What the game
-// is stays first on the left and At a glance on the right; the box to get a
-// PC game goes to either side, and the latest news to either side or across
-// both under them, whichever keeps the two columns even (then the shorter
-// page). Done again only when what is in them or the window changes
-function balanceOverview() {
-  if (view !== 'project' || $('p-tab-overview').hidden) return;
-  const main = $('p-col-main'), side = $('p-col-side'), wide = $('p-col-wide');
-  const about = $('p-about-block'), glance = $('p-glance-block'), get = $('p-get-block'), latest = $('p-latest-block');
-  const key = [innerWidth, innerHeight, get.hidden, latest.hidden, about.textContent, glance.textContent, get.textContent, latest.textContent].join('\u0001');
-  if (main.dataset.balanced === key) return;
-  main.dataset.balanced = key;
-  const place = (getAt, newsAt) => {
-    main.replaceChildren(about, ...(getAt === 'left' ? [get] : []), ...(newsAt === 'left' ? [latest] : []));
-    side.replaceChildren(...(getAt === 'right' ? [get] : []), glance, ...(newsAt === 'right' ? [latest] : []));
-    wide.replaceChildren(...(newsAt === 'wide' ? [latest] : []));
-    wide.hidden = newsAt !== 'wide' || latest.hidden;
-  };
-  // A column is as long as what is in it, not as the grid row
-  const length = (col) => [...col.children].reduce((sum, b) => sum + (b.hidden ? 0 : b.offsetHeight), 0);
-  let best = null;
-  for (const getAt of get.hidden ? ['right'] : ['left', 'right']) {
-    for (const newsAt of latest.hidden ? ['right'] : ['left', 'right', 'wide']) {
-      place(getAt, newsAt);
-      const a = length(main), b = length(side);
-      const diff = Math.abs(a - b), total = Math.max(a, b) + length(wide);
-      if (!best || diff < best.diff - 24 || (diff <= best.diff + 24 && total < best.total)) best = { getAt, newsAt, diff, total };
-    }
-  }
-  place(best.getAt, best.newsAt);
+// The Overview in three columns that fit under the header: what the game is,
+// At a glance, then the box to get a PC game and the latest news. The third
+// goes when it has nothing in it
+function placeOverview() {
+  $('p-col-more').hidden = $('p-get-block').hidden && $('p-latest-block').hidden;
+  requestAnimationFrame(markProjectMore);
 }
+// A column or panel with more below fades out at its foot, until scrolled
+// to the end
+function markProjectMore() {
+  for (const n of document.querySelectorAll('#view-project .body.one, #view-project .body > div')) {
+    n.classList.toggle('more', n.scrollTop + n.clientHeight < n.scrollHeight - 4);
+  }
+}
+$('view-project').addEventListener('scroll', markProjectMore, true);
+$('view-project').addEventListener('toggle', markProjectMore, true);
+addEventListener('resize', markProjectMore);
 
 // The Details rows on space: what the game takes now, or what it will take
 // and what the drive has free
@@ -4381,7 +4371,6 @@ $('fb-open-list').addEventListener('click', () => openLink(reportedUrl()));
 $('lightbox').addEventListener('click', () => { $('lightbox').hidden = true; });
 $('lightbox-prev').addEventListener('click', (e) => { e.stopPropagation(); stepImage(-1); });
 $('lightbox-next').addEventListener('click', (e) => { e.stopPropagation(); stepImage(1); });
-addEventListener('resize', balanceOverview);
 document.addEventListener('keydown', (e) => {
   if (!$('lightbox').hidden && imageList.length > 1 && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
     stepImage(e.key === 'ArrowLeft' ? -1 : 1);
