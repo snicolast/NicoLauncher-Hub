@@ -97,6 +97,9 @@ pub struct Hardware {
     /// What projects name in their `hardware`.
     pub id: String,
     pub name: String,
+    /// The letters on its tile on Home ("M3"); without them, made from the name.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub short: String,
     /// "1996-1999".
     #[serde(default)]
     pub years: String,

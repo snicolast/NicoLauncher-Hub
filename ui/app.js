@@ -1923,23 +1923,26 @@ function renderHome() {
 
 }
 
-// The system name opens its full catalogue. Individual covers go straight
-// to the game, including read-only pages for upcoming games.
+// A machine's tile: its name, how many games it has and its monogram, in
+// its colour. The whole tile opens the machine's window
 function machineTile(g) {
   const n = g.items.length;
   const soon = g.items.every(isSoon);
   const label = soon ? t('soon') : t(n === 1 ? 'hw_count1' : 'hw_count', { n });
-  const tile = el('div', { class: 'machine ' + hwClass(g.key) + (soon ? ' soon' : '') },
-    el('button', { class: 'machine-label', title: groupName(g), onclick: () => openMachine(g) },
-      el('strong', {}, groupName(g)), el('small', {}, label)));
-  const covers = g.items.slice(0, 5);
-  tile.append(el('div', { class: 'covers', style: '--count:' + covers.length }, ...covers.map((p, i) => {
-    const angle = (i - (covers.length - 1) / 2) * 8;
-    return el('button', { class: 'cover-link' + (isSoon(p) ? ' soon' : ''),
-      title: p.name, 'aria-label': p.name, style: '--angle:' + angle + 'deg;background-image:' + gradient(p),
-      onclick: () => openGame(p) }, artPicture(p, 'cover'), gameMark(p, 'cover-logo', 'cover-title'));
-  })));
-  return tile;
+  return el('button', { class: 'machine ' + hwClass(g.key) + (soon ? ' soon' : ''), title: groupName(g), onclick: () => openMachine(g) },
+    el('span', { class: 'machine-mono', 'aria-hidden': 'true' }, hwMonogram(g)),
+    el('span', { class: 'machine-label' }, el('strong', {}, groupName(g)), el('small', {}, label)),
+    el('span', { class: 'machine-go', 'aria-hidden': 'true' }, icon('chevr')));
+}
+// "M3" for Sega Model 3, "PC" for PC, the initials of any other name; the
+// registry's "short" when it has one
+function hwMonogram(g) {
+  if (g.hw && g.hw.short) return g.hw.short.slice(0, 3);
+  const name = groupName(g).trim();
+  const num = /(\S+)\s+(\d+)$/.exec(name);
+  if (num) return num[1][0].toUpperCase() + num[2];
+  if (name.length <= 3) return name.toUpperCase();
+  return name.split(/\s+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase();
 }
 
 // A machine's window: what it was, and its games as cards. Opening a game
