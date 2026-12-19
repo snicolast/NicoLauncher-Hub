@@ -48,6 +48,7 @@ fi
 if [[ "$mode" == play ]]; then
   jq '.latest_video = null' "$profile/cache.json" > "$profile/offline.json"
   mv "$profile/offline.json" "$profile/cache.json"
+  export PATH="$HOME/.local/bin:$PATH"
   export ALL_PROXY=http://127.0.0.1:1
 fi
 "$1" --appimage-extract-and-run > "smoke/$mode.log" 2>&1 &
@@ -90,6 +91,36 @@ if [[ "$mode" == play ]]; then
   capture proton
   grep -Eiq 'umu-run|first launch|Steam runtime|Proton' smoke/proton.txt
   test ! -e "$HOME/segarally2/.nico-proton"
+  # OCR often reads only the help text. Find a solid blue row inside the
+  # Play button in the left half of the banner, away from its white label.
+  read -r x y < <(python3 - <<'PY'
+import subprocess
+img = 'smoke/proton.png'
+w, h = map(int, subprocess.check_output(['identify', '-format', '%w %h', img]).split())
+pixels = subprocess.check_output(['convert', img, '-depth', '8', 'rgb:-'])
+best = (0, 0, 0)
+for y in range(h // 5, 2 * h // 3):
+    length = 0
+    for x in range(w // 6, w // 2):
+        i = (w * y + x) * 3
+        r, g, b = pixels[i:i+3]
+        length = length + 1 if 38 <= r <= 78 and 90 <= g <= 140 and b >= 226 else 0
+        best = max(best, (length, x - length // 2, y))
+assert best[0] >= 65, best
+print(*best[1:])
+PY
+)
+  echo "Clicking Play at $x $y"
+  xdotool mousemove "$x" "$y" sleep .2 click 1
+  log="$HOME/segarally2/.nico-proton/last-run.log"
+  for attempt in {1..30}; do
+    if grep -q '^GStreamer child OK$' "$log" 2>/dev/null; then break; fi
+    sleep .5
+  done
+  cat "$log"
+  grep -q '^GStreamer child OK$' "$log"
+  if grep -Eiq 'symbol lookup error|external plugin loader failed' "$log"; then exit 1; fi
+  sha256sum -c "$XDG_CONFIG_HOME/fixture.sha256"
   exit 0
 fi
 if [[ "$mode" == restart ]]; then
@@ -115,7 +146,21 @@ if [[ "$mode" == restart ]]; then
   trap - EXIT
   mkdir -p "$HOME/segarally2/data" "$HOME/.local/bin"
   touch "$HOME/segarally2/data/"{crom,drive_program}.bin
-  printf '#!/bin/sh\nexit 17\n' > "$HOME/.local/bin/umu-run"
+  # Exercise the packaged launcher and the host GStreamer scanner, without
+  # downloading Proton, opening an audio device or executing a game.
+  cat > "$HOME/.local/bin/umu-run" <<'SH'
+#!/bin/bash
+set -eu
+test "$1" = "$PWD/SegaRally2.exe"
+test "$WINEPREFIX" = "$PWD/.nico-proton/prefix"
+for key in GST_PLUGIN_SCANNER_1_0 GST_PTP_HELPER_1_0 GST_PLUGIN_PATH_1_0 \
+           GST_PLUGIN_SYSTEM_PATH_1_0 GST_REGISTRY_REUSE_PLUGIN_SCANNER; do
+  if [[ -v $key ]]; then echo "Inherited $key"; exit 1; fi
+done
+export GST_REGISTRY="$PWD/.nico-proton/test-registry.bin"
+/usr/bin/gst-launch-1.0 -q audiotestsrc num-buffers=12 ! audioconvert ! audioresample ! fakesink
+echo "GStreamer child OK"
+SH
   chmod +x "$HOME/.local/bin/umu-run"
   python3 - "$HOME/segarally2/SegaRally2.exe" <<'PY'
 import pathlib, sys

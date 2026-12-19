@@ -101,6 +101,22 @@ pub fn launch(id: &str, dir: &Path) -> Result<Session> {
     start(id, dir, umu())
 }
 
+// Tauri's GStreamer hook points at helpers linked against the AppImage's
+// GLib. Proton needs its own scanner once we drop LD_LIBRARY_PATH.
+fn isolate_gstreamer(cmd: &mut Command, appdir: Option<&OsStr>) {
+    if appdir.is_some_and(|dir| !dir.is_empty()) {
+        for key in [
+            "GST_PLUGIN_SCANNER_1_0",
+            "GST_PLUGIN_PATH_1_0",
+            "GST_PLUGIN_SYSTEM_PATH_1_0",
+            "GST_PTP_HELPER_1_0",
+            "GST_REGISTRY_REUSE_PLUGIN_SCANNER",
+        ] {
+            cmd.env_remove(key);
+        }
+    }
+}
+
 fn start(id: &str, dir: &Path, runner: Option<PathBuf>) -> Result<Session> {
     if id != PILOT
         || !dir.ends_with(PILOT)
@@ -168,7 +184,9 @@ fn start(id: &str, dir: &Path, runner: Option<PathBuf>) -> Result<Session> {
     ] {
         cmd.env_remove(key);
     }
-    if let (Some(base), Some(paths)) = (std::env::var_os("APPDIR"), std::env::var_os("PATH")) {
+    let appdir = std::env::var_os("APPDIR");
+    isolate_gstreamer(&mut cmd, appdir.as_deref());
+    if let (Some(base), Some(paths)) = (appdir, std::env::var_os("PATH")) {
         let paths = std::env::split_paths(&paths)
             .filter(|p| p.is_absolute() && !p.starts_with(Path::new(&base)));
         cmd.env(
@@ -240,6 +258,32 @@ mod tests {
             Some(runner.clone())
         );
         assert!(find(paths, None, Some(tmp.path())).is_none());
+    }
+
+    #[test]
+    fn gstreamer_settings_are_isolated_only_for_the_appimage() {
+        let mut cmd = Command::new("umu-run");
+        let vars = [
+            "GST_PLUGIN_SCANNER_1_0",
+            "GST_PLUGIN_PATH_1_0",
+            "GST_PLUGIN_SYSTEM_PATH_1_0",
+            "GST_PTP_HELPER_1_0",
+            "GST_REGISTRY_REUSE_PLUGIN_SCANNER",
+        ];
+        for key in vars {
+            cmd.env(key, "bundled");
+        }
+        cmd.env("GST_DEBUG", "2").env("PROTONPATH", "custom");
+        isolate_gstreamer(&mut cmd, None);
+        assert!(cmd.get_envs().all(|(_, value)| value.is_some()));
+
+        isolate_gstreamer(&mut cmd, Some(OsStr::new("/tmp/App Image")));
+        let env: std::collections::HashMap<_, _> = cmd.get_envs().collect();
+        for key in vars {
+            assert_eq!(env[OsStr::new(key)], None);
+        }
+        assert_eq!(env[OsStr::new("GST_DEBUG")], Some(OsStr::new("2")));
+        assert_eq!(env[OsStr::new("PROTONPATH")], Some(OsStr::new("custom")));
     }
 
     #[test]
