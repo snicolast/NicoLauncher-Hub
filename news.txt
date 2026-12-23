@@ -18,6 +18,9 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[53] 2026-12-24
+- Nico SB is out of preview: Speed Busters is now Polished, with 27 achievements and a RECORDS page in its latest update
+
 [52] 2026-12-20
 - Launcher 0.4.23: a game's page now fits in the window without scrolling, with a lower header and its information side by side. Anything longer scrolls in its own column
 - Feedback and Credits fit in the window too. "What goes with your message" and "License and project rules" open in a window
