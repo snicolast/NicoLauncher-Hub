@@ -18,6 +18,11 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[54] 2026-12-27
+- Launcher 0.4.24: downloads no longer give up when GitHub is down for a moment. The launcher waits and tries again on its own, for about two minutes, when you install or update a game
+- If the server is still down after that, it says so in plain words, with a button to try again
+- Someone who installs the launcher for the first time no longer finds a pile of old announcements marked as new
+
 [53] 2026-12-24
 - Nico SB is out of preview: Speed Busters is now Polished, with 27 achievements and a RECORDS page in its latest update
 
