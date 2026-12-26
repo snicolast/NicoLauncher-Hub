@@ -153,6 +153,14 @@ pub fn news_to(a: &Announcement, started_with: Option<&str>) -> bool {
     a.from_launcher.as_deref().is_none_or(|v| started_with.is_none_or(|s| older(s, v)))
 }
 
+/// Whether it is from before the user started, on `first_day` (`None`: before
+/// the launcher recorded it). Someone new has not missed anything: it counts
+/// as seen, and is still in the window for who opens it. One without a date
+/// cannot say, so it is not.
+pub fn from_before(a: &Announcement, first_day: Option<&str>) -> bool {
+    !a.date.is_empty() && first_day.is_some_and(|d| a.date.as_str() < d)
+}
+
 /// Today as YYYY-MM-DD (UTC).
 pub fn today() -> String {
     crate::update::timestamp()[..10].to_string()
@@ -280,6 +288,18 @@ mod tests {
         assert!(!news_to(look, Some("0.1.0")));
         assert!(!news_to(look, Some("0.2.0")));
         assert!(news_to(all, Some("0.2.0")));
+    }
+
+    #[test]
+    fn those_from_before_the_user_started_are_not_new() {
+        let text = r#"{"announcements":[{"id":"a","date":"2026-12-18","title":"A"},{"id":"b","title":"No date"}]}"#;
+        let list = parse(text).unwrap();
+        assert!(from_before(&list[0], Some("2026-12-26")));
+        assert!(from_before(&list[0], Some("2026-12-19")));
+        assert!(!from_before(&list[0], Some("2026-12-18")));
+        assert!(!from_before(&list[0], Some("2026-12-01")));
+        assert!(!from_before(&list[0], None));
+        assert!(!from_before(&list[1], Some("2026-12-26")));
     }
 
     #[test]

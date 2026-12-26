@@ -342,14 +342,21 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
     let today = announcements::today();
     let installed = |id: &str| projects.iter().any(|p| p.id == id && p.state != State::NotInstalled);
     // Who has not accepted the license yet is starting with this version
-    let started_with = if config.license_accepted.is_none() { Some(env!("CARGO_PKG_VERSION")) } else { config.first_version.as_deref() };
+    let (started_with, first_day) = if config.license_accepted.is_none() {
+        (Some(env!("CARGO_PKG_VERSION")), Some(today.as_str()))
+    } else {
+        (config.first_version.as_deref(), config.first_day.as_deref())
+    };
     let announcements = hub
         .announcements
         .lock()
         .unwrap()
         .iter()
         .filter(|a| announcements::shown(a, &today, installed) && announcements::news_to(a, started_with))
-        .map(|a| AnnouncementView { seen: config.seen_announcements.contains(&a.id), announcement: a.clone() })
+        .map(|a| AnnouncementView {
+            seen: config.seen_announcements.contains(&a.id) || announcements::from_before(a, first_day),
+            announcement: a.clone(),
+        })
         .collect();
     // Each lock once: a second lock of the same mutex in this expression would
     // never be granted, and the window would wait for its snapshot forever
@@ -726,6 +733,7 @@ fn accept_license(hub: tauri::State<Hub>) -> Result<Snapshot, String> {
         if c.license_accepted.is_none() {
             c.last_version = Some(env!("CARGO_PKG_VERSION").to_string());
             c.first_version = Some(env!("CARGO_PKG_VERSION").to_string());
+            c.first_day = Some(announcements::today());
         }
         c.license_accepted = Some(LICENSE_VERSION);
     })?;
@@ -1518,6 +1526,32 @@ mod tests {
         let (update, soon) = rx.recv_timeout(std::time::Duration::from_secs(10)).expect("the snapshot never came back");
         assert!(update);
         assert_eq!(soon.len(), Registry::bundled().teasers().count());
+    }
+
+    // Someone new has nothing pending, before accepting the license too; who
+    // started earlier, or before the day was recorded, still gets them
+    #[test]
+    fn announcements_from_before_the_user_are_not_new() {
+        let seen = |config: Config| {
+            let hub = Hub {
+                places: Places::for_exe_dir(None),
+                config: Mutex::new(config),
+                config_error: Mutex::new(None),
+                registry: Mutex::new(Registry::bundled()),
+                remote_news: Mutex::new(HashMap::new()),
+                launcher_news: Mutex::new(Vec::new()),
+                launcher_news_fresh: AtomicBool::new(true),
+                latest_video: Mutex::new(None),
+                announcements: Mutex::new(announcements::parse(r#"{"announcements":[{"id":"a","date":"2026-11-20","title":"A"}]}"#).unwrap()),
+                task: Mutex::new(None),
+            };
+            snapshot_of(&hub).announcements[0].seen
+        };
+        let from = |day: Option<&str>| Config { license_accepted: Some(LICENSE_VERSION), first_day: day.map(Into::into), ..Config::default() };
+        assert!(seen(Config::default()));
+        assert!(seen(from(Some("2026-11-21"))));
+        assert!(!seen(from(Some("2026-11-20"))));
+        assert!(!seen(from(None)));
     }
 
     // Read before updating: nothing to show again after the restart, and

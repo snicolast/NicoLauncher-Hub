@@ -36,6 +36,11 @@ pub struct Config {
     /// not record it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_version: Option<String>,
+    /// The day the user started (YYYY-MM-DD, UTC), set with `first_version`:
+    /// announcements from before it are not new to them. Unset for users who
+    /// started before it was recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_day: Option<String>,
     /// How the library lists the projects.
     #[serde(default, skip_serializing_if = "Sort::is_custom", deserialize_with = "Sort::read")]
     pub sort: Sort,
