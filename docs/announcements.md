@@ -14,6 +14,12 @@ launcher meanwhile): the megaphone stays quiet until an announcement with a
 new `id` arrives. An `important` one also opens by itself when the launcher
 starts.
 
+Someone new to the launcher starts with nothing pending: announcements with a
+`date` before the day they first accepted the license count as seen, so they
+neither beat nor open. They are still in the window, behind the megaphone.
+The same goes for those of a game (`game`) installed later. This needs a
+launcher newer than 0.4.23, and only applies to users who start with one.
+
 ```json
 {
   "schema": 1,
@@ -42,7 +48,7 @@ starts.
 | Key | Required | Meaning |
 | --- | --- | --- |
 | `id` | yes | Unique and never reused. The launcher remembers the ids the user has seen; a new id makes the megaphone beat again. To correct a typo without bothering anyone again, keep the id. |
-| `date` | yes | YYYY-MM-DD, shown in the window. Newest first. |
+| `date` | yes | YYYY-MM-DD, shown in the window. Newest first. Use the day it is published: with an earlier one, users who started in between do not get it as new. |
 | `expires` | no | YYYY-MM-DD. From that day on it is not shown, so an old call does not reach new users. |
 | `level` | no | `info` (default): the megaphone beats. `important`: it also opens by itself at start, and the megaphone turns amber. |
 | `game` | no | A project id from `registry.json`. Then it is shown only to users who have that game installed, with the game's picture. |

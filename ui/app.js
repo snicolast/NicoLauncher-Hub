@@ -3859,9 +3859,10 @@ const PHASES = [
 // wanted, a call for testers, something important). They come from
 // announcements.json in the Hub; the Rust side leaves out those that have
 // expired or are for a game that is not installed, and says which ones the
-// user has already seen. One not seen yet makes the megaphone in the title
-// bar beat; each one counts as seen as soon as the window shows it, so it
-// stays quiet until there is a new one. An important one opens by itself.
+// user has already seen (those from before they started count as seen).
+// One not seen yet makes the megaphone in the title bar beat; each one
+// counts as seen as soon as the window shows it, so it stays quiet until
+// there is a new one. An important one opens by itself.
 let annClose = null;
 const annAll = () => (snap && snap.announcements) || [];
 const annUnseen = () => annAll().filter((a) => !a.seen);
