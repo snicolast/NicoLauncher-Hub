@@ -32,6 +32,9 @@ pub enum Diagnosis {
     /// Windows refused a file: the game, a window in its folder or an
     /// antivirus has it open, or the folder may not be written to.
     Locked,
+    /// The server a download comes from is overloaded or down for now (429,
+    /// 5xx): nothing is wrong with the PC, it is a matter of waiting.
+    ServerDown,
     /// The download did not get through: no connection, cut off, or blocked.
     Network,
 }
@@ -46,6 +49,15 @@ const LOCKED: &[&str] = &["os error 32", "os error 5)", "being used by another p
 const UNDEFINED: &[&str] = &["undefined symbol:", "undefined reference to"];
 /// Words of the launcher's own downloads when they fail (lib.rs, build.rs).
 const NETWORK: &[&str] = &["could not reach ", "the download was cut off", "timed out", "unknownissuer", "dns failed", "connection reset", "connection refused"];
+
+/// The server answered that it cannot answer now ("<url> answered 503", as
+/// `http_error` in lib.rs words it).
+fn server_down(line: &str) -> bool {
+    line.split(" answered ").skip(1).any(|rest| {
+        let code: String = rest.chars().take_while(char::is_ascii_digit).collect();
+        matches!(code.parse(), Ok(429u16 | 500..=599))
+    })
+}
 
 /// How far back from the end of the log to look: the cause is near the
 /// failure, and a long build logs thousands of lines that came out fine.
@@ -90,10 +102,16 @@ pub fn diagnose(log: &[String], error: &str) -> Option<Diagnosis> {
     if any(UNDEFINED) {
         return Some(Diagnosis::StaleBuild);
     }
-    if has(NETWORK, &error.to_lowercase()) || tail.iter().rev().take(5).any(|l| has(NETWORK, l)) {
-        return Some(Diagnosis::Network);
-    }
-    None
+    // The last word on it wins: earlier attempts can have failed otherwise
+    tail.iter().rev().take(5).find_map(|l| {
+        if server_down(l) {
+            Some(Diagnosis::ServerDown)
+        } else if has(NETWORK, l) {
+            Some(Diagnosis::Network)
+        } else {
+            None
+        }
+    })
 }
 
 /// The step that reads the user's file failed: every project names it
@@ -236,6 +254,26 @@ mod tests {
         let log = lines("Downloading the source of Sega Rally 2 Native...");
         let e = "Could not reach https://codeload.github.com/snicolast/SegaRally2Native/zip/refs/heads/main: Connection Failed: tls connection init failed: invalid peer certificate: UnknownIssuer";
         assert_eq!(diagnose(&log, e), Some(Diagnosis::Network));
+    }
+
+    // StarWarsTrilogyNative #231, as launcher 0.4.23 logged it
+    #[test]
+    fn a_server_that_is_down() {
+        const DLL: &str = "https://raw.githubusercontent.com/NVIDIA/DLSS/v310.9.16/lib/Windows_x86_64/rel/nvngx_dlss.dll";
+        let log = lines(&format!(
+            "[1/7] Getting the libraries\n\
+             Downloading DLSS bridge\n\
+             Downloading NVIDIA DLSS\n  \
+             {DLL} answered 503 Trying again (2/3)\n  \
+             {DLL} answered 503 Trying again (3/3)"
+        ));
+        let e = format!("{DLL} answered 503 You can also save {DLL} with a browser as C:\\NicoGames\\swtrilogy\\nvngx_dlss.dll and build again.");
+        assert_eq!(diagnose(&log, &e), Some(Diagnosis::ServerDown));
+        for (code, down) in [(429, true), (500, true), (502, true), (404, false), (403, false)] {
+            assert_eq!(diagnose(&[], &format!("{DLL} answered {code}.")) == Some(Diagnosis::ServerDown), down, "{code}");
+        }
+        // What ended it is what counts, not an earlier attempt
+        assert_eq!(diagnose(&log, &format!("Could not reach {DLL}: Dns Failed.")), Some(Diagnosis::Network));
     }
 
     #[test]

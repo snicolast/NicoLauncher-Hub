@@ -15,6 +15,7 @@ pub mod cleanup;
 pub mod config;
 pub mod diagnose;
 pub mod disk;
+mod download;
 pub mod feedback;
 pub mod kit;
 pub mod manifest;

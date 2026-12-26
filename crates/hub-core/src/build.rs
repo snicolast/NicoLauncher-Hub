@@ -7,16 +7,17 @@
 //! that should be on the PC and is not stops the build, which says which:
 //! installing those is still the project's `install.bat`.
 
+use crate::download::{download, Client};
 use crate::kit::{self, Kit};
 use crate::manifest::{expand, Fetch, Manifest, Step};
 use crate::registry::is_plain_relative;
 use crate::requirements::{at_least, find_cmake, find_python, find_visual_studio};
 use crate::runner::{self, Cancel};
-use crate::{agent, err, http_error, Result};
+use crate::{err, Result};
 use sha2::{Digest, Sha256};
 use std::ffi::OsString;
 use std::fs::{self, File};
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -167,44 +168,15 @@ pub(crate) fn sha256_of_bytes(bytes: &[u8]) -> String {
     Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
-fn download(agent: &ureq::Agent, url: &str, to: &Path, cancel: &Cancel, log: &mut dyn FnMut(&str)) -> Result<()> {
-    const MB: u64 = 1024 * 1024;
-    let resp = agent.get(url).call().map_err(|e| http_error(url, e))?;
-    let size = resp.header("Content-Length").and_then(|v| v.parse::<u64>().ok());
-    let mut reader = resp.into_reader();
-    let mut file = File::create(to).map_err(err("Could not write the download"))?;
-    let mut buf = vec![0u8; 256 * 1024];
-    // A large download says how far it is, every 32 MB
-    let (mut done, mut next_report) = (0u64, 32 * MB);
-    loop {
-        if cancel.was_asked() {
-            return Err("Cancelled.".into());
-        }
-        let n = reader.read(&mut buf).map_err(err("The download was cut off"))?;
-        if n == 0 {
-            return Ok(());
-        }
-        file.write_all(&buf[..n]).map_err(err("Could not write the download"))?;
-        done += n as u64;
-        if done >= next_report {
-            match size {
-                Some(size) => log(&format!("  {} of {} MB", done / MB, size / MB)),
-                None => log(&format!("  {} MB", done / MB)),
-            }
-            next_report += 32 * MB;
-        }
-    }
-}
-
 /// One `[[fetch]]`: the file is at `to` with the right SHA256 when this
 /// returns Ok. A good copy already there is kept; a bad one is replaced. The
 /// download goes to a `.part` file first, so one that is cut off or is not
 /// the expected file (a proxy or antivirus page) never takes the place.
 pub fn fetch(f: &Fetch, dir: &Path, cancel: &Cancel, log: &mut dyn FnMut(&str)) -> Result<()> {
-    fetch_with(&agent(60), f, dir, cancel, log)
+    fetch_with(&Client::new(), f, dir, cancel, log)
 }
 
-fn fetch_with(agent: &ureq::Agent, f: &Fetch, dir: &Path, cancel: &Cancel, log: &mut dyn FnMut(&str)) -> Result<()> {
+fn fetch_with(client: &Client, f: &Fetch, dir: &Path, cancel: &Cancel, log: &mut dyn FnMut(&str)) -> Result<()> {
     let to = dir.join(&f.to);
     let wanted = f.sha256.to_lowercase();
     if to.is_file() {
@@ -218,38 +190,21 @@ fn fetch_with(agent: &ureq::Agent, f: &Fetch, dir: &Path, cancel: &Cancel, log: 
     }
     let part = to.with_file_name(format!("{}.part", to.file_name().unwrap_or_default().to_string_lossy()));
     log(&format!("Downloading {}", f.name));
-    let mut last = String::new();
-    for attempt in 1..=3 {
-        if attempt > 1 {
-            log(&format!("  {last} Trying again ({attempt}/3)"));
-            std::thread::sleep(std::time::Duration::from_secs(3));
-        }
-        let got = download(agent, &f.url, &part, cancel, log).and_then(|()| sha256_of(&part));
+    download(client, &f.url, &part, cancel, log).map_err(|e| {
         if cancel.was_asked() {
-            let _ = fs::remove_file(&part);
-            return Err("Cancelled.".into());
+            return e;
         }
-        match got {
-            Ok(sha) if sha == wanted => {
-                return fs::rename(&part, &to).map_err(err("Could not move the download into place"));
-            }
-            Ok(_) => {
-                // Not a connection problem: the same again would give the same
-                let _ = fs::remove_file(&part);
-                return Err(format!(
-                    "{} was downloaded but its SHA256 is not the expected one (a proxy or antivirus page instead of the file?). Nothing was kept.",
-                    f.name
-                ));
-            }
-            Err(e) => last = e,
-        }
+        format!("{e} You can also save {} with a browser as {} and build again.", f.url, to.display())
+    })?;
+    if sha256_of(&part)? != wanted {
+        // Not a connection problem: the same again would give the same
+        let _ = fs::remove_file(&part);
+        return Err(format!(
+            "{} was downloaded but its SHA256 is not the expected one (a proxy or antivirus page instead of the file?). Nothing was kept.",
+            f.name
+        ));
     }
-    let _ = fs::remove_file(&part);
-    Err(format!(
-        "{last} You can also save {} with a browser as {} and build again.",
-        f.url,
-        to.display()
-    ))
+    fs::rename(&part, &to).map_err(err("Could not move the download into place"))
 }
 
 fn all_exist(dir: &Path, files: &[String]) -> bool {
@@ -523,8 +478,9 @@ pub fn manifest_in(dir: &Path) -> Result<Option<Manifest>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::{BufRead, BufReader};
-    use std::net::TcpListener;
+    use crate::download::testing::{direct, serve as serve_replies};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
 
     fn temp(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("nl-build-{name}-{}", std::process::id()));
@@ -533,29 +489,9 @@ mod tests {
         dir
     }
 
-    /// Serves `bodies` in order, one per connection, on a local port.
-    fn serve(bodies: Vec<Vec<u8>>) -> String {
-        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        let url = format!("http://127.0.0.1:{}/lib.zip", listener.local_addr().unwrap().port());
-        std::thread::spawn(move || {
-            for body in bodies {
-                let Ok((mut stream, _)) = listener.accept() else { return };
-                let mut reader = BufReader::new(stream.try_clone().unwrap());
-                let mut line = String::new();
-                while reader.read_line(&mut line).is_ok_and(|n| n > 2) {
-                    line.clear();
-                }
-                let head = format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
-                let _ = stream.write_all(head.as_bytes());
-                let _ = stream.write_all(&body);
-            }
-        });
-        url
-    }
-
-    /// Straight to the local test server, whatever proxy the machine has set.
-    fn direct() -> ureq::Agent {
-        ureq::AgentBuilder::new().try_proxy_from_env(false).build()
+    /// Serves `body` on a local port. Returns the URL and how many requests came.
+    fn serve(body: &[u8]) -> (String, Arc<AtomicUsize>) {
+        serve_replies(vec![(200, body.to_vec())])
     }
 
     fn sha(bytes: &[u8]) -> String {
@@ -572,25 +508,41 @@ mod tests {
     fn downloads_checks_and_keeps_a_good_copy() {
         let dir = temp("fetch");
         let body = b"the library".to_vec();
-        // One body only: a second request would hang the test, so the second
-        // fetch proves the good copy is not downloaded again
-        let f = Fetch { name: "lib".into(), url: serve(vec![body.clone()]), sha256: sha(&body).to_uppercase(), to: "third_party/downloads/lib.zip".into() };
+        let (url, count) = serve(&body);
+        let f = Fetch { name: "lib".into(), url, sha256: sha(&body).to_uppercase(), to: "third_party/downloads/lib.zip".into() };
         let (_, mut log) = lines();
         fetch_with(&direct(), &f, &dir, &Cancel::new(), &mut log).unwrap();
         assert_eq!(fs::read(dir.join(&f.to)).unwrap(), body);
         assert!(!dir.join("third_party/downloads/lib.zip.part").exists());
+        // The good copy is not downloaded again
         fetch_with(&direct(), &f, &dir, &Cancel::new(), &mut log).unwrap();
+        assert_eq!(count.load(Ordering::SeqCst), 1);
         fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
     fn refuses_a_download_that_is_not_the_expected_file() {
         let dir = temp("badsha");
-        let f = Fetch { name: "lib".into(), url: serve(vec![b"<html>blocked by proxy</html>".to_vec()]), sha256: sha(b"the library"), to: "lib.zip".into() };
+        let (url, count) = serve(b"<html>blocked by proxy</html>");
+        let f = Fetch { name: "lib".into(), url, sha256: sha(b"the library"), to: "lib.zip".into() };
         let (_, mut log) = lines();
         let e = fetch_with(&direct(), &f, &dir, &Cancel::new(), &mut log).unwrap_err();
         assert!(e.contains("SHA256"), "{e}");
         assert!(fs::read_dir(&dir).unwrap().next().is_none(), "nothing kept");
+        assert_eq!(count.load(Ordering::SeqCst), 1, "not tried again");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    // StarWarsTrilogyNative #231
+    #[test]
+    fn a_server_that_stays_down_says_how_to_go_on() {
+        let dir = temp("down");
+        let (url, _) = serve_replies(vec![(503, vec![])]);
+        let f = Fetch { name: "lib".into(), url: url.clone(), sha256: sha(b"the library"), to: "lib.zip".into() };
+        let (_, mut log) = lines();
+        let e = fetch_with(&direct(), &f, &dir, &Cancel::new(), &mut log).unwrap_err();
+        assert!(e.starts_with(&format!("{url} answered 503. You can also save {url} with a browser as ")), "{e}");
+        assert_eq!(crate::diagnose::diagnose(&[], &e), Some(crate::diagnose::Diagnosis::ServerDown));
         fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -599,7 +551,8 @@ mod tests {
         let dir = temp("damaged");
         let body = b"the library".to_vec();
         fs::write(dir.join("lib.zip"), b"half of it").unwrap();
-        let f = Fetch { name: "lib".into(), url: serve(vec![body.clone()]), sha256: sha(&body), to: "lib.zip".into() };
+        let (url, _) = serve(&body);
+        let f = Fetch { name: "lib".into(), url, sha256: sha(&body), to: "lib.zip".into() };
         let (seen, mut log) = lines();
         fetch_with(&direct(), &f, &dir, &Cancel::new(), &mut log).unwrap();
         assert_eq!(fs::read(dir.join("lib.zip")).unwrap(), body);

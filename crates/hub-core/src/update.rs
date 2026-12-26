@@ -14,9 +14,10 @@
 //! the news the source brings) already say the new one: `rebuild_pending`
 //! tells, so the launcher offers to finish the update instead of Play only.
 
+use crate::download::{download, Client};
 use crate::registry::{is_plain_relative, Project};
 use crate::runner::Cancel;
-use crate::source::{download, latest_commit, unpack, write_update_state, zip_url};
+use crate::source::{latest_commit, unpack, write_update_state, zip_url};
 use crate::{build::sha256_of, err, Result};
 use std::collections::HashMap;
 use std::fs::{self, File};
@@ -220,7 +221,7 @@ pub fn update(project: &Project, dir: &Path, force: bool, cancel: &Cancel, log: 
     let staging = parent.join(format!(".{tag}.updating"));
     let result = (|| {
         log(&format!("Downloading the latest source of {}...", project.name));
-        download(&zip_url(project), &zip_path, cancel, log)?;
+        download(&Client::new(), &zip_url(project), &zip_path, cancel, log)?;
         let _ = fs::remove_dir_all(&staging);
         let zip = File::open(&zip_path).map_err(err("Could not open the download"))?;
         let (files, commit) = unpack(zip, &staging)?;
