@@ -163,6 +163,8 @@ const STR = {
     dx_locked_t: 'Windows blocked a file',
     dx_locked: 'Something is using a file the launcher needs. Close {name} and any window open in its folder, then try again. An antivirus checking the folder can do it too: waiting a minute often helps.',
     dx_program_files: 'Its folder is inside Program Files, where Windows protects files: an install folder somewhere else (Settings) avoids it.',
+    dx_server_down_t: 'The download server is not available right now',
+    dx_server_down: 'It is a temporary problem on the server\'s side: your PC and your connection are fine. Wait a few minutes and try again. What was already downloaded is kept.',
     dx_network_t: 'Could not connect to download',
     dx_network: 'The launcher could not reach GitHub. Check your internet connection: a firewall, a VPN or an antivirus that inspects web traffic can also block it.',
     task_setup: 'Installing {name}', task_build: 'Building {name}', task_update: 'Updating {name}',
@@ -175,6 +177,7 @@ const STR = {
     un_go: 'Delete and uninstall', un_go_clone: 'Stop using it', un_done: '{name} was uninstalled.',
     ph_source: 'Downloading the source code', ph_unpack: 'Unpacking what was downloaded',
     ph_tools: 'Getting the tools to build the game (only the first time)', ph_libs: 'Downloading a few extra pieces',
+    ph_retry: 'The download did not get through. Trying again on its own in a moment',
     ph_rom: 'Reading your game file', ph_recomp: 'Translating the original game for PC',
     ph_configure: 'Preparing the build', ph_compile: 'Building the game. This is the long part: it takes a few minutes',
     ph_place: 'Putting the game in its place', ph_tests: 'Checking that everything came out right',
@@ -480,6 +483,8 @@ const STR = {
     dx_locked_t: 'Windows ha bloqueado un archivo',
     dx_locked: 'Algo está usando un archivo que el launcher necesita. Cierra {name} y cualquier ventana abierta en su carpeta, y vuelve a intentarlo. Un antivirus revisando la carpeta también puede hacerlo: suele bastar con esperar un minuto.',
     dx_program_files: 'Su carpeta está dentro de Archivos de programa, donde Windows protege los archivos: una carpeta de instalación en otro sitio (Ajustes) lo evita.',
+    dx_server_down_t: 'El servidor de descargas no está disponible ahora',
+    dx_server_down: 'Es un problema temporal del servidor: tu PC y tu conexión están bien. Espera unos minutos y vuelve a intentarlo. Lo que ya se ha descargado se conserva.',
     dx_network_t: 'No se ha podido conectar para descargar',
     dx_network: 'El launcher no ha podido llegar a GitHub. Comprueba tu conexión a internet: un cortafuegos, una VPN o un antivirus que revise el tráfico web también pueden bloquearlo.',
     task_setup: 'Instalando {name}', task_build: 'Compilando {name}', task_update: 'Actualizando {name}',
@@ -492,6 +497,7 @@ const STR = {
     un_go: 'Borrar y desinstalar', un_go_clone: 'Dejar de usarla', un_done: '{name} se ha desinstalado.',
     ph_source: 'Descargando el código fuente', ph_unpack: 'Descomprimiendo lo descargado',
     ph_tools: 'Bajando las herramientas para montar el juego (solo la primera vez)', ph_libs: 'Descargando unas piezas más',
+    ph_retry: 'La descarga ha fallado. Se reintenta sola en un momento',
     ph_rom: 'Leyendo tu archivo del juego', ph_recomp: 'Traduciendo el juego original para PC',
     ph_configure: 'Preparando el montaje', ph_compile: 'Montando el juego. Es la parte larga: tarda unos minutos',
     ph_place: 'Colocando el juego en su sitio', ph_tests: 'Comprobando que todo ha salido bien',
@@ -3809,6 +3815,9 @@ function renderDiagnosis(dx) {
       ico = 'lock'; text = [t('dx_locked', { name })];
       if (p && /\\program files/i.test(p.dir || '')) tip = t('dx_program_files');
       break;
+    case 'server_down':
+      ico = 'refresh'; text = [t('dx_server_down')];
+      break;
     case 'network':
       ico = 'refresh'; text = [t('dx_network')];
       break;
@@ -3834,13 +3843,22 @@ function appendLog(text) {
   const mb = /^\s+(\d+(?: of \d+)? MB)$/.exec(text);
   task.amount = mb ? mb[1] : (/^\s/.test(text) ? task.amount : '');
   const phase = PHASES.find(([re]) => re.test(m ? m[3] : text));
-  if (phase) task.phase = phase[1];
+  if (phase) {
+    // Between two attempts it says so; once data comes it is the phase again
+    if (phase[1] !== 'ph_retry') task.resume = '';
+    else {
+      if (task.phase !== 'ph_retry') task.resume = task.phase;
+      task.amount = '';   // the next attempt starts from zero
+    }
+    task.phase = phase[1];
+  } else if (mb && task.phase === 'ph_retry') task.phase = task.resume;
   else if (m) task.phase = '';   // a step with no plain wording: its own name
 }
 
 // What the engine's and the projects' lines mean, for someone who has never
 // built a program. First match wins.
 const PHASES = [
+  [/ Trying again in \d+ s \(/, 'ph_retry'],
   [/^Downloading the source of /, 'ph_source'],
   [/^Unpacking\.\.\.$/, 'ph_unpack'],
   [/^(Getting the build tools|Downloading (llvm-mingw|cmake|ninja|python)\b|Unpacking )/i, 'ph_tools'],

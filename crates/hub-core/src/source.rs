@@ -2,6 +2,7 @@
 //! button gives, for one exact commit. Source code only: nothing built is ever
 //! downloaded.
 
+use crate::download::{download, Client};
 use crate::{agent, err, http_error, registry::Project, runner::Cancel, Result};
 use sha2::{Digest, Sha256};
 use std::fs::{self, File};
@@ -24,7 +25,7 @@ pub fn install(project: &Project, dest: &Path, cancel: &Cancel, log: &mut dyn Fn
     let staging = parent.join(format!(".{tag}.installing"));
     let result = (|| {
         log(&format!("Downloading the source of {}...", project.name));
-        download(&zip_url(project), &zip_path, cancel, log)?;
+        download(&Client::new(), &zip_url(project), &zip_path, cancel, log)?;
         log("Unpacking...");
         let _ = fs::remove_dir_all(&staging);
         let zip = File::open(&zip_path).map_err(err("Could not open the download"))?;
@@ -103,31 +104,6 @@ fn branch_commit(advert: &[u8], branch: &str) -> Option<String> {
 
 fn dir_has_files(dir: &Path) -> bool {
     fs::read_dir(dir).map(|mut d| d.next().is_some()).unwrap_or(false)
-}
-
-pub(crate) fn download(url: &str, to: &Path, cancel: &Cancel, log: &mut dyn FnMut(&str)) -> Result<()> {
-    // No overall limit: only a connection that goes quiet for a minute fails
-    let resp = agent(60).get(url).call().map_err(|e| http_error(url, e))?;
-    let mut reader = resp.into_reader();
-    let mut file = File::create(to).map_err(err("Could not write the download"))?;
-    let mut buf = vec![0u8; 256 * 1024];
-    let (mut total, mut next_report) = (0u64, 0u64);
-    loop {
-        if cancel.was_asked() {
-            return Err("Cancelled.".into());
-        }
-        let n = reader.read(&mut buf).map_err(err("The download was cut off"))?;
-        if n == 0 {
-            break;
-        }
-        file.write_all(&buf[..n]).map_err(err("Could not write the download"))?;
-        total += n as u64;
-        if total >= next_report {
-            log(&format!("  {} MB", total / (1024 * 1024)));
-            next_report = total + 16 * 1024 * 1024;
-        }
-    }
-    Ok(())
 }
 
 /// Each unpacked file's path and SHA256, and the commit the zip was made from.
