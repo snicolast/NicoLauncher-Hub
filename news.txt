@@ -18,6 +18,11 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[55] 2026-12-29
+- Launcher 0.4.25: every game in the Library fits in the window without scrolling. The header takes less space, and nothing in the second row is cut off anymore
+- As your library grows, the covers get smaller to keep every game in sight, with up to five in a row. Very large libraries still scroll
+- In Recently played, each game shows when you last played it next to its status
+
 [54] 2026-12-27
 - Launcher 0.4.24: downloads no longer give up when GitHub is down for a moment. The launcher waits and tries again on its own, for about two minutes, when you install or update a game
 - If the server is still down after that, it says so in plain words, with a button to try again
