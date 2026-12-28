@@ -2420,7 +2420,7 @@ function renderLibrary() {
     const node = el('div', card,
       art, top,
       el('div', { class: 'card-foot' },
-        el('div', {}, el('h3', {}, libraryName(p)), el('div', { class: 'state' }, ...stateLine(p)),
+        el('div', {}, el('h3', { title: libraryName(p) }, libraryName(p)), el('div', { class: 'state' }, ...stateLine(p)),
           snap.sort === 'recent' ? el('div', { class: 'played dim small' }, playedText(p)) : null),
         achBadge(p)));
     node.dataset.id = p.id;
@@ -2460,10 +2460,33 @@ function renderLibrary() {
 function fillCards(movable, nodes) {
   const cards = $('cards');
   const drawn = movable + '|' + nodes.map((n) => n.outerHTML).join('');
-  if (cards.drawn === drawn) return;
-  cards.drawn = drawn;
-  cards.replaceChildren(...nodes);
+  if (cards.drawn !== drawn) {
+    cards.drawn = drawn;
+    cards.replaceChildren(...nodes);
+  }
+  fitLibrary();
 }
+
+// Every game in sight without scrolling: three covers in a row, or as many
+// more as it takes for the last row to fit in the window. Covers are never
+// narrower than COVER_MIN: with more games than that leaves room for, the
+// page scrolls. A list only gets lower rows
+const COVER_MIN = 170;
+function fitLibrary() {
+  const page = $('view-library'), cards = $('cards');
+  if (dragging || !page.clientHeight) return;
+  const fits = () => page.scrollHeight <= page.clientHeight + 1;
+  cards.classList.remove('tight');
+  if (listMode) { cards.classList.toggle('tight', !fits()); return; }
+  const gap = parseFloat(getComputedStyle(cards).columnGap) || 0;
+  const most = Math.max(1, Math.floor((cards.clientWidth + gap) / (COVER_MIN + gap)));
+  for (let cols = Math.min(3, most); cols <= most; cols++) {
+    cards.style.setProperty('--cols', cols);
+    cards.classList.toggle('tight', (cards.clientWidth + gap) / cols - gap < 200);
+    if (fits()) break;
+  }
+}
+new ResizeObserver(fitLibrary).observe($('view-library'));
 
 function playedText(p) {
   if (!p.last_played) return t('played_never');

@@ -192,16 +192,25 @@ summary:hover { color: white; }
   .home-news .section-head { padding-top: 22px; }
 }
 
-/* Library, including the keyboard and pointer sortable cover rows */
+/* Library, including the keyboard and pointer sortable cover rows. The title
+   and the filters are kept low so that the games fit the window; how many
+   covers go in a row is worked out from how many there are (fitLibrary) */
+#view-library { padding-block: 20px 14px; }
+#view-library .page-head { align-items: center; margin-bottom: 10px; }
+#view-library .page-head > div:first-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 16px; min-width: 0; }
+#view-library .page-head h1 { font-size: 34px; }
+#view-library .page-head p { margin: 0; }
+#view-library .lib-tools { flex: none; }
+#view-library .callout { padding-block: 12px; margin-bottom: 12px; }
 .filters, .mode, .tab-line, .mail-tabs { display: flex; gap: 20px; align-items: center; }
-.filters { margin: 0 0 20px; flex-wrap: wrap; }
+.filters { margin: 0 0 12px; flex-wrap: wrap; }
 .mode { margin-left: auto; gap: 4px; }
 .mode button { padding: 8px; border-radius: 5px; }
 .mode button[aria-pressed=true] { background: #ffffff0c; }
 .filters button, .mail-tabs button { color: var(--dim); }
 .filters button:is([aria-pressed=true], :hover), .mail-tabs button:is([aria-pressed=true], :hover) { color: #fff; }
 .filters > button[aria-pressed=true] { color: var(--accent-2); }
-.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 17px; }
+.cards { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 14px 17px; }
 #cards .card {
   aspect-ratio: auto; background: transparent; border: none; border-radius: 7px; padding-top: 56.25%; box-shadow: none; min-width: 0;
 }
@@ -228,16 +237,25 @@ summary:hover { color: white; }
 }
 #cards .card-foot .btn .ico { width: 14px; height: 14px; }
 #cards .card-foot .btn:hover { color: white; }
+/* When it was last played, beside its state: a row of its own would push
+   the covers to a smaller size only in that order */
+#cards .card-foot .played { display: inline-block; margin: 4px 0 0 6px; font-size: 12px; white-space: nowrap; }
+#cards .card-foot .played::before { content: '· '; }
 #cards .ach-badge { font-size: 11px; padding: 2px 4px; }
 #cards.list-mode { grid-template-columns: 1fr; gap: 0; }
-#cards.list-mode .card { display: flex; align-items: center; gap: 18px; padding: 11px 0; border-bottom: var(--rule); border-radius: 0; }
+#cards.list-mode .card { display: flex; align-items: center; gap: 18px; padding: 7px 0; border-bottom: var(--rule); border-radius: 0; }
 #cards.list-mode .art { position: relative; width: 116px; flex: none; }
 #cards.list-mode .card-top { position: static; aspect-ratio: auto; width: auto; order: 3; }
 #cards.list-mode .card-flags { position: static; }
 #cards.list-mode .card-foot { flex: 1; margin: 0; align-items: center; gap: 20px; }
 #cards.list-mode :is(.card-logo,.card-title), #cards.list-mode .card::before { display: none; }
-@media(max-width: 1150px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media(min-width: 2100px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Many games: small covers keep their name on one line, a list its rows low */
+#cards.tight .card-foot { margin-top: 7px; min-height: 0; }
+#cards.tight .card-foot h3 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cards.tight:not(.list-mode) .card-foot .state { display: flex; white-space: nowrap; overflow: hidden; }
+#cards.tight:not(.list-mode) .card-flags { zoom: .8; }
+#cards.list-mode.tight .art { width: 78px; }
+#cards.list-mode.tight .card-foot { margin: 0; }
 
 /* Game page: it fits the window (laid out for 1280 x 720, zoomed with it)
    and does not scroll. A header of fixed height, then the tabs, then the
