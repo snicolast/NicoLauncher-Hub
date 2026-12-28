@@ -51,10 +51,6 @@ body { display: flex; flex-direction: column; }
 /* The launcher's own mark: the "o" of its logo */
 .mark { width: 30px; height: 30px; border-radius: 9px; flex: none; background: url(img/mark.png) center / cover; box-shadow: 0 6px 18px rgba(79, 140, 255, .25); }
 .mark.xl { width: 64px; height: 64px; border-radius: 16px; }
-.by { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
-.by img { height: 13px; width: auto; display: block; }
-.by-link { padding: 4px 2px; border: 0; background: none; cursor: pointer; opacity: .85; transition: opacity .15s, transform .15s var(--ease); }
-.by-link:hover, .by-link:focus-visible { opacity: 1; transform: translateY(-1px); }
 .ico { width: 18px; height: 18px; flex: none; display: inline-grid; place-items: center; }
 .ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ico svg svg { fill: currentColor; stroke: none; }
@@ -939,8 +935,6 @@ main { isolation: isolate; }
 .side-foot { padding: 10px 2px 0; }
 .side-coffee { padding: 9px 12px; }
 .side-coffee small { color: #a9a07a; font-size: 11px; margin-top: 2px; }
-.by { margin-bottom: 0; }
-.by #version { margin-left: auto; font-size: 11.5px; color: #6f7a95; }
 
 /* ---------------------------------------------------------------- pieces */
 .overline { font: 600 11.5px/1 "Segoe UI", Inter, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--accent-2); }
