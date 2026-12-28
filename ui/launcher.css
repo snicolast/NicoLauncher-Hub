@@ -252,7 +252,7 @@ summary:hover { color: white; }
 /* Many games: small covers keep their name on one line, a list its rows low */
 #cards.tight .card-foot { margin-top: 7px; min-height: 0; }
 #cards.tight .card-foot h3 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#cards.tight:not(.list-mode) .card-foot .state { display: flex; white-space: nowrap; overflow: hidden; }
+#cards.tight:not(.list-mode) .card-foot .state { display: flex; white-space: nowrap; }
 #cards.tight .card-flags { zoom: .8; }
 #cards.list-mode.tight .art { width: 78px; }
 #cards.list-mode.tight .card-foot { margin: 0; }
