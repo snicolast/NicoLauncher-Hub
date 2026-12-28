@@ -20,17 +20,22 @@ pub fn keep(window: &WebviewWindow) {
     zoom(window, &last);
     let (w, l) = (window.clone(), last.clone());
     window.on_window_event(move |event| {
-        if matches!(event, WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }) {
+        // Focused: back from Windows Settings, where the text size is changed
+        if matches!(event, WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } | WindowEvent::Focused(true)) {
             zoom(&w, &l);
         }
     });
     #[cfg(windows)]
-    lock_ratio(window);
+    {
+        follow_scale(window, last);
+        lock_ratio(window);
+    }
 }
 
-/// How much the page is zoomed in a window of this size (logical pixels)
+/// How much the page is zoomed in a window of this size, in the page's pixels
+/// before the zoom: the window's own divided by the scale the page is drawn at
 pub fn zoom_for(width: f64, height: f64) -> f64 {
-    (width / PAGE_WIDTH).min(height / PAGE_HEIGHT).clamp(0.5, 4.0)
+    (width / PAGE_WIDTH).min(height / PAGE_HEIGHT).clamp(0.25, 4.0)
 }
 
 /// The largest 16:9 size that fits in `share` of a screen's free area
@@ -39,16 +44,65 @@ pub fn fit_16_9(area_width: f64, area_height: f64, share: f64) -> (f64, f64) {
     (width, width * 9.0 / 16.0)
 }
 
-fn zoom(window: &WebviewWindow, last: &AtomicU64) {
-    let (Ok(size), Ok(scale)) = (window.inner_size(), window.scale_factor()) else { return };
+/// Zooms the page to fill the window. On Windows the page is drawn at the
+/// screen's scale times the text size of the accessibility settings, and only
+/// WebView2 knows both: with the screen's alone, a text size of 150% would
+/// leave the page two thirds of the room it is laid out for
+fn zoom(window: &WebviewWindow, last: &Arc<AtomicU64>) {
+    let (Ok(size), Ok(screen_scale)) = (window.inner_size(), window.scale_factor()) else { return };
     // Minimized
-    if size.width == 0 || size.height == 0 || scale <= 0.0 {
+    if size.width == 0 || size.height == 0 || screen_scale <= 0.0 {
         return;
     }
-    let z = zoom_for(size.width as f64 / scale, size.height as f64 / scale);
-    if last.swap(z.to_bits(), Ordering::Relaxed) != z.to_bits() {
-        let _ = window.set_zoom(z);
+    let (width, height) = (size.width as f64, size.height as f64);
+    #[cfg(windows)]
+    {
+        let last = last.clone();
+        let _ = window.with_webview(move |webview| {
+            let controller = webview.controller();
+            let scale = drawn_scale(&controller).unwrap_or(screen_scale);
+            let z = zoom_for(width / scale, height / scale);
+            if last.swap(z.to_bits(), Ordering::Relaxed) != z.to_bits() {
+                let _ = unsafe { controller.SetZoomFactor(z) };
+            }
+        });
     }
+    #[cfg(not(windows))]
+    {
+        let z = zoom_for(width / screen_scale, height / screen_scale);
+        if last.swap(z.to_bits(), Ordering::Relaxed) != z.to_bits() {
+            let _ = window.set_zoom(z);
+        }
+    }
+}
+
+/// The scale WebView2 draws at, before the zoom: screen and text size
+#[cfg(windows)]
+fn drawn_scale(controller: &webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Controller) -> Option<f64> {
+    use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Controller3;
+    use windows::core::Interface;
+    let mut scale = 0.0;
+    unsafe { controller.cast::<ICoreWebView2Controller3>().ok()?.RasterizationScale(&mut scale).ok()? };
+    (scale > 0.0).then_some(scale)
+}
+
+/// WebView2 takes up a new scale in its own time, maybe after the window's
+/// events: the page is zoomed again when it has
+#[cfg(windows)]
+fn follow_scale(window: &WebviewWindow, last: Arc<AtomicU64>) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Controller3;
+    use webview2_com::RasterizationScaleChangedEventHandler;
+    use windows::core::Interface;
+    let w = window.clone();
+    let _ = window.with_webview(move |webview| {
+        let Ok(controller) = webview.controller().cast::<ICoreWebView2Controller3>() else { return };
+        let handler = RasterizationScaleChangedEventHandler::create(Box::new(move |_, _| {
+            zoom(&w, &last);
+            Ok(())
+        }));
+        let mut token = 0;
+        let _ = unsafe { controller.add_RasterizationScaleChanged(&handler, &mut token) };
+    });
 }
 
 /// A screen too small for the window it opens with (a small laptop with large
@@ -171,7 +225,20 @@ mod tests {
         // Maximized on a 16:10 screen: the narrower side decides
         assert_eq!(zoom_for(1920.0, 1152.0), 1.5);
         assert!((zoom_for(1920.0, 1032.0) - 1032.0 / 720.0).abs() < 1e-9);
-        assert_eq!(zoom_for(100.0, 100.0), 0.5);
+        assert_eq!(zoom_for(100.0, 100.0), 0.25);
+    }
+
+    #[test]
+    fn page_keeps_its_room_with_large_text() {
+        // A 1920 x 1080 window at 150%, alone and with the text size at 151%:
+        // the page has its 1280 x 720 either way
+        for scale in [1.5, 1.5 * 1.51] {
+            let z = zoom_for(1920.0 / scale, 1080.0 / scale);
+            assert!((1920.0 / (scale * z) - PAGE_WIDTH).abs() < 1e-6);
+            assert!((1080.0 / (scale * z) - PAGE_HEIGHT).abs() < 1e-6);
+        }
+        // The smallest window with the largest text, 225%
+        assert!(zoom_for(960.0 / 2.25, 540.0 / 2.25) * 2.25 <= 0.75 + 1e-9);
     }
 
     #[test]

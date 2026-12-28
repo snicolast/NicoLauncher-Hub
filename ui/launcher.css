@@ -23,7 +23,7 @@ body { font: 14px/1.5 DM, "Segoe UI", sans-serif; }
 .side-coffee { align-items: flex-start; }
 .side-coffee small { color: #d5cba9; font-size: 12px; line-height: 1.42; margin: 6px 0 0 -25px; }
 .side-coffee:hover, .plain.coffee:hover { background: #ffcc291c; border-color: #ffd75a; color: #ffe490; }
-.side-foot .by { border-top: var(--rule); padding-top: 10px; }
+.side-version { border-top: var(--rule); padding: 10px 0 4px; font-size: 11.5px; color: #6f7a95; }
 .topnav { height: 60px; background: var(--bg); padding: 0 var(--pad); gap: clamp(14px, 2.4vw, 38px); }
 .topnav .nav, .topnav .nav.small { font: 700 14px DM; color: #b4c0d1; letter-spacing: 0; text-transform: none; padding: 0; }
 .topnav .nav::after { left: 0; right: 0; box-shadow: none; height: 2px; }
@@ -557,7 +557,7 @@ summary:hover { color: white; }
 @media(max-height: 700px) {
   .side-game { min-height: 34px; }
   .side-foot { margin-bottom: -4px; }
-  .side-foot .by { padding-top: 6px; }
+  .side-version { padding-top: 6px; }
   .side .brand { padding-block: 10px; }
   .side .brand-logo { max-width: 104px; }
   .side-coffee { margin-bottom: 6px; }
