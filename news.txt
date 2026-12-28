@@ -18,6 +18,10 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[56] 2026-12-29
+- Launcher 0.4.26: if you use a larger text size in Windows (Settings > Accessibility > Text size), the launcher no longer comes out too big, with things cut off or on top of each other
+- Everything in the launcher grows with its window: make the window larger to read more comfortably
+
 [55] 2026-12-29
 - Launcher 0.4.25: every game in the Library fits in the window without scrolling. The header takes less space, and nothing in the second row is cut off anymore
 - As your library grows, the covers get smaller to keep every game in sight, with up to five in a row. Very large libraries still scroll
