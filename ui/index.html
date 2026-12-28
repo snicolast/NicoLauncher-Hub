@@ -53,17 +53,23 @@
     <main id="main">
       <div class="ambient" id="ambient" aria-hidden="true"></div>
       <section id="view-home" class="view flush">
-        <div class="feature" id="feature">
-            <aside class="social" id="home-social">
-              <div class="social-head">
-                <svg class="social-badge" viewBox="0 0 27 19" aria-hidden="true"><rect width="27" height="19" rx="6"/><path d="M10.6 5.5v8l7-4z"/></svg>
-                <div class="social-who"><b>snicolast</b><span data-i18n="social_on"></span></div>
-                <button class="btn ghost small" id="home-channel" data-url="https://www.youtube.com/@snicolast"><span class="ico" data-icon="external"></span><span data-i18n="social_channel"></span></button>
-              </div>
-              <button class="video social-video" id="home-video"></button>
-            </aside>
-          <button id="engine-story" class="engine-story"></button>
-          <div id="season-feature" class="engine-story season-feature" role="button" tabindex="0" hidden></div>
+        <div class="home-left">
+          <div class="feature" id="feature">
+              <aside class="social" id="home-social">
+                <div class="social-head">
+                  <svg class="social-badge" viewBox="0 0 27 19" aria-hidden="true"><rect width="27" height="19" rx="6"/><path d="M10.6 5.5v8l7-4z"/></svg>
+                  <div class="social-who"><b>snicolast</b><span data-i18n="social_on"></span></div>
+                  <button class="btn ghost small" id="home-channel" data-url="https://www.youtube.com/@snicolast"><span class="ico" data-icon="external"></span><span data-i18n="social_channel"></span></button>
+                </div>
+                <button class="video social-video" id="home-video"></button>
+              </aside>
+            <button id="engine-story" class="engine-story"></button>
+            <div id="season-feature" class="engine-story season-feature" role="button" tabindex="0" hidden></div>
+          </div>
+          <section class="collection">
+            <div class="section-head"><h2 data-i18n="home_collection"></h2><button class="plain" id="all-games" data-i18n="all_games"></button></div>
+            <div class="machines" id="home-machines"></div>
+          </section>
         </div>
         <aside class="home-news">
           <div class="section-head"><div class="xmas-greet" id="xmas-greet" hidden></div><h2 data-i18n="home_news"></h2><button class="plain" id="home-reset" data-i18n="latest" hidden></button></div>
@@ -72,10 +78,6 @@
             <button class="plain" id="home-more" data-i18n="home_more" hidden></button>
           </div>
         </aside>
-        <section class="collection">
-          <div class="section-head"><h2 data-i18n="home_collection"></h2><button class="plain" id="all-games" data-i18n="all_games"></button></div>
-          <div class="machines" id="home-machines"></div>
-        </section>
       </section>
 
       <section id="view-about" class="view flush" hidden>
