@@ -14,6 +14,14 @@ struct Job<'a> {
     log: &'a mut dyn FnMut(&str),
 }
 
+// -E and -s only protect the initial interpreter. CMake and Ninja invoke
+// Python again without those flags and inherit the driver's environment.
+fn isolate_python(cmd: &mut Command) {
+    cmd.env_remove("PYTHONHOME")
+        .env_remove("PYTHONPATH")
+        .env("PYTHONNOUSERSITE", "1");
+}
+
 impl Job<'_> {
     fn run(&mut self, cwd: &Path, kit: &Path, args: &[&std::ffi::OsStr]) -> Result<()> {
         if self.cancel.was_asked() {
@@ -27,6 +35,7 @@ impl Job<'_> {
             .env_remove("LD_LIBRARY_PATH")
             .env_remove("LD_PRELOAD")
             .env("PATH", "/usr/bin:/bin");
+        isolate_python(&mut cmd);
         let code = runner::run(cmd, self.cancel, self.log).map_err(err(
             "Cannot run Linux build tools. Check execute permissions",
         ))?;
@@ -169,6 +178,33 @@ pub(super) fn smoke(dir: &Path, input: &Path, root: &Path) {
     };
     let kit = job.kit(&kit_root).unwrap();
     assert_eq!(job.kit(&kit_root).unwrap(), kit);
+    // Exercise the same FindPython3 probe as glslang with a broken Python
+    // environment. Keep these settings local to the child, even in tests.
+    let probe = root.join("find-python.cmake");
+    fs::write(
+        &probe,
+        r#"if(DEFINED ENV{PYTHONPATH} OR NOT "$ENV{PYTHONNOUSERSITE}" STREQUAL "1")
+    message(FATAL_ERROR "Host Python paths leaked into the build")
+endif()
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+"#,
+    )
+    .unwrap();
+    let mut cmake = Command::new(kit.join("cmake/bin/cmake"));
+    cmake
+        .current_dir(root)
+        .env("PYTHONHOME", root.join("invalid-home"))
+        .env("PYTHONPATH", root.join("invalid-path"))
+        .env("PYTHONNOUSERSITE", "")
+        .arg(format!(
+            "-DPython3_EXECUTABLE={}",
+            kit.join(PYTHON).display()
+        ))
+        .arg("-P")
+        .arg(&probe);
+    isolate_python(&mut cmake);
+    assert!(cmake.status().unwrap().success());
+
     // Real extractor must reject this arbitrary ZIP. Only a test builds
     // against the placeholder interface below, inside a temporary directory.
     let error = build_sr2(dir, input, &kit_root, &cancel, &mut log).unwrap_err();
