@@ -1776,7 +1776,7 @@ function fitHome() {
   const height = news.offsetTop + $('home-feed').offsetHeight +
     ($('home-more').hidden ? 0 : $('home-more').offsetHeight);
   const intro = $('feature').offsetHeight;
-  page.classList.toggle('wide-collection', height <= intro && page.clientHeight >= intro + 148);
+  page.classList.toggle('wide-collection', height <= intro && page.clientHeight >= intro + $('home-machines').closest('.collection').offsetHeight);
 }
 const homeObserver = new ResizeObserver(fitHome);
 for (const id of ['feature', 'view-home', 'home-feed', 'home-more']) homeObserver.observe($(id));

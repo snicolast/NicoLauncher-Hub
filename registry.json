@@ -195,7 +195,7 @@
       "credits": [
         { "github": "BrianGilbert", "role": "OGS-TS telemetry" },
         { "github": "antonioneves69", "role": "Wheel force feedback, Snowy stutter fix" },
-        { "github": "norpius", "role": "Photo mode" }
+        { "github": "norpius", "role": "Photo mode, speed blur, heat shimmer, race and replay fixes" }
       ],
       "about": {
         "original": "Sega Rally 2",

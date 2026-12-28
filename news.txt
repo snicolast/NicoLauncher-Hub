@@ -18,6 +18,9 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[57] 2026-12-29
+- Launcher 0.4.27: Home no longer scrolls as a whole while a game updates, only the news do
+
 [56] 2026-12-29
 - Launcher 0.4.26: if you use a larger text size in Windows (Settings > Accessibility > Text size), the launcher no longer comes out too big, with things cut off or on top of each other
 - Everything in the launcher grows with its window: make the window larger to read more comfortably
