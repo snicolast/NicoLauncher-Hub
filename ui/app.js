@@ -139,6 +139,7 @@ const STR = {
     credits_rule_roms: 'It does not include, download or link to game ROMs. You use your own copy.',
     credits_rule_builds: 'It does not download or share built games. Each project is built on your PC from its source code.',
     credits_rule_affiliation: 'These are unofficial fan projects, not affiliated with the owners of the original games.',
+    discord_join: 'Join the community on Discord', discord_ask: 'A question, or just a chat?', discord_ask_text: 'Ask the community on Discord.',
     support_title: 'Buy me a coffee',
     support_text: 'The launcher and every project are free. A coffee is an optional thank-you that helps cover the tools and the hours behind them, and it unlocks nothing.',
     support_side: 'Free, open source, always. Support keeps classic games alive on modern PCs.',
@@ -459,6 +460,7 @@ const STR = {
     credits_rule_roms: 'No incluye, descarga ni enlaza ROMs de juegos. Usas tu propia copia.',
     credits_rule_builds: 'No descarga ni comparte juegos compilados. Cada proyecto se compila en tu PC desde su código fuente.',
     credits_rule_affiliation: 'Son proyectos de fans no oficiales, sin relación con los dueños de los juegos originales.',
+    discord_join: 'Únete a la comunidad en Discord', discord_ask: '¿Una duda o quieres charlar?', discord_ask_text: 'Pregunta a la comunidad en Discord.',
     support_title: 'Invítame a un café',
     support_text: 'El launcher y todos los proyectos son gratis. El café es una forma opcional de dar las gracias que ayuda a cubrir las herramientas y las horas que llevan, y no desbloquea nada.',
     support_side: 'Gratis y de código abierto, siempre. Tu apoyo mantiene vivos los clásicos en el PC.',
@@ -669,6 +671,7 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.600v.200"/>',
   shield: '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   coffee: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.500a2.500 2.500 0 0 1 0 5H16"/><path d="M8 3v2.500M11.500 3v2.500"/>',
+  discord: '<path fill="currentColor" stroke="none" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>',
   youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.200v5.600l5-2.800z" fill="currentColor" stroke="none"/>',
   play: '<path d="M7 4.500v15l13-7.500z" fill="currentColor" stroke="none"/>',
   download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
@@ -4271,6 +4274,7 @@ function render() {
   $('version').textContent = 'v' + snap.version + (snap.portable ? ' · ' + t('portable') : '');
   $('version').title = snap.portable || '';
   $('side-coffee').title = t('support_text');
+  $('tb-discord').title = t('discord_join');
   renderUpdates();
   noticeAchievements();
   renderAnnounce();
