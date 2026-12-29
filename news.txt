@@ -18,6 +18,9 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[59] 2026-12-30
+- Launcher 0.4.29: small text improvements
+
 [58] 2026-12-29
 - Launcher 0.4.28: the community now has a Discord. Join from the new button at the top of the window, or from Feedback and Credits
 
