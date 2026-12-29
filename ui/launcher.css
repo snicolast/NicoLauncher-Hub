@@ -9,6 +9,9 @@
 body { font: 14px/1.5 DM, "Segoe UI", sans-serif; }
 .stage { border-radius: 0; box-shadow: none; border-color: #ffffff19; }
 .titlebar { border-bottom: var(--rule); }
+/* Discord, in its own colour, over the wire of the Christmas lights */
+.tb-btn.discord { z-index: 2; color: #fff; background: #5865f2; border-color: #7983f5; }
+.tb-btn.discord:hover { background: #6c78f6; }
 .side { width: clamp(194px, 17.8vw, 290px); background: linear-gradient(#191f2a, #131820 60%); }
 .side .brand { background: none; border: none; }
 .side .brand-logo { width: 70%; max-width: 180px; }
@@ -472,6 +475,7 @@ summary:hover { color: white; }
 .credits-list .more { mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
 .credits-hero .plain:not(.coffee) { color: white; font-size: 14px; }
 .credits-hero .plain:first-child .ico { color: #ff4559; width: 20px; height: 20px; }
+.credits-hero .plain.discord .ico { color: #7f8aff; width: 19px; height: 19px; }
 .credits-list > section:first-child { border-right: var(--rule); padding-right: var(--pad); }
 .credits-list h2 { margin: 0; }
 .credits-list :is(#contributors,#c-repos) { margin-top: 6px; }
@@ -531,7 +535,15 @@ summary:hover { color: white; }
 .topic > .ico { margin-left: auto; color: var(--dim); }
 .topic:disabled { opacity: .45; cursor: default; }
 .topic small { display: block; color: var(--dim); font-size: 12px; margin-top: 3px; }
-#fb-cards { margin: 18px 0 22px; }
+#fb-cards { margin: 18px 0 16px; }
+.fb-discord {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 14px; padding: 10px 12px; text-align: left; cursor: pointer;
+  color: #fff; font: inherit; border: 1px solid #5865f288; border-radius: 8px; background: #5865f224;
+}
+.fb-discord:hover { background: #5865f23d; border-color: #7983f5; }
+.fb-discord .ico { flex: none; width: 24px; height: 24px; color: #8f98ff; }
+.fb-discord b, .fb-discord small { display: block; }
+.fb-discord small { color: #c0c7e2; font-size: 12.5px; line-height: 1.4; }
 #compose .fb-badge { background: none; border: none; width: 23px; height: 22px; }
 #compose h2, #view-feedback .panel h2 { font-size: clamp(22px,1.85vw,30px); }
 #compose .dim { font-size: 13px; }
