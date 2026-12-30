@@ -21,7 +21,7 @@
 [60] 2026-12-31
 - Launcher 0.4.30: the Discord buttons now tell you first what Discord is for, chatting with other players. For technical help, Feedback is the place
 - In the Roadmap, "Recompiling" is now called "In development"
-- New line under Buy me a coffee: games vanish when their hardware dies. Nico exists so they don't
+- Some text improvements
 
 [59] 2026-12-30
 - Launcher 0.4.29: small text improvements
