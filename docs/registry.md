@@ -40,7 +40,7 @@ Each project and each `coming_soon` entry has a `stage`:
 | --- | --- | --- |
 | `radar` | `coming_soon` | On the radar: being looked at, nothing started. Shown on the Roadmap only |
 | `research` | `coming_soon` (the default) | Research |
-| `recompiling` | `coming_soon` | Recompiling |
+| `recompiling` | `coming_soon` | In development |
 | `preview` | `projects` | Preview |
 | `playable` | `projects` (the default) | Not on the Roadmap: it is in the Library |
 | `polished` | `projects` | Not on the Roadmap: it is in the Library |
