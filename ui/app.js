@@ -62,7 +62,7 @@ const STR = {
     nav_library: 'Library', nav_settings: 'Settings', nav_credits: 'Credits',
     by_author: 'by', refresh: 'Refresh', lib_sub: '{n} projects · {ready} ready to play',
     linux_preview: 'Linux preview',
-    linux_help: 'Choose a folder, download Nico SR2 and select your ZIP. Build runs locally. Play uses Proton through umu-run.',
+    linux_help: 'Choose a folder, download Nico SR2 or Nico TLW and select your ZIP. Build runs locally. Play uses Proton through umu-run.',
     linux_zip: 'Select your own {file}. Only the path is saved. You can come back later without downloading the source again.',
     linux_selected: 'ZIP selected',
     linux_link: 'Add source folder shortcut to desktop',
@@ -71,8 +71,8 @@ const STR = {
     linux_ready: 'ZIP selected. Build downloads the tools (about 209 MiB) and game dependencies, then extracts your ZIP locally.',
     linux_built: 'Play uses umu-run. The first launch may download Proton and the Steam runtime. This can take several minutes.',
     linux_missing: 'Install umu-launcher so umu-run is available in PATH or ~/.local/bin. Then press Play again.',
-    linux_starting: 'Starting Nico SR2 with Proton. First launch can take several minutes.',
-    linux_failed: 'Nico SR2 could not run with Proton. Check the log in the game folder.',
+    linux_starting: 'Starting {name} with Proton. First launch can take several minutes.',
+    linux_failed: 'The game could not run with Proton. Check the log in the game folder.',
     linux_rebuild: 'ZIP selected. Choose Rebuild game in settings to use it.',
     first_run_title: 'Welcome', about: 'About', screenshots: 'Screenshots', language_help: 'The language of the launcher.',
     credits_projects: 'Projects and credits', show_log: 'Show log', hide_log: 'Hide log',
@@ -392,7 +392,7 @@ const STR = {
     nav_library: 'Biblioteca', nav_settings: 'Ajustes', nav_credits: 'Créditos',
     by_author: 'por', refresh: 'Actualizar lista', lib_sub: '{n} proyectos · {ready} listos para jugar',
     linux_preview: 'Vista previa de Linux',
-    linux_help: 'Elige una carpeta, descarga Nico SR2 y selecciona tu ZIP. El juego se compila en tu equipo y se abre con Proton mediante umu-run.',
+    linux_help: 'Elige una carpeta, descarga Nico SR2 o Nico TLW y selecciona tu ZIP. El juego se compila en tu equipo y se abre con Proton mediante umu-run.',
     linux_zip: 'Selecciona tu propio {file}. Solo se guarda la ruta. Puedes volver más tarde sin descargar el código de nuevo.',
     linux_selected: 'ZIP seleccionado',
     linux_link: 'Crear acceso a la carpeta del código en el escritorio',
@@ -401,8 +401,8 @@ const STR = {
     linux_ready: 'ZIP seleccionado. Al compilar se descargan las herramientas (unos 209 MiB) y las dependencias del juego. Tu ZIP se extrae en local.',
     linux_built: 'Jugar usa umu-run. El primer arranque puede descargar Proton y el entorno de Steam y tardar varios minutos.',
     linux_missing: 'Instala umu-launcher para que umu-run esté en el PATH o en ~/.local/bin. Después vuelve a pulsar Jugar.',
-    linux_starting: 'Iniciando Nico SR2 con Proton. La primera vez puede tardar varios minutos.',
-    linux_failed: 'No se ha podido ejecutar Nico SR2 con Proton. Consulta el registro en la carpeta del juego.',
+    linux_starting: 'Iniciando {name} con Proton. La primera vez puede tardar varios minutos.',
+    linux_failed: 'No se ha podido ejecutar el juego con Proton. Consulta el registro en la carpeta del juego.',
     linux_rebuild: 'ZIP seleccionado. Para usarlo, elige Recompilar el juego en los ajustes.',
     first_run_title: 'Bienvenido', about: 'Acerca de', screenshots: 'Capturas', language_help: 'El idioma del launcher.',
     credits_projects: 'Proyectos y créditos', show_log: 'Ver log', hide_log: 'Ocultar log',
@@ -1569,7 +1569,7 @@ async function chooseExisting(p) {
 }
 
 function primaryButton(p, large) {
-  if (snap.linux_preview && p.id !== 'segarally2') {
+  if (snap.linux_preview && !p.linux_supported) {
     return el('button', { class: 'btn' + (large ? ' lg' : ''), disabled: true, title: t('linux_help') },
       t('do_install'));
   }
@@ -1598,7 +1598,7 @@ function primaryButton(p, large) {
           }
         }
         if ((await call('launch', { id: p.id })) !== undefined) {
-          if (snap.linux_preview) toast(t('linux_starting'), true);
+          if (snap.linux_preview) toast(t('linux_starting', { name: p.name }), true);
           update('snapshot');
         }
       }, 'play');
@@ -2833,9 +2833,9 @@ function renderProject() {
     if (manageMenu.project === p.id) fillManageMenu(p); else closeManageMenu();
   }
   // Play would start the old version until the update is finished
-  const pilot = snap.linux_preview && p.id === 'segarally2';
-  $('p-note').hidden = !p.rebuild_pending && !pilot;
-  if (pilot) {
+  const linuxGame = snap.linux_preview && p.linux_supported;
+  $('p-note').hidden = !p.rebuild_pending && !linuxGame;
+  if (linuxGame) {
     const hint = p.state === 'not_installed' ? 'linux_help' : p.state === 'needs_input' ? 'linux_zip' : p.state !== 'ready' ? 'linux_ready' : p.umu_available ? 'linux_built' : 'linux_missing';
     $('p-note').replaceChildren(icon('info'), t(hint, { file: p.input_label }));
   } else {
@@ -3354,7 +3354,7 @@ function renderStorage() {
   // Every drive once, with what is free on it
   const drives = new Map();
   if (snap.linux_preview && snap.install_root) {
-    const d = diskOf('segarally2');
+    const d = disk.projects.find((entry) => entry.drive && entry.free != null);
     if (d && d.drive && d.free != null) drives.set(d.drive, d.free);
   }
   for (const { d } of games) if (d.drive && d.free != null) drives.set(d.drive, d.free);

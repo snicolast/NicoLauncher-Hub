@@ -177,6 +177,8 @@ struct CreditView {
 #[derive(Serialize)]
 struct ProjectView {
     #[cfg(target_os = "linux")]
+    linux_supported: bool,
+    #[cfg(target_os = "linux")]
     umu_available: bool,
     id: String,
     /// The name the user gave it, or the registry's.
@@ -290,6 +292,8 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                 _ => None,
             };
             ProjectView {
+                #[cfg(target_os = "linux")]
+                linux_supported: linux::supported(&p.id),
                 #[cfg(target_os = "linux")]
                 umu_available: state == State::Ready && linux::proton::umu().is_some(),
                 id: p.id.clone(),
@@ -682,7 +686,7 @@ fn set_install_root(hub: tauri::State<Hub>, path: PathBuf) -> Result<Snapshot, S
     let path = linux::writable_root(&path)?;
     #[cfg(target_os = "linux")]
     if !running(hub.clone()).is_empty() {
-        return Err("Close Nico SR2 before changing folders.".into());
+        return Err("Close running games before changing folders.".into());
     }
     if hub.task.lock().unwrap().is_some() {
         return Err("A task is still running: wait for it to end first.".into());
@@ -763,12 +767,12 @@ fn quit(app: AppHandle) {
 /// uploaded or downloaded.
 #[tauri::command]
 fn set_input(hub: tauri::State<Hub>, id: String, path: PathBuf) -> Result<Snapshot, String> {
-    find_project(&hub, &id)?;
+    let _project = find_project(&hub, &id)?;
     #[cfg(target_os = "linux")]
     {
         let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Choose a games folder first.")?;
-        if linux::running(&dir.join(linux::proton::EXE)) {
-            return Err("Close Nico SR2 before changing the ZIP.".into());
+        if project::is_running(&_project, &dir) {
+            return Err("Close the game before changing the ZIP.".into());
         }
         linux::check_input(&id, &dir, &path)?;
     }
@@ -985,7 +989,7 @@ fn art_response(dir: &Path, name: &str) -> tauri::http::Response<Vec<u8>> {
 #[cfg(target_os = "linux")]
 #[tauri::command]
 fn launch(app: AppHandle, hub: tauri::State<Hub>, id: String) -> Result<(), String> {
-    if id != linux::PILOT { return Err("Only Nico SR2 can run in this preview.".into()); }
+    if !linux::supported(&id) { return Err("This game cannot run in this preview.".into()); }
     let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Not installed.")?;
     let task = hub.task.lock().unwrap();
     if task.is_some() { return Err("Wait for the current task to finish.".into()); }
@@ -1077,7 +1081,7 @@ fn disk_usage(hub: tauri::State<Hub>) -> DiskView {
             .map(|p| {
                 let dir = config.project_dir(&p.id);
                 #[cfg(target_os = "linux")]
-                let installed = p.id == linux::PILOT && dir.as_deref().is_some_and(linux::prepared);
+                let installed = dir.as_deref().is_some_and(|d| linux::prepared(&p.id, d));
                 #[cfg(not(target_os = "linux"))]
                 let installed = dir.as_deref().is_some_and(|d| project::is_installed(p, d));
                 ProjectDisk {
@@ -1101,9 +1105,9 @@ fn disk_usage(hub: tauri::State<Hub>) -> DiskView {
 #[cfg(target_os = "linux")]
 #[tauri::command]
 fn desktop_shortcut(app: AppHandle, hub: tauri::State<Hub>, id: String) -> Result<(), String> {
-    if id != linux::PILOT { return Err("Only Nico SR2 is available.".into()); }
+    if !linux::supported(&id) { return Err("Game unavailable in this preview.".into()); }
     let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Choose a games folder first.")?;
-    linux::shortcut(&dir, &app.path().desktop_dir().map_err(|e| e.to_string())?)
+    linux::shortcut(&id, &dir, &app.path().desktop_dir().map_err(|e| e.to_string())?)
 }
 
 /// A shortcut to the built game on the desktop.
@@ -1130,10 +1134,10 @@ fn system_info() -> SystemInfo {
 #[tauri::command]
 fn open_folder(hub: tauri::State<Hub>, id: String) -> Result<(), String> {
     #[cfg(target_os = "linux")]
-    if id != linux::PILOT { return Err("Only Nico SR2 is available.".into()); }
+    if !linux::supported(&id) { return Err("Game unavailable in this preview.".into()); }
     let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Not installed.")?;
     #[cfg(target_os = "linux")]
-    if !linux::prepared(&dir) { return Err("The SR2 source folder is not available.".into()); }
+    if !linux::prepared(&id, &dir) { return Err("The game source folder is not available.".into()); }
     if !dir.is_dir() {
         return Err("Not installed.".into());
     }
@@ -1252,8 +1256,8 @@ fn cancel_task(hub: tauri::State<Hub>) {
 fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String, fix: Option<Fix>) -> Result<(), String> {
     let p = find_project(&hub, &id)?;
     #[cfg(target_os = "linux")]
-    if id != linux::PILOT || !matches!(action.as_str(), "setup" | "build") || fix.is_some() {
-        return Err("Only Nico SR2 download and build are enabled on Linux.".into());
+    if !linux::supported(&id) || !matches!(action.as_str(), "setup" | "build") || fix.is_some() {
+        return Err("This game or action is unavailable in the Linux preview.".into());
     }
     if !matches!(action.as_str(), "setup" | "build" | "update") {
         return Err(format!("Unknown action: {action}"));
@@ -1291,8 +1295,8 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
         #[cfg(target_os = "linux")]
         let result = match (action.as_str(), input.as_deref()) {
             ("setup", _) => linux::install(&id, &dir, &cancel, &mut log),
-            ("build", Some(zip)) => linux::build_sr2(&dir, zip, &kit_root, &cancel, &mut log),
-            _ => Err("Select your own srally2.zip before building.".into()),
+            ("build", Some(zip)) => linux::build_game(&id, &dir, zip, &kit_root, &cancel, &mut log),
+            _ => Err("Select your own game ZIP before building.".into()),
         };
         #[cfg(not(target_os = "linux"))]
         let result = match &fix {
@@ -1552,7 +1556,7 @@ fn main() {
             announcements: Mutex::new(Vec::new()),
             task: Mutex::new(None),
         })
-        // Linux enables SR2 via umu only. Updates and removal remain disabled.
+        // Linux launches supported games via umu. Updates and removal remain disabled.
         .invoke_handler(tauri::generate_handler![
             snapshot,
             refresh,

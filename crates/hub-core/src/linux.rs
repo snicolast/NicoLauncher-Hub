@@ -1,16 +1,57 @@
-//! Experimental Linux install and build path for Nico SR2.
+//! Experimental Linux install and build path for supported Model 3 games.
 mod cross;
 pub mod proton;
 use crate::{
     build, config, err, project::State, registry::Registry, runner::Cancel, source, Result,
 };
-pub use cross::build_sr2;
+pub use cross::build_game;
 use rustix::fs::{renameat_with, RenameFlags, CWD};
 use std::fs;
 use std::os::unix::fs::{symlink, MetadataExt};
 use std::path::{Path, PathBuf};
 
-pub const PILOT: &str = "segarally2";
+// Keep executable names and Proton identities independent of the online catalogue.
+// The SR2 marker, kit path, GAMEID and prefix are compatible with Alpha 2.
+struct Game {
+    id: &'static str,
+    exe: &'static str,
+    game_id: &'static str,
+}
+
+const GAMES: &[Game] = &[
+    Game {
+        id: "segarally2",
+        exe: "SegaRally2.exe",
+        game_id: "umu-nico-sr2",
+    },
+    Game {
+        id: "lostworld",
+        exe: "LostWorld.exe",
+        game_id: "umu-nico-tlw",
+    },
+];
+
+fn game(id: &str) -> Result<&'static Game> {
+    GAMES
+        .iter()
+        .find(|g| g.id == id)
+        .ok_or_else(|| "Game unavailable in this Linux preview.".into())
+}
+
+pub fn supported(id: &str) -> bool {
+    game(id).is_ok()
+}
+
+impl Game {
+    fn manifest(&self, dir: &Path) -> Result<crate::manifest::Manifest> {
+        let m = build::manifest_in(dir)?.ok_or("Missing hub.toml.")?;
+        if m.exe != self.exe || !m.input.as_ref().is_some_and(|i| !i.done_when.is_empty()) {
+            return Err(format!("Invalid game manifest for {}.", self.id));
+        }
+        Ok(m)
+    }
+}
+
 const MARKER: &str = ".nico-linux-source";
 
 pub fn writable_root(dir: &Path) -> Result<PathBuf> {
@@ -30,14 +71,20 @@ pub fn writable_root(dir: &Path) -> Result<PathBuf> {
     Ok(root)
 }
 
-pub fn prepared(dir: &Path) -> bool {
-    !dir.is_symlink() && dir.join(MARKER).is_file() && dir.join(crate::manifest::FILE).is_file()
+pub fn prepared(id: &str, dir: &Path) -> bool {
+    supported(id)
+        && dir.ends_with(id)
+        && !dir.is_symlink()
+        && !dir.join(MARKER).is_symlink()
+        && fs::read_to_string(dir.join(MARKER)).is_ok_and(|s| s.trim() == id)
+        && dir.join(crate::manifest::FILE).is_file()
 }
 
 pub fn state(id: &str, dir: Option<&Path>, input: Option<&Path>) -> State {
-    if id != PILOT || !dir.is_some_and(prepared) {
-        State::NotInstalled
-    } else if dir.is_some_and(proton::ready) {
+    let Some(dir) = dir.filter(|d| prepared(id, d)) else {
+        return State::NotInstalled;
+    };
+    if game(id).is_ok_and(|g| proton::ready(g, dir)) {
         State::Ready
     } else if input.is_some_and(Path::is_file) {
         State::NeedsBuild
@@ -48,8 +95,8 @@ pub fn state(id: &str, dir: Option<&Path>, input: Option<&Path>) -> State {
 
 /// Validate the container only. Never extract, upload or copy a ROM.
 pub fn check_input(id: &str, dir: &Path, path: &Path) -> Result<()> {
-    if id != PILOT || !prepared(dir) {
-        return Err("Download the Nico SR2 source first.".into());
+    if !prepared(id, dir) {
+        return Err("Download the game source first.".into());
     }
     if !path.is_absolute()
         || !path.is_file()
@@ -57,7 +104,7 @@ pub fn check_input(id: &str, dir: &Path, path: &Path) -> Result<()> {
             .extension()
             .is_some_and(|x| x.eq_ignore_ascii_case("zip"))
     {
-        return Err("Choose your own srally2.zip file.".into());
+        return Err("Choose your own game ZIP file.".into());
     }
     let file = fs::File::open(path).map_err(err("Cannot read the selected file"))?;
     let zip = zip::ZipArchive::new(file).map_err(err("Cannot read this ZIP archive"))?;
@@ -68,14 +115,15 @@ pub fn check_input(id: &str, dir: &Path, path: &Path) -> Result<()> {
 }
 
 pub fn install(id: &str, dest: &Path, cancel: &Cancel, log: &mut dyn FnMut(&str)) -> Result<()> {
-    if id != PILOT || !dest.ends_with(PILOT) {
-        return Err("Only Nico SR2 source download is available on Linux.".into());
+    let g = game(id)?;
+    if !dest.ends_with(id) {
+        return Err("Wrong destination for this game.".into());
     }
     let root = writable_root(dest.parent().ok_or("Missing games folder.")?)?;
-    if dest != root.join(PILOT) || dest.is_symlink() {
+    if dest != root.join(id) || dest.is_symlink() {
         return Err("Choose the games folder again. The path has changed.".into());
     }
-    if prepared(dest) {
+    if prepared(id, dest) {
         return Ok(());
     }
     if dest
@@ -87,24 +135,25 @@ pub fn install(id: &str, dest: &Path, cancel: &Cancel, log: &mut dyn FnMut(&str)
             dest.display()
         ));
     }
-    // A refresh of the online catalogue cannot redirect the pilot download.
+    // A refresh of the online catalogue cannot redirect these downloads.
     let registry = Registry::bundled();
-    let project = registry.find(PILOT).ok_or("Missing SR2 catalogue entry.")?;
+    let project = registry.find(id).ok_or("Missing game catalogue entry.")?;
     if cancel.was_asked() {
         return Err("Cancelled.".into());
     }
     // Temporary files live on the destination filesystem in a private directory.
     let work = tempfile::Builder::new()
-        .prefix(".nico-sr2-")
+        .prefix(".nico-source-")
         .tempdir_in(&root)
         .map_err(err("Cannot create the source workspace"))?;
-    let stage = work.path().join(PILOT);
+    let stage = work.path().join(id);
     source::install(project, &stage, cancel, log)?;
-    let manifest = build::manifest_in(&stage)?.ok_or("Missing hub.toml in the download.")?;
-    if Some(&manifest.exe) != project.exe.as_ref() || manifest.input.is_none() {
-        return Err("The downloaded manifest does not match Nico SR2.".into());
+    let manifest = g.manifest(&stage)?;
+    if Some(&manifest.exe) != project.exe.as_ref() {
+        return Err("The downloaded manifest does not match the catalogue.".into());
     }
-    fs::write(stage.join(MARKER), b"segarally2\n").map_err(err("Cannot mark the source folder"))?;
+    fs::write(stage.join(MARKER), format!("{id}\n"))
+        .map_err(err("Cannot mark the source folder"))?;
     if cancel.was_asked() {
         return Err("Cancelled.".into());
     }
@@ -117,11 +166,13 @@ pub fn install(id: &str, dest: &Path, cancel: &Cancel, log: &mut dyn FnMut(&str)
 }
 
 /// A folder shortcut remains useful before there is a playable build.
-pub fn shortcut(dir: &Path, desktop: &Path) -> Result<()> {
-    if !prepared(dir) || !desktop.is_dir() {
+pub fn shortcut(id: &str, dir: &Path, desktop: &Path) -> Result<()> {
+    if !prepared(id, dir) || !desktop.is_dir() {
         return Err("The source folder or desktop is unavailable.".into());
     }
-    let link = desktop.join("Nico SR2 (Linux)");
+    let registry = Registry::bundled();
+    let project = registry.find(id).ok_or("Missing game catalogue entry.")?;
+    let link = desktop.join(format!("{} (Linux)", project.name));
     if fs::read_link(&link).as_deref().ok() == Some(dir) {
         return Ok(());
     }
@@ -131,7 +182,7 @@ pub fn shortcut(dir: &Path, desktop: &Path) -> Result<()> {
 /// Compare executable file identity, not the command line or a game name.
 /// An umu process is tracked by its locked log, not the Wine loader name.
 pub fn running(exe: &Path) -> bool {
-    if exe.ends_with(proton::EXE) && exe.parent().is_some_and(proton::active) {
+    if GAMES.iter().any(|g| exe.ends_with(g.exe)) && exe.parent().is_some_and(proton::active) {
         return true;
     }
     let Ok(target) = exe.metadata() else {
@@ -159,27 +210,28 @@ mod tests {
     use super::*;
     use crate::{art, config::Config, disk};
     use std::io::Write;
+    const SR2: &str = "segarally2";
 
     #[test]
     fn protected_destinations_and_cancel_leave_existing_files_alone() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().canonicalize().unwrap();
-        let dest = root.join(PILOT);
+        let dest = root.join(SR2);
         assert!(writable_root(Path::new("relative")).is_err());
         assert!(writable_root(Path::new("/proc")).is_err());
         let cancel = Cancel::new();
         assert!(install("lostworld", &dest, &cancel, &mut |_| {}).is_err());
         cancel.cancel();
-        assert!(install(PILOT, &dest, &cancel, &mut |_| {}).is_err());
+        assert!(install(SR2, &dest, &cancel, &mut |_| {}).is_err());
         assert!(!dest.exists());
         symlink(&root, &dest).unwrap();
-        assert!(install(PILOT, &dest, &Cancel::new(), &mut |_| {}).is_err());
+        assert!(install(SR2, &dest, &Cancel::new(), &mut |_| {}).is_err());
         fs::remove_file(&dest).unwrap();
         fs::create_dir(&dest).unwrap();
         fs::write(dest.join("user"), "keep").unwrap();
-        assert!(install(PILOT, &dest, &Cancel::new(), &mut |_| {}).is_err());
+        assert!(install(SR2, &dest, &Cancel::new(), &mut |_| {}).is_err());
         assert_eq!(fs::read_to_string(dest.join("user")).unwrap(), "keep");
-        assert_eq!(state(PILOT, Some(&dest), None), State::NotInstalled);
+        assert_eq!(state(SR2, Some(&dest), None), State::NotInstalled);
     }
 
     #[test]
@@ -198,10 +250,11 @@ mod tests {
     #[test]
     fn cancelled_build_leaves_the_previous_executable_and_zip_intact() {
         let tmp = tempfile::tempdir().unwrap();
-        let dir = tmp.path().join(PILOT);
+        let dir = tmp.path().join(SR2);
         let kit = tmp.path().join("kit");
         fs::create_dir(&dir).unwrap();
-        for file in [MARKER, crate::manifest::FILE, "SegaRally2.exe"] {
+        fs::write(dir.join(MARKER), "segarally2\n").unwrap();
+        for file in [crate::manifest::FILE, "SegaRally2.exe"] {
             fs::write(dir.join(file), "keep").unwrap();
         }
         let input = tmp.path().join("fixture.zip");
@@ -212,7 +265,7 @@ mod tests {
         let bytes = fs::read(&input).unwrap();
         let cancel = Cancel::new();
         cancel.cancel();
-        let result = build_sr2(&dir, &input, &kit, &cancel, &mut |_| {
+        let result = build_game(SR2, &dir, &input, &kit, &cancel, &mut |_| {
             panic!("unexpected work")
         });
         assert_eq!(result.unwrap_err(), "Cancelled.");
@@ -222,55 +275,70 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "downloads public SR2 source, build tools and dependencies, then tests the link with no ROM"]
+    #[ignore = "downloads both public game sources, build tools and dependencies, then tests the link with no ROM"]
     fn source_to_rom_and_restart() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().join("Nico Games Ã¡");
         fs::create_dir(&root).unwrap();
         let root = writable_root(&root).unwrap();
-        let dir = root.join(PILOT);
+        for g in GAMES {
+            check_project(g, root.clone());
+        }
+    }
+
+    fn check_project(g: &Game, root: PathBuf) {
+        let id = g.id;
+        println!("Testing {id}");
+        let dir = root.join(id);
         assert!(disk::free_space(&dir).unwrap() > 0);
         assert!(disk::same_drive(&root, &dir));
         assert!(disk::drive_of(&dir).is_some());
-        install(PILOT, &dir, &Cancel::new(), &mut |line| println!("{line}")).unwrap();
-        assert_eq!(state(PILOT, Some(&dir), None), State::NeedsInput);
+        install(id, &dir, &Cancel::new(), &mut |line| println!("{line}")).unwrap();
+        assert_eq!(state(id, Some(&dir), None), State::NeedsInput);
         assert!(dir.join("save/update/version.txt").is_file());
-        assert!(!dir.join("SegaRally2.exe").exists());
+        assert!(!dir.join(g.exe).exists());
         assert!(!dir.join("build").exists());
         assert!(disk::folder_size(&dir) > 0);
-        install(PILOT, &dir, &Cancel::new(), &mut |_| {
+        install(id, &dir, &Cancel::new(), &mut |_| {
             panic!("download repeated")
         })
         .unwrap();
-        shortcut(&dir, &root).unwrap();
-        shortcut(&dir, &root).unwrap();
-        assert_eq!(fs::read_link(root.join("Nico SR2 (Linux)")).unwrap(), dir);
+        shortcut(id, &dir, &root).unwrap();
+        shortcut(id, &dir, &root).unwrap();
+        assert_eq!(
+            fs::read_link(root.join(format!(
+                "{} (Linux)",
+                Registry::bundled().find(id).unwrap().name
+            )))
+            .unwrap(),
+            dir
+        );
         let input = root.join("fixture.zip");
         fs::write(&input, "invalid").unwrap();
-        assert!(check_input(PILOT, &dir, &input).is_err());
+        assert!(check_input(id, &dir, &input).is_err());
         let mut zip = zip::ZipWriter::new(fs::File::create(&input).unwrap());
         zip.start_file("test.txt", zip::write::SimpleFileOptions::default())
             .unwrap();
         zip.write_all(b"launcher test only").unwrap();
         zip.finish().unwrap();
-        check_input(PILOT, &dir, &input).unwrap();
+        check_input(id, &dir, &input).unwrap();
         let before = fs::read(&input).unwrap();
         let settings = root.join("config.json");
         let mut config = Config {
             base: root.clone(),
             install_root: Some(root.clone()),
             language: Some("es".into()),
-            pinned: Some(vec![PILOT.into()]),
+            pinned: Some(vec![id.into()]),
             ..Config::default()
         };
         let file = art::save(
             &config.art_dir(),
-            PILOT,
+            id,
             art::Kind::Cover,
             include_bytes!("../../../src-tauri/icons/128x128.png"),
         )
         .unwrap();
-        let pc = config.projects.entry(PILOT.into()).or_default();
+        let pc = config.projects.entry(id.into()).or_default();
         pc.input = Some(input.clone());
         pc.cover = Some(art::Art {
             file: file.clone(),
@@ -284,14 +352,14 @@ mod tests {
         assert!(loaded.art_dir().join(file).is_file());
         let current = || {
             state(
-                PILOT,
-                loaded.project_dir(PILOT).as_deref(),
-                loaded.input(PILOT).as_deref(),
+                id,
+                loaded.project_dir(id).as_deref(),
+                loaded.input(id).as_deref(),
             )
         };
         assert_eq!(current(), State::NeedsBuild);
         assert_eq!(before, fs::read(&input).unwrap());
-        cross::smoke(&dir, &input, dir.parent().unwrap());
+        cross::smoke(g, &dir, &input, dir.parent().unwrap());
         assert_eq!(before, fs::read(&input).unwrap());
         fs::remove_file(input).unwrap();
         assert_eq!(current(), State::NeedsInput);

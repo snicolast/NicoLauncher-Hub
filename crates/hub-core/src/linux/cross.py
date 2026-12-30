@@ -46,7 +46,7 @@ def cross_source(source, shadow):
             raise ValueError(f"Unexpected source link: {link}")
     project = (source / "CMakeLists.txt").read_text()
     for target, first, last in (
-        ("glslang-standalone", "add_subdirectory(third_party/glslang ", "set(SHADER_DIR "),
+        ("glslang-standalone", "add_subdirectory(third_party/glslang ", "\n"),
         ("m68kmake", "add_executable(m68kmake ", "add_custom_command(OUTPUT ${MUSASHI_GEN}"),
     ):
         start = project.index(first)
@@ -58,7 +58,8 @@ def cross_source(source, shadow):
     (shadow / "CMakeLists.txt").write_text(project)
 
 
-def compile_game(kit):
+def compile_game(kit, executable):
+    game = Path(executable).stem
     root = Path.cwd()
     work = root / "build/linux"
     host = work / "host"
@@ -94,9 +95,9 @@ def compile_game(kit):
         "-DCMAKE_SYSTEM_PROCESSOR=x86_64", f"-DCMAKE_C_COMPILER={prefix}-clang",
         f"-DCMAKE_CXX_COMPILER={prefix}-clang++", f"-DCMAKE_RC_COMPILER={prefix}-windres",
         f"-DHOST_TOOLS={host}/bin", "-DLW_TESTS=OFF")
-    print("Compiling SegaRally2.exe")
-    run(cmake, "--build", target, "--parallel", jobs, "--target", "SegaRally2")
-    exe = target / "SegaRally2.exe"
+    print(f"Compiling {executable}")
+    run(cmake, "--build", target, "--parallel", jobs, "--target", game)
+    exe = target / executable
     verify_executable(exe)
 
 
@@ -115,4 +116,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "unpack":
         unpack()
     else:
-        compile_game(Path(sys.argv[1]))
+        compile_game(Path(sys.argv[1]), sys.argv[2])

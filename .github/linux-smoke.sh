@@ -39,7 +39,7 @@ if [[ "$mode" != restart && "$mode" != play ]]; then
   mkdir -p "$profile/art"
   cp src-tauri/icons/128x128.png "$profile/art/segarally2-cover-1-0.png"
   jq --arg v "$version" '{license_accepted:2,last_version:$v,language:"en",
-    pinned:["segarally2"],projects:{segarally2:{cover:{file:"segarally2-cover-1-0.png"}}},
+    order:["segarally2","lostworld"],pinned:["segarally2"],projects:{segarally2:{cover:{file:"segarally2-cover-1-0.png"}}},
     seen_announcements:[.. | objects | .id? // empty]}' announcements.json > "$profile/config.json"
 fi
 
@@ -71,12 +71,13 @@ if [[ -n "$window" ]]; then
   timeout 5 xdotool windowfocus "$window" key Escape || true
   sleep 1
 fi
-# Open the pilot through the same search field and primary action as a player.
-open_pilot() {
+# Open a game through the same search field and primary action as a player.
+open_game() {
   [[ -n "$window" ]] || { echo 'Missing launcher window'; return 1; }
   xdotool windowfocus "$window" key ctrl+k
   sleep .5
-  xdotool type --delay 100 sr2
+  xdotool key ctrl+a
+  xdotool type --delay 100 "${1:-sr2}"
   sleep .5
   xdotool key Return
   sleep 2
@@ -91,7 +92,7 @@ if [[ "$mode" == play ]]; then
   capture featured
   grep -Eiq 'Featured video|2.player|split screen|59 updates' smoke/featured.txt
   jq -e '.latest_video == null' "$profile/cache.json"
-  open_pilot
+  open_game
   capture proton
   grep -Eiq 'umu-run|first launch|Steam runtime|Proton' smoke/proton.txt
   test ! -e "$HOME/segarally2/.nico-proton"
@@ -128,7 +129,10 @@ PY
   exit 0
 fi
 if [[ "$mode" == restart ]]; then
-  open_pilot
+  open_game tlw
+  capture tlw
+  grep -Eiq 'Download source|download Nico SR2 or Nico TLW|Build runs locally|umu-run' smoke/tlw.txt
+  open_game sr2
   capture restart
   # The status sits on the game's artwork and is unreliable to OCR. This
   # build-specific note is only shown after the user has selected a ZIP.

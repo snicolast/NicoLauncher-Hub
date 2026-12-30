@@ -1,5 +1,5 @@
-//! Linux pilot. umu owns the Proton and runtime versions and waits for the game.
-use super::{prepared, running, MARKER, PILOT};
+//! Linux preview. umu owns the Proton and runtime versions and waits for the game.
+use super::{game, prepared, running, Game, MARKER};
 use crate::{err, Result};
 use std::ffi::OsStr;
 use std::fs::{self, File, OpenOptions, TryLockError};
@@ -8,18 +8,18 @@ use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
-pub const EXE: &str = "SegaRally2.exe";
 const RUNTIME: &str = ".nico-proton";
 const LOG: &str = ".nico-proton/last-run.log";
 
-pub fn ready(dir: &Path) -> bool {
-    let exe = dir.join(EXE);
-    if exe.is_symlink()
-        || !exe.is_file()
-        || !["data/crom.bin", "data/drive_program.bin"]
-            .iter()
-            .all(|name| dir.join(name).is_file())
-    {
+pub(super) fn ready(g: &Game, dir: &Path) -> bool {
+    let exe = dir.join(g.exe);
+    if exe.is_symlink() || !exe.is_file() {
+        return false;
+    }
+    let Some(input) = g.manifest(dir).ok().and_then(|m| m.input) else {
+        return false;
+    };
+    if !input.done_when.iter().all(|name| dir.join(name).is_file()) {
         return false;
     }
     let Ok(mut file) = File::open(exe) else {
@@ -61,12 +61,11 @@ pub fn umu() -> Option<PathBuf> {
 
 // The same marker serializes compiler and launcher startup across processes.
 // The build holds this guard until the executable has been replaced.
-pub(super) fn exclusive(dir: &Path) -> Result<File> {
-    let marker =
-        File::open(dir.join(MARKER)).map_err(err("Cannot open the Nico SR2 installation"))?;
-    marker.try_lock().map_err(err("Nico SR2 is busy"))?;
-    if running(&dir.join(EXE)) {
-        return Err("Close Nico SR2 first.".into());
+pub(super) fn exclusive(g: &Game, dir: &Path) -> Result<File> {
+    let marker = File::open(dir.join(MARKER)).map_err(err("Cannot open the game installation"))?;
+    marker.try_lock().map_err(err("The game is busy"))?;
+    if running(&dir.join(g.exe)) {
+        return Err("Close the game first.".into());
     }
     Ok(marker)
 }
@@ -125,16 +124,13 @@ fn isolate_gstreamer(cmd: &mut Command, appdir: Option<&OsStr>) {
 }
 
 fn start(id: &str, dir: &Path, runner: Option<PathBuf>) -> Result<Session> {
-    if id != PILOT
-        || !dir.ends_with(PILOT)
-        || !prepared(dir)
-        || dir.canonicalize().as_deref().ok() != Some(dir)
-    {
-        return Err("Choose the installed Nico SR2 folder.".into());
+    let g = game(id)?;
+    if !prepared(id, dir) || dir.canonicalize().as_deref().ok() != Some(dir) {
+        return Err("Choose the installed game folder.".into());
     }
-    let _guard = exclusive(dir)?;
-    if !ready(dir) {
-        return Err("Build Nico SR2 before pressing Play.".into());
+    let _guard = exclusive(g, dir)?;
+    if !ready(g, dir) {
+        return Err("Build the game before pressing Play.".into());
     }
     let runner =
         runner.ok_or("Install umu-launcher (umu-run) in PATH or ~/.local/bin, then retry Play.")?;
@@ -142,9 +138,9 @@ fn start(id: &str, dir: &Path, runner: Option<PathBuf>) -> Result<Session> {
     let prefix = runtime.join("prefix");
     let path = dir.join(LOG);
     if runtime.is_symlink() || prefix.is_symlink() || path.is_symlink() {
-        return Err("The Nico SR2 Proton folder must not redirect to another location.".into());
+        return Err("The game Proton folder must not redirect to another location.".into());
     }
-    fs::create_dir_all(&prefix).map_err(err("Cannot create the SR2 Proton prefix"))?;
+    fs::create_dir_all(&prefix).map_err(err("Cannot create the Proton prefix"))?;
     let file = OpenOptions::new()
         .write(true)
         .create(true)
@@ -154,14 +150,14 @@ fn start(id: &str, dir: &Path, runner: Option<PathBuf>) -> Result<Session> {
         .open(&path)
         .map_err(err("Cannot open the Proton log"))?;
     file.try_lock()
-        .map_err(err("Nico SR2 is already running"))?;
+        .map_err(err("The game is already running"))?;
     file.set_len(0)
         .map_err(err("Cannot reset the Proton log"))?;
     let mut cmd = Command::new(runner);
     cmd.current_dir(dir)
-        .arg(dir.join(EXE))
+        .arg(dir.join(g.exe))
         .env("WINEPREFIX", &prefix)
-        .env("GAMEID", "umu-nico-sr2")
+        .env("GAMEID", g.game_id)
         .env("PROTON_VERB", "waitforexitandrun")
         .stdin(Stdio::null())
         .stdout(
@@ -215,18 +211,27 @@ mod tests {
     use crate::{linux, project::State};
     use std::os::unix::fs::symlink;
 
+    const SR2: &str = "segarally2";
+    const EXE: &str = "SegaRally2.exe";
+
     fn fixture() -> (tempfile::TempDir, PathBuf, PathBuf) {
         let tmp = tempfile::tempdir().unwrap();
-        let dir = tmp.path().join("Games & test").join(PILOT);
+        let dir = tmp.path().join("Games & test").join(SR2);
         fs::create_dir_all(dir.join("data")).unwrap();
-        for name in [
-            MARKER,
-            "hub.toml",
-            "data/crom.bin",
-            "data/drive_program.bin",
-        ] {
+        for name in ["data/crom.bin", "data/drive_program.bin"] {
             fs::write(dir.join(name), "fixture").unwrap();
         }
+        fs::write(dir.join(MARKER), "segarally2\n").unwrap();
+        fs::write(
+            dir.join("hub.toml"),
+            r#"schema=1
+exe="SegaRally2.exe"
+[input]
+label="srally2.zip"
+done_when=["data/crom.bin","data/drive_program.bin"]
+"#,
+        )
+        .unwrap();
         let mut bytes = [0u8; 70];
         bytes[..2].copy_from_slice(b"MZ");
         bytes[60] = 64;
@@ -238,18 +243,64 @@ mod tests {
     }
 
     #[test]
-    fn only_the_complete_pilot_can_play_even_without_the_original_zip() {
+    fn only_the_complete_alpha2_installation_can_play_even_without_the_original_zip() {
         let (_tmp, dir, _) = fixture();
-        assert_eq!(linux::state(PILOT, Some(&dir), None), State::Ready);
+        assert_eq!(linux::state(SR2, Some(&dir), None), State::Ready);
         assert!(start("other", &dir, None).is_err());
-        assert!(start(PILOT, &dir, None)
+        assert!(start(SR2, &dir, None)
             .err()
             .unwrap()
             .contains("umu-launcher"));
         assert!(!dir.join(RUNTIME).exists());
         fs::write(dir.join(EXE), b"invalid").unwrap();
-        assert!(!ready(&dir));
-        assert_eq!(linux::state(PILOT, Some(&dir), None), State::NeedsInput);
+        assert!(!ready(game(SR2).unwrap(), &dir));
+        assert_eq!(linux::state(SR2, Some(&dir), None), State::NeedsInput);
+    }
+
+    #[test]
+    fn two_games_keep_their_own_data_and_proton_sessions() {
+        let (_tmp, sr2, runner) = fixture();
+        let tlw = sr2.with_file_name("lostworld");
+        fs::create_dir_all(tlw.join("data")).unwrap();
+        fs::copy(sr2.join(EXE), tlw.join("LostWorld.exe")).unwrap();
+        fs::write(
+            tlw.join("hub.toml"),
+            r#"schema=1
+exe="LostWorld.exe"
+[input]
+label="lostwsga.zip"
+done_when=["data/crom.bin","data/sound_samples.bin"]
+"#,
+        )
+        .unwrap();
+        fs::write(tlw.join("data/crom.bin"), "test").unwrap();
+        fs::write(tlw.join(MARKER), "lostworld\n").unwrap();
+        let state = || linux::state("lostworld", Some(&tlw), None);
+        assert_eq!(state(), State::NeedsInput);
+        fs::write(tlw.join("data/sound_samples.bin"), "test").unwrap();
+        assert_eq!(state(), State::Ready);
+        assert!(start("lostworld", &sr2, None).is_err());
+        assert_eq!(linux::state(SR2, Some(&tlw), None), State::NotInstalled);
+        fs::write(
+            &runner,
+            r#"#!/bin/sh
+set -eu
+test "$1" = "$PWD/LostWorld.exe"
+test "$GAMEID" = umu-nico-tlw
+test "$WINEPREFIX" = "$PWD/.nico-proton/prefix"
+"#,
+        )
+        .unwrap();
+        fs::set_permissions(&runner, fs::Permissions::from_mode(0o700)).unwrap();
+        let session = start("lostworld", &tlw, Some(runner)).unwrap();
+        assert!(running(&tlw.join("LostWorld.exe")));
+        assert!(!running(&sr2.join(EXE)));
+        assert!(!sr2.join(RUNTIME).exists());
+        session.wait().unwrap();
+        fs::copy(sr2.join("hub.toml"), tlw.join("hub.toml")).unwrap();
+        assert_ne!(state(), State::Ready);
+        fs::write(tlw.join(MARKER), "segarally2\n").unwrap();
+        assert_eq!(state(), State::NotInstalled);
     }
 
     #[test]
@@ -318,14 +369,14 @@ exit 17
         )
         .unwrap();
         fs::set_permissions(&runner, fs::Permissions::from_mode(0o700)).unwrap();
-        let launch = || start(PILOT, &dir, Some(runner.clone()));
-        let guard = exclusive(&dir).unwrap();
+        let launch = || start(SR2, &dir, Some(runner.clone()));
+        let guard = exclusive(game(SR2).unwrap(), &dir).unwrap();
         assert!(launch().is_err());
         drop(guard);
         let session = launch().unwrap();
         assert!(running(&dir.join(EXE)));
         assert!(launch().is_err());
-        assert!(exclusive(&dir).is_err());
+        assert!(exclusive(game(SR2).unwrap(), &dir).is_err());
         assert!(session.wait().unwrap_err().contains("17"));
         assert!(!running(&dir.join(EXE)));
         assert!(fs::read_to_string(dir.join(LOG))

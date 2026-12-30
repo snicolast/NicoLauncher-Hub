@@ -1,4 +1,4 @@
-//! SR2 pilot: Linux host tools, Windows x64 target. No ROM in CI.
+//! Model 3: Linux host tools, Windows x64 target. No ROM in CI.
 use super::*;
 use crate::{manifest::Fetch, runner};
 use std::process::Command;
@@ -7,7 +7,6 @@ const KIT: &str = include_str!("../../../../kit-linux.json");
 const DRIVER: &str = include_str!("cross.py");
 const PYTHON: &str = "python/bin/python3";
 const GENERATED: &str = "build/linux/source/build/gen";
-use super::proton::EXE;
 
 struct Job<'a> {
     cancel: &'a Cancel,
@@ -34,6 +33,7 @@ impl Job<'_> {
             .args(args)
             .env_remove("LD_LIBRARY_PATH")
             .env_remove("LD_PRELOAD")
+            .env_remove("NICOENGINE_DIR")
             .env("PATH", "/usr/bin:/bin");
         isolate_python(&mut cmd);
         let code = runner::run(cmd, self.cancel, self.log).map_err(err(
@@ -50,7 +50,7 @@ impl Job<'_> {
 
     fn kit(&mut self, root: &Path) -> Result<PathBuf> {
         if !cfg!(target_arch = "x86_64") {
-            return Err("The pilot requires x86-64 Linux.".into());
+            return Err("This preview requires x86-64 Linux.".into());
         }
         let tools: Vec<Fetch> = serde_json::from_str(KIT).map_err(err("Invalid Linux kit"))?;
         let dest = root.join(format!(
@@ -97,14 +97,7 @@ impl Job<'_> {
         Ok(dest)
     }
 
-    fn compile(&mut self, dir: &Path, kit: &Path) -> Result<PathBuf> {
-        let manifest = build::manifest_in(dir)?.ok_or("Missing hub.toml")?;
-        if manifest.exe != EXE {
-            return Err("Expected Nico SR2.".into());
-        }
-        for dep in &manifest.fetches {
-            build::fetch(dep, dir, self.cancel, self.log)?;
-        }
+    fn compile(&mut self, g: &Game, dir: &Path, kit: &Path) -> Result<PathBuf> {
         self.run(
             dir,
             kit,
@@ -113,31 +106,55 @@ impl Job<'_> {
                 "-c".as_ref(),
                 DRIVER.as_ref(),
                 kit.as_os_str(),
+                g.exe.as_ref(),
             ],
         )?;
-        Ok(dir.join("build/linux/win64").join(EXE))
+        Ok(dir.join("build/linux/win64").join(g.exe))
     }
 }
 
-pub fn build_sr2(
+pub fn build_game(
+    id: &str,
     dir: &Path,
     input: &Path,
     root: &Path,
     cancel: &Cancel,
     log: &mut dyn FnMut(&str),
 ) -> Result<()> {
-    check_input(PILOT, dir, input)?;
+    let g = game(id)?;
+    check_input(id, dir, input)?;
     if cancel.was_asked() {
         return Err("Cancelled.".into());
     }
-    if dir.file_name().is_none_or(|name| name != PILOT)
-        || dir.canonicalize().as_deref().ok() != Some(dir)
-    {
-        return Err("Choose the original Nico SR2 folder.".into());
+    if dir.canonicalize().as_deref().ok() != Some(dir) {
+        return Err("Choose the original game folder.".into());
     }
-    let _guard = super::proton::exclusive(dir)?;
+    let _guard = super::proton::exclusive(g, dir)?;
+    let manifest = g.manifest(dir)?;
+    let req = &manifest.requires;
+    if req.msvc
+        || req
+            .kit
+            .iter()
+            .any(|k| !matches!(k.as_str(), "llvm-mingw" | "cmake" | "ninja" | "python"))
+        || req
+            .python
+            .as_ref()
+            .is_some_and(|v| !crate::requirements::at_least("3.12.16", v))
+        || req
+            .cmake
+            .as_ref()
+            .is_some_and(|v| !crate::requirements::at_least("3.31.9", v))
+    {
+        return Err("This game needs tools not available in the Linux kit.".into());
+    }
     let mut job = Job { cancel, log };
     let kit = job.kit(root)?;
+    // Shared Model 3 tools run directly from the pinned NicoEngine archive.
+    // Resolve the game's own verified dependencies before any Python step.
+    for dep in &manifest.fetches {
+        build::fetch(dep, dir, job.cancel, job.log)?;
+    }
     (job.log)("Extracting the ROM");
     job.run(
         dir,
@@ -158,17 +175,17 @@ pub fn build_sr2(
             GENERATED.as_ref(),
         ],
     )?;
-    let exe = job.compile(dir, &kit)?;
+    let exe = job.compile(g, dir, &kit)?;
     if job.cancel.was_asked() {
         return Err("Cancelled.".into());
     }
-    fs::rename(exe, dir.join(EXE)).map_err(err("Cannot place SegaRally2.exe"))?;
-    (job.log)("SegaRally2.exe built. Use Play to start with umu-run.");
+    fs::rename(exe, dir.join(g.exe)).map_err(err("Cannot place the game executable"))?;
+    (job.log)(&format!("{} built. Use Play to start with umu-run.", g.exe));
     Ok(())
 }
 
 #[cfg(test)]
-pub(super) fn smoke(dir: &Path, input: &Path, root: &Path) {
+pub(super) fn smoke(g: &Game, dir: &Path, input: &Path, root: &Path) {
     let cancel = Cancel::new();
     let mut log = |line: &str| println!("{line}");
     let kit_root = root.join("Linux kit");
@@ -207,9 +224,17 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
     // Real extractor must reject this arbitrary ZIP. Only a test builds
     // against the placeholder interface below, inside a temporary directory.
-    let error = build_sr2(dir, input, &kit_root, &cancel, &mut log).unwrap_err();
+    let error = build_game(g.id, dir, input, &kit_root, &cancel, &mut log).unwrap_err();
     assert!(error.contains("exit 1"), "{error}");
-    assert!(!dir.join(EXE).exists());
+    if g.id == "lostworld" {
+        assert!(g
+            .manifest(dir)
+            .unwrap()
+            .fetches
+            .iter()
+            .any(|d| d.name == "NicoEngine" && dir.join(&d.to).is_file()));
+    }
+    assert!(!dir.join(g.exe).exists());
     let generated = dir.join(GENERATED);
     fs::create_dir_all(&generated).unwrap();
     fs::write(
@@ -242,8 +267,8 @@ const int g_fn_count = 1;
         cancel: &cancel,
         log: &mut log,
     }
-    .compile(dir, &kit)
+    .compile(g, dir, &kit)
     .unwrap();
     assert!(exe.is_file());
-    assert!(!dir.join(EXE).exists());
+    assert!(!dir.join(g.exe).exists());
 }
