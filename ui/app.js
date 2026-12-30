@@ -140,6 +140,9 @@ const STR = {
     credits_rule_builds: 'It does not download or share built games. Each project is built on your PC from its source code.',
     credits_rule_affiliation: 'These are unofficial fan projects, not affiliated with the owners of the original games.',
     discord_join: 'Join the community on Discord', discord_chat: 'Come hang out on Discord', discord_chat_text: 'Chat with other players.',
+    discord_before: 'Before you join the Discord', discord_for: 'For chatting with other players, about the games and anything else.',
+    discord_help: 'For technical help: report a problem or suggest an improvement.', discord_help_go: 'Go to Feedback',
+    discord_accept: 'I understand that Discord is not for technical help', discord_go: 'Join Discord',
     support_title: 'Buy me a coffee',
     support_text: 'The launcher and every project are free. A coffee is an optional thank-you that helps cover the tools and the hours behind them, and it unlocks nothing.',
     support_side: 'Free, open source, always. Support keeps classic games alive on modern PCs.',
@@ -461,6 +464,9 @@ const STR = {
     credits_rule_builds: 'No descarga ni comparte juegos compilados. Cada proyecto se compila en tu PC desde su código fuente.',
     credits_rule_affiliation: 'Son proyectos de fans no oficiales, sin relación con los dueños de los juegos originales.',
     discord_join: 'Únete a la comunidad en Discord', discord_chat: 'Pásate por el Discord', discord_chat_text: 'Chatea con otros jugadores.',
+    discord_before: 'Antes de entrar al Discord', discord_for: 'Para charlar con otros jugadores, de los juegos y de lo que surja.',
+    discord_help: 'Para la ayuda técnica: informar de un fallo o proponer una mejora.', discord_help_go: 'Ir a Opiniones',
+    discord_accept: 'Entiendo que el Discord no es para ayuda técnica', discord_go: 'Unirse al Discord',
     support_title: 'Invítame a un café',
     support_text: 'El launcher y todos los proyectos son gratis. El café es una forma opcional de dar las gracias que ayuda a cubrir las herramientas y las horas que llevan, y no desbloquea nada.',
     support_side: 'Gratis y de código abierto, siempre. Tu apoyo mantiene vivos los clásicos en el PC.',
@@ -1428,6 +1434,32 @@ function ask({ title, body, go, later, danger }) {
     // What deletes is never one Enter away
     (danger ? no : yes).focus();
   });
+}
+
+// Every way to the Discord asks first: it is a place to chat, and technical
+// help is in Feedback. Join waits for the box to be ticked. It may open over
+// another window (the title bar is always at hand), which stays as it was
+const DISCORD = 'https://discord.gg/JNVZjSd4Yr';
+let discordBox = null;
+function askDiscord() {
+  if (discordBox) return;
+  const before = closeAsk;
+  const close = () => { closeAsk = before; discordBox.remove(); discordBox = null; };
+  const toFeedback = () => { close(); show('feedback'); if (inboxOpen) { inboxOpen = false; renderFeedback(); } };
+  const join = el('button', { class: 'btn discord', disabled: true, onclick: () => { close(); openLink(DISCORD); } }, icon('discord'), t('discord_go'));
+  const accept = el('input', { type: 'checkbox' });
+  accept.addEventListener('change', () => { join.disabled = !accept.checked; });
+  discordBox = el('div', { class: 'modal discord-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'discord-title', onclick: (e) => { if (e.target === discordBox) close(); } },
+    el('div', { class: 'modal-box' }, el('h2', { id: 'discord-title' }, t('discord_before')),
+      el('div', { class: 'discord-ways' },
+        el('div', { class: 'way chat' }, icon('discord'), el('b', {}, 'Discord'), el('p', {}, t('discord_for'))),
+        el('div', { class: 'way' }, icon('chat'), el('b', {}, t('nav_feedback')), el('p', {}, t('discord_help')),
+          el('button', { class: 'plain', onclick: toFeedback }, t('discord_help_go'), icon('chevr')))),
+      el('label', { class: 'check' }, accept, el('span', {}, t('discord_accept'))),
+      el('div', { class: 'modal-actions' }, el('button', { class: 'btn ghost', onclick: close }, t('cancel')), join)));
+  closeAsk = close;
+  document.body.append(discordBox);
+  accept.focus();
 }
 
 // The license over the whole window. On first run it cannot be skipped: the
@@ -4336,6 +4368,7 @@ function showNews() {
 for (const n of document.querySelectorAll('[data-icon]')) n.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[n.dataset.icon]}</svg>`;
 for (const n of document.querySelectorAll('.nav[data-view], .tb-btn[data-view]')) n.addEventListener('click', () => show(n.dataset.view));
 for (const n of document.querySelectorAll('[data-url]')) n.addEventListener('click', () => openLink(n.dataset.url));
+for (const n of document.querySelectorAll('[data-discord]')) n.addEventListener('click', askDiscord);
 $('back').addEventListener('click', goBack);
 $('first-run-pick').addEventListener('click', pickInstallRoot);
 $('s-pick').addEventListener('click', pickInstallRoot);
@@ -4452,7 +4485,8 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape') {
     if (e.defaultPrevented) return;
-    if (licenseBox) { if (!licenseBox.dataset.must) { licenseBox.remove(); licenseBox = null; } }
+    if (discordBox) closeAsk();
+    else if (licenseBox) { if (!licenseBox.dataset.must) { licenseBox.remove(); licenseBox = null; } }
     else if (closeAsk) closeAsk();
     else if (clClose) clClose();
     else if (annClose) annClose();
