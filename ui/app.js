@@ -3778,7 +3778,10 @@ async function collectReplies() {
 }
 
 // The launcher's version, and whether it is the installed or the portable copy
+// The Linux AppImages can share a Windows version across multiple previews.
+const LINUX_BUILD = 'Alpha 3';
 function launcherVersion(say) {
+  if (snap.linux_preview) return 'v' + snap.version + ' · Linux ' + LINUX_BUILD;
   return 'v' + snap.version + ' · ' + say(snap.portable ? 'fb_portable' : 'fb_installed');
 }
 
@@ -3809,6 +3812,7 @@ function feedbackUrl(where, { kind = 'bug', title, text, log }) {
   const LINE_MAX = 300;
   const all = log ? log.split('\n').filter((l) => l.trim())
     .map((l) => l.replace(/([A-Za-z]:\\Users\\)[^\\\r\n]+/gi, '$1<user>'))
+    .map((l) => snap.linux_preview ? l.replace(/(\/home\/)[^/\r\n]+(?=\/)/g, '$1<user>') : l)
     .map((l) => (l.length > LINE_MAX ? `${l.slice(0, LINE_MAX)} […]` : l)) : [];
   let lines = all;
   const make = () => {
@@ -4313,7 +4317,7 @@ function render() {
   // still returns there)
   for (const n of document.querySelectorAll('.nav, .tb-btn')) n.classList.toggle('on', n.dataset.view === (view === 'project' ? 'library' : view));
   for (const v of ['home', 'about', 'library', 'roadmap', 'project', 'settings', 'credits', 'feedback']) $('view-' + v).hidden = v !== view;
-  if (snap.linux_preview) document.querySelector('.titlebar-name').textContent = t('linux_preview');
+  if (snap.linux_preview) document.querySelector('.titlebar-name').textContent = t('linux_preview') + ' · ' + LINUX_BUILD;
   $('version').textContent = 'v' + snap.version + (snap.portable ? ' · ' + t('portable') : '');
   $('version').title = snap.portable || '';
   $('side-coffee').title = t('support_text');
