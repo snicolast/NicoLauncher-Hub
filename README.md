@@ -9,11 +9,11 @@
   You bring your own copy; the launcher builds the game on your PC.
 </p>
 
-<h3 align="center">
-  ⬇️ <a href="https://github.com/snicolast/NicoLauncher-Hub/releases/latest/download/NicoLauncher-setup.exe">Windows</a>
-  &nbsp;·&nbsp;
-  🐧 <a href="https://github.com/snicolast/NicoLauncher-Hub/releases/latest/download/NicoLauncher-Linux-x86_64.AppImage">Linux and Steam Deck (beta)</a>
-</h3>
+<p align="center">
+  <a href="https://github.com/snicolast/NicoLauncher-Hub/releases/latest/download/NicoLauncher-setup.exe"><img src="docs/img/get-windows.png" alt="Download for Windows: installer" width="256"></a>
+  <a href="https://github.com/snicolast/NicoLauncher-Hub/releases/latest/download/NicoLauncher-portable.zip"><img src="docs/img/get-windows-portable.png" alt="Download for Windows: portable zip" width="256"></a>
+  <a href="https://github.com/snicolast/NicoLauncher-Hub/releases/latest/download/NicoLauncher-Linux-x86_64.AppImage"><img src="docs/img/get-linux.png" alt="Download for Linux and Steam Deck: AppImage, beta" width="256"></a>
+</p>
 
 <p align="center">
   <img src="docs/img/library.jpg" alt="Nico Launcher's Library, with the covers of its six games" width="900">
@@ -77,8 +77,7 @@ Updates are one click, for the games and for the launcher.
 - Press **Install** (or **Build** on Linux) again. That is often enough, for example after an internet cut.
 - Still failing? Press **Show log**, then **Copy log**, and paste it into an issue in that game's repository.
 - Problems with the launcher itself, or with Linux, go to [Issues](https://github.com/snicolast/NicoLauncher-Hub/issues) here.
-- The browser says *"Virus detected"*? It is a false alarm: the launcher is open source but not code-signed. Use the installer, not the portable zip.
-- Want everything in one folder on Windows? See [portable mode](docs/portable.md).
+- The browser says *"Virus detected"*? It is a false alarm: the launcher is open source but not code-signed. It happens more with the portable zip, so try the installer, or [keep the zip](docs/portable.md).
 
 </details>
 
