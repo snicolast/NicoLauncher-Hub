@@ -6,7 +6,7 @@ internet:
 - `news.txt`: the launcher's own news, shown on Home.
 - `registry.json`: the list of projects. It is also built into the launcher, for
   when it cannot be read online, so adding a project needs no release.
-- Its Releases: the installer and the portable zip, from where the launcher
+- Its Releases: the Windows installer, portable zip and Linux AppImage, from where the launcher
   updates itself.
 
 An update is
@@ -54,12 +54,25 @@ Only the launcher is released this way. Projects are never published built.
    git push origin v0.2.0
    ```
 
-The Release workflow builds the installer, signs it and publishes
-`NicoLauncher-setup.exe`, its signature and `latest.json` as a release of
-this repository, with `NicoLauncher-portable.zip` and its signature for
-portable launchers ([portable.md](portable.md)). Installed launchers look at its
-`releases/latest/download/latest.json` when they start and offer the
-update in the sidebar.
+The Release workflow checks that the tag matches both versions. It builds the
+Windows installer and portable zip alongside the Linux AppImage from that tag.
+Ubuntu also tests the AppImage and cross-builds all five games using synthetic
+inputs. Game binaries are never uploaded.
+
+A separate job signs all three launcher packages with the existing Tauri key,
+verifies the signatures against the public key and writes one `latest.json`.
+The updater reads `releases/latest/download/latest.json` and selects
+`windows-x86_64`, `windows-x86_64-portable` or `linux-x86_64`. The AppImage
+is signed as a raw file. A single stable release carries all seven files.
+The Linux beta label applies only to the AppImage.
+
+Packaging pull requests rehearse signing with a disposable key. They cannot
+publish. For a failed build, fix or rerun the failed jobs before announcing the
+release. There is no separate Linux version or tag to push.
+
+For v0.4.32 only, once all seven public downloads match the build, the workflow
+retires the six original Linux alpha pre-releases and their assets. Their Git
+tags remain. A failed download check leaves the alphas in place.
 
 ## Not covered yet
 

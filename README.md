@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/snicolast/NicoLauncher-Hub/releases/latest"><b>⬇️ Download for Windows</b></a>
+  <a href="https://github.com/snicolast/NicoLauncher-Hub/releases/latest"><b>⬇️ Download for Windows</b></a> · <a href="docs/linux.md"><b>Linux beta</b></a>
 </p>
 
 <p align="center">
@@ -28,6 +28,10 @@ Classic 3D games are disappearing with the machines they ran on. Arcade boards w
 - **One engine for all of them, next.** Today each recomp runs on a core of its own. **Nico Engine**, still in development, will bring them under one engine, game by game, so every improvement reaches every game at once: a level editor, mods, shared upgrades and, someday, new games in the same spirit. No dates promised.
 
 ## How to play
+
+On Linux or Steam Deck, follow the [Linux beta guide](docs/linux.md) for the AppImage, local builds and Proton.
+
+### Windows
 
 1. **Download** `NicoLauncher-setup.exe` from the [latest release](https://github.com/snicolast/NicoLauncher-Hub/releases/latest) and run it.
    Windows says *"Windows protected your PC"*? Click **More info**, then **Run anyway**.
@@ -73,10 +77,10 @@ Every game is an unofficial recomp. Follow the ones still to come on the launche
 
 ## You need
 
-- Windows 10 or 11 (64-bit), internet and a few GB free.
+- Windows 10 or 11 (64-bit) or [x86_64 Linux with umu-launcher](docs/linux.md), internet and several GB free.
 - **Your own copy of each game**: the ROM file for the arcade games, and the GOG edition for Nico SB. Not included, and we can't tell you where to get a ROM.
 
-Nothing else: no Visual Studio, no Python. The launcher brings its own tools.
+The launcher downloads its own build tools, including Python.
 
 ## Good to know
 

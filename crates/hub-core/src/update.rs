@@ -216,6 +216,11 @@ pub fn update(project: &Project, dir: &Path, force: bool, cancel: &Cancel, log: 
         }
     }
     let parent = dir.parent().ok_or("Bad install folder")?;
+    #[cfg(target_os = "linux")]
+    let workspace = tempfile::Builder::new().prefix(".nico-update-").tempdir_in(parent)
+        .map_err(err("Cannot stage the game update"))?;
+    #[cfg(target_os = "linux")]
+    let parent = workspace.path();
     let tag = format!("{}-{}", project.id, std::process::id());
     let zip_path = parent.join(format!(".{tag}.zip.part"));
     let staging = parent.join(format!(".{tag}.updating"));
@@ -239,6 +244,8 @@ pub fn update(project: &Project, dir: &Path, force: bool, cancel: &Cancel, log: 
             return Err("Cancelled.".into());
         }
         let backup: PathBuf = dir.join("out").join("update_backup").join(timestamp());
+        #[cfg(target_os = "linux")]
+        crate::linux::check_update(project, dir, &staging, files.iter().chain(read_record(&state_dir).values()))?;
         let report = apply(&staging, &files, dir, &state_dir, &version, &backup)?;
         log(&format!("Files: {} new, {} updated, {} removed.", report.added, report.updated, report.removed));
         if !report.backed_up.is_empty() {

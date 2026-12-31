@@ -1,0 +1,32 @@
+[
+  {
+    "name": "python",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.12.16%2B20261110-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+    "sha256": "6a9e62dad033790aef722dbd370e0ce76ce17b73627ba3ae679f537049350b39",
+    "to": "python.tar.gz"
+  },
+  {
+    "name": "cmake",
+    "url": "https://github.com/Kitware/CMake/releases/download/v3.31.9/cmake-3.31.9-linux-x86_64.tar.gz",
+    "sha256": "312d78e0b7c5c9b4a97a87a46c3e525aa84895fe8135c238c4616bba73dc9518",
+    "to": "cmake.tar.gz"
+  },
+  {
+    "name": "ninja",
+    "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.1/ninja-linux.zip",
+    "sha256": "0830252db77884957a1a4b87b05a1e2d9b5f658b8367f82999a941884cbe0238",
+    "to": "ninja.zip"
+  },
+  {
+    "name": "llvm",
+    "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20251104/llvm-mingw-20251104-ucrt-ubuntu-22.04-x86_64.tar.xz",
+    "sha256": "3aed6fa47be909884cb3e5634d6b7254604d7104832d6312f8435fb23d5a9bab",
+    "to": "llvm.tar.xz"
+  },
+  {
+    "name": "zig",
+    "url": "https://ziglang.org/download/0.14.1/zig-x86_64-linux-0.14.1.tar.xz",
+    "sha256": "24aeeec8af16c381934a6cd7d95c807a8cb2cf7df9fa40d359aa884195c4716c",
+    "to": "zig.tar.xz"
+  }
+]
