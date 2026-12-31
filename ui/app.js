@@ -288,7 +288,7 @@ const STR = {
     mission_over: 'Nico · Game preservation project', mission_title: 'Classic 3D games,\nkept alive.',
     mission_sub: "Arcade and PC 3D classics: the original code, recompiled into native programs and rebuilt for today's screens and controllers. You bring your own copy; the launcher builds the game on your PC.",
     stat_titles: 'titles in the collection', stat_playable: 'playable today', stat_boards: 'hardware platforms', stat_bytes: 'of game data shipped', stat_bytes_n: '0 bytes',
-    home_collection: 'The collection', home_collection_sub: 'Grouped by the machine each game first ran on. Pick one to see its games.', hw_count: '{n} games', hw_count1: '1 game', hw_original: 'Original hardware', social_on: 'on YouTube', social_channel: 'Visit channel', social_latest: 'Latest video',
+    home_collection: 'The collection', home_collection_sub: 'Grouped by the machine each game first ran on. Pick one to see its games.', hw_count: '{n} games', hw_count1: '1 game', hw_none: 'No games yet', hw_none_text: 'Nothing from this system is in the works right now.', hw_original: 'Original hardware', social_on: 'on YouTube', social_channel: 'Visit channel', social_latest: 'Latest video',
     stage_radar: 'On the radar', stage_research: 'Research', stage_recompiling: 'In development', stage_preview: 'Preview', stage_playable: 'Playable', stage_polished: 'Polished',
     hw_years: 'Years', hw_cpu: 'CPU', hw_graphics: 'Graphics',
         rm_sub: 'The games on their way from the original hardware to your PC. Once one plays well, it moves to the Library. Follow one to hear when it moves.',
@@ -611,7 +611,7 @@ const STR = {
     mission_over: 'Nico · Proyecto de preservación de juegos', mission_title: 'Clásicos 3D,\nvivos.',
     mission_sub: 'Clásicos 3D de arcade y de PC: el código original, recompilado a programas nativos y rehecho para las pantallas y mandos de hoy. Tú pones tu copia; el launcher compila el juego en tu PC.',
     stat_titles: 'títulos en la colección', stat_playable: 'jugables hoy', stat_boards: 'plataformas de hardware', stat_bytes: 'de datos del juego enviados', stat_bytes_n: '0 bytes',
-    home_collection: 'La colección', home_collection_sub: 'Agrupados por la máquina en la que salió cada juego. Elige una para ver sus juegos.', hw_count: '{n} juegos', hw_count1: '1 juego', hw_original: 'Hardware original', social_on: 'en YouTube', social_channel: 'Ver el canal', social_latest: 'Último vídeo',
+    home_collection: 'La colección', home_collection_sub: 'Agrupados por la máquina en la que salió cada juego. Elige una para ver sus juegos.', hw_count: '{n} juegos', hw_count1: '1 juego', hw_none: 'Sin juegos aún', hw_none_text: 'Ahora mismo no hay nada de este sistema en marcha.', hw_original: 'Hardware original', social_on: 'en YouTube', social_channel: 'Ver el canal', social_latest: 'Último vídeo',
     stage_radar: 'En el radar', stage_research: 'Investigación', stage_recompiling: 'En desarrollo', stage_preview: 'Preview', stage_playable: 'Jugable', stage_polished: 'Pulido',
     hw_years: 'Años', hw_cpu: 'CPU', hw_graphics: 'Gráficos',
         rm_sub: 'Los juegos en camino del hardware original a tu PC. Cuando uno ya se juega bien, pasa a la Biblioteca. Sigue uno para enterarte cuando avance.',
@@ -1770,6 +1770,12 @@ function byHardware(list) {
   const rank = (g) => { if (!g.key) return 1e9; const i = hwList().findIndex((h) => h.id === g.key); return i < 0 ? 1e6 : i; };
   return groups.sort((a, b) => rank(a) - rank(b));
 }
+// Home shows every machine the registry lists, also one with no games yet
+function withEmpty(groups) {
+  if (!groups.some((g) => g.key)) return groups;
+  const all = hwList().map((hw) => groups.find((g) => g.key === hw.id) || { key: hw.id, hw, items: [] });
+  return [...all, ...groups.filter((g) => !all.includes(g))];
+}
 const groupName = (g) => (g.hw ? g.hw.name : g.key || t('hw_other'));
 
 // The year the original came out and its kind of game: from "About the game",
@@ -1955,25 +1961,25 @@ function renderHome() {
 
   // The collection: a tile for each machine, its games in a window of their own
   // (Without any machine named in the registry: the games themselves)
-  const groups = byHardware([...games, ...teasers()]);
+  const groups = withEmpty(byHardware([...games, ...teasers()]));
   const bare = groups.length === 1 && !groups[0].key;
   $('home-machines').classList.toggle('bare', bare);
-  $('home-machines').style.setProperty('--systems', Math.max(1, Math.min(groups.length, 3)));
+  $('home-machines').style.setProperty('--systems', Math.max(1, Math.min(groups.length, 4)));
   $('home-machines').replaceChildren(...(bare ? groups[0].items.map(gameCard) : groups.map(machineTile)));
   renderNews();
 
 }
 
 // A machine's tile: its name, how many games it has and its monogram, in
-// its colour. The whole tile opens the machine's window
+// its colour (grey while it has none). The whole tile opens the machine's window
 function machineTile(g) {
   const n = g.items.length;
-  const soon = g.items.every(isSoon);
-  const label = soon ? t('soon') : t(n === 1 ? 'hw_count1' : 'hw_count', { n });
-  return el('button', { class: 'machine ' + hwClass(g.key) + (soon ? ' soon' : ''), title: groupName(g), onclick: () => openMachine(g) },
+  const empty = !n;
+  const soon = !empty && g.items.every(isSoon);
+  const label = empty ? t('hw_none') : soon ? t('soon') : t(n === 1 ? 'hw_count1' : 'hw_count', { n });
+  return el('button', { class: 'machine ' + hwClass(g.key) + (soon ? ' soon' : '') + (empty ? ' empty' : ''), title: groupName(g), onclick: () => openMachine(g) },
     el('span', { class: 'machine-mono', 'aria-hidden': 'true' }, hwMonogram(g)),
-    el('span', { class: 'machine-label' }, el('strong', {}, groupName(g)), el('small', {}, label)),
-    el('span', { class: 'machine-go', 'aria-hidden': 'true' }, icon('chevr')));
+    el('span', { class: 'machine-label' }, el('strong', {}, groupName(g)), el('small', {}, label)));
 }
 // "M3" for Sega Model 3, "PC" for PC, the initials of any other name; the
 // registry's "short" when it has one
@@ -2001,7 +2007,7 @@ function openMachine(g) {
   const cards = g.items.map(gameCard);
   const node = el('div', { class: 'modal machine-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': groupName(g) },
     // As wide as its cards need, so one game does not sit in an empty window
-    el('div', { class: `modal-box machine-box ${g.key ? hwClass(g.key) : 'hwx'}`, style: `--w:${Math.min(1040, Math.max(680, cards.length * 246 + 64))}px` },
+    el('div', { class: `modal-box machine-box ${cards.length ? '' : 'empty '}${g.key ? hwClass(g.key) : 'hwx'}`, style: `--w:${Math.min(1040, Math.max(680, cards.length * 246 + 64))}px` },
       el('button', { class: 'machine-x', 'aria-label': t('close'), onclick: close }, icon('close')),
       el('div', { class: 'machine-head' },
         el('div', {},
@@ -2009,8 +2015,10 @@ function openMachine(g) {
           el('h2', {}, groupName(g)),
           h && h.blurb ? el('p', {}, h.blurb) : null),
         facts.length ? el('dl', {}, ...facts.flatMap(([k, v]) => [el('dt', {}, t(k)), el('dd', {}, v)])) : null),
-      el('div', { class: 'machine-games' }, ...cards),
-      el('div', { class: 'stage-legend' }, ...['research', 'recompiling', 'preview', 'playable', 'polished'].map((s) => stageTag(s)))));
+      ...(cards.length ? [
+        el('div', { class: 'machine-games' }, ...cards),
+        el('div', { class: 'stage-legend' }, ...['research', 'recompiling', 'preview', 'playable', 'polished'].map((s) => stageTag(s))),
+      ] : [el('p', { class: 'machine-none' }, el('strong', {}, t('hw_none')), t('hw_none_text'))])));
   // A click on a game: the window goes and the game's page opens
   for (const c of cards) c.addEventListener('click', close);
   node.addEventListener('click', (e) => { if (e.target === node) close(); });

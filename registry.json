@@ -35,6 +35,15 @@
       "years": "1995–2000",
       "graphics": "Direct3D, Glide",
       "blurb": "Late-90s Windows games that no longer run well on today's PCs."
+    },
+    {
+      "id": "naomi",
+      "name": "Sega NAOMI",
+      "short": "NAO",
+      "years": "1998–2009",
+      "cpu": "Hitachi SH-4",
+      "graphics": "PowerVR 2",
+      "blurb": "Sega's follow-up to the Model 3, built on the same technology as the Dreamcast."
     }
   ],
   "projects": [

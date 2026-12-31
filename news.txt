@@ -18,6 +18,11 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[61] 2026-12-31
+- Launcher 0.4.31: Sega NAOMI joins the systems on Home. It has no games yet, so it is shown in grey
+- The systems on Home are now two by two, with larger names
+- Feedback: the edge of the field you are writing in is no longer cut
+
 [60] 2026-12-31
 - Launcher 0.4.30: the Discord buttons now tell you first what Discord is for, chatting with other players. For technical help, Feedback is the place
 - In the Roadmap, "Recompiling" is now called "In development"
