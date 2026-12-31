@@ -322,7 +322,14 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let exe = tmp.path().join("program");
         fs::copy("/bin/sleep", &exe).unwrap();
-        let mut child = std::process::Command::new(&exe).arg("20").spawn().unwrap();
+        // Busy while a process that a parallel test is starting still holds the
+        // copy open for writing
+        let mut child = loop {
+            match std::process::Command::new(&exe).arg("20").spawn() {
+                Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy => std::thread::yield_now(),
+                other => break other.unwrap(),
+            }
+        };
         let detected = running(&exe);
         child.kill().unwrap();
         child.wait().unwrap();

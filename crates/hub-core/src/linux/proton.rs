@@ -227,6 +227,19 @@ mod tests {
     const SR2: &str = "segarally2";
     const EXE: &str = "SegaRally2.exe";
 
+    // Tests run in parallel: a process another one is starting holds a copy of
+    // every open file until its exec, and with it the lock. So a lock is
+    // released by name, not by closing the file, and the end of a session,
+    // whose lock umu shares on purpose, gets a moment to show.
+    fn soon(check: impl Fn() -> bool) -> bool {
+        (0..200).any(|_| {
+            check() || {
+                std::thread::sleep(std::time::Duration::from_millis(10));
+                false
+            }
+        })
+    }
+
     fn fixture() -> (tempfile::TempDir, PathBuf, PathBuf) {
         let tmp = tempfile::tempdir().unwrap();
         let dir = tmp.path().join("Games & test").join(SR2);
@@ -277,7 +290,7 @@ done_when=["data/crom.bin","data/drive_program.bin"]
         zip.finish().unwrap();
         let lock = exclusive(game(SR2).unwrap(), &dir).unwrap();
         assert!(update().unwrap_err().contains("busy"));
-        drop(lock);
+        lock.unlock().unwrap();
         fs::create_dir(dir.join(".git")).unwrap();
         assert!(update().unwrap_err().contains("managed"));
         assert_eq!(before, fs::read(dir.join(EXE)).unwrap());
@@ -579,19 +592,19 @@ exit 17
         let launch = || start(SR2, &dir, Some(runner.clone()));
         let guard = exclusive(game(SR2).unwrap(), &dir).unwrap();
         assert!(launch().is_err());
-        drop(guard);
+        guard.unlock().unwrap();
         let session = launch().unwrap();
         assert!(running(&dir.join(EXE)));
         assert!(launch().is_err());
         assert!(exclusive(game(SR2).unwrap(), &dir).is_err());
         assert!(session.wait().unwrap_err().contains("17"));
-        assert!(!running(&dir.join(EXE)));
+        assert!(soon(|| !running(&dir.join(EXE))));
         assert!(fs::read_to_string(dir.join(LOG))
             .unwrap()
             .contains("prefix ok"));
         fs::write(&runner, "#!/bin/sh\nexit 0\n").unwrap();
         launch().unwrap().wait().unwrap();
-        assert!(!active(&dir));
+        assert!(soon(|| !active(&dir)));
         let outside = tmp.path().join("untouched");
         fs::write(&outside, "keep").unwrap();
         fs::remove_file(dir.join(LOG)).unwrap();
