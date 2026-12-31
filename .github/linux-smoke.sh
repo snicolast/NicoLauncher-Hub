@@ -39,7 +39,7 @@ if [[ "$mode" != restart && "$mode" != play ]]; then
   mkdir -p "$profile/art"
   cp src-tauri/icons/128x128.png "$profile/art/segarally2-cover-1-0.png"
   jq --arg v "$version" '{license_accepted:2,last_version:$v,language:"en",
-    order:["segarally2","lostworld","swtrilogy","virtuacop2"],pinned:["segarally2"],projects:{segarally2:{cover:{file:"segarally2-cover-1-0.png"}}},
+    order:["segarally2","lostworld","swtrilogy","virtuacop2","speedbusters"],pinned:["segarally2"],projects:{segarally2:{cover:{file:"segarally2-cover-1-0.png"}}},
     seen_announcements:[.. | objects | .id? // empty]}' announcements.json > "$profile/config.json"
 fi
 
@@ -129,10 +129,13 @@ PY
   exit 0
 fi
 if [[ "$mode" == restart ]]; then
-  for game in tlw swt vc2; do
+  for game in sb tlw swt vc2; do
     open_game "$game"
     capture "$game"
     grep -Eiq 'Download source|Build runs locally|umu-run' "smoke/$game.txt"
+    if [[ "$game" == sb ]]; then
+      grep -Eiq 'Speed Busters|Nico SB|SpeedBusters.exe' smoke/sb.txt
+    fi
   done
   open_game sr2
   capture restart

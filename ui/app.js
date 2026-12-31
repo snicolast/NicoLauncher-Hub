@@ -62,7 +62,10 @@ const STR = {
     nav_library: 'Library', nav_settings: 'Settings', nav_credits: 'Credits',
     by_author: 'by', refresh: 'Refresh', lib_sub: '{n} projects · {ready} ready to play',
     linux_preview: 'Linux preview',
-    linux_help: 'Choose a folder, download the source for Nico SR2, TLW, SWT or VC2 and select your ZIP. Build runs locally. Play uses Proton through umu-run.',
+    linux_help: 'Download the source and select your arcade ZIP for SR2, TLW, SWT or VC2, or your installed GOG copy for Nico SB. Build runs locally. Play uses Proton through umu-run.',
+    linux_gog: 'Select SpeedBusters.exe in your original GOG installation, next to DataBin. Keep that folder in place for Play. The launcher builds Nico SB in a separate folder.',
+    linux_gog_ready: 'GOG installation selected. Build checks the original files and compiles Nico SB locally. Keep the GOG folder available when playing.',
+    linux_gog_selected: 'GOG installation selected',
     linux_zip: 'Select your own {file}. Only the path is saved. You can come back later without downloading the source again.',
     linux_selected: 'ZIP selected',
     linux_link: 'Add source folder shortcut to desktop',
@@ -392,7 +395,10 @@ const STR = {
     nav_library: 'Biblioteca', nav_settings: 'Ajustes', nav_credits: 'Créditos',
     by_author: 'por', refresh: 'Actualizar lista', lib_sub: '{n} proyectos · {ready} listos para jugar',
     linux_preview: 'Vista previa de Linux',
-    linux_help: 'Elige una carpeta, descarga el código de Nico SR2, TLW, SWT o VC2 y selecciona tu ZIP. El juego se compila en tu equipo y se abre con Proton mediante umu-run.',
+    linux_help: 'Descarga el código y selecciona tu ZIP de SR2, TLW, SWT o VC2, o tu instalación de GOG para Nico SB. El juego se compila en tu equipo y se abre con Proton mediante umu-run.',
+    linux_gog: 'Selecciona SpeedBusters.exe en tu instalación original de GOG, junto a la carpeta DataBin. Conserva esa instalación para jugar. Nico SB se compila en una carpeta aparte.',
+    linux_gog_ready: 'Instalación de GOG seleccionada. Al compilar Nico SB se comprueban los archivos originales en tu equipo. Necesitarás la carpeta de GOG para jugar.',
+    linux_gog_selected: 'Instalación de GOG seleccionada',
     linux_zip: 'Selecciona tu propio {file}. Solo se guarda la ruta. Puedes volver más tarde sin descargar el código de nuevo.',
     linux_selected: 'ZIP seleccionado',
     linux_link: 'Crear acceso a la carpeta del código en el escritorio',
@@ -1494,7 +1500,7 @@ function explainInput(p, fresh) {
   const file = { file: p.input_label };
   if (snap.linux_preview) return ask({
     title: t('ask_title', { name: p.name }),
-    body: [el('p', { class: 'dim' }, t('linux_zip', file))],
+    body: [el('p', { class: 'dim' }, t(p.id === 'speedbusters' ? 'linux_gog' : 'linux_zip', file))],
     go: [icon('file'), t('ask_go')],
     later: t('ask_later'),
   });
@@ -1553,7 +1559,7 @@ async function chooseInput(p, thenBuild, fresh, again) {
   if (!path) { if (fresh) await abandon(p); return; }
   const s = await update('set_input', { id: p.id, path });
   if (snap.linux_preview) {
-    if (s) toast(t(p.state === 'ready' ? 'linux_rebuild' : 'linux_selected'), true);
+    if (s) toast(t(p.id === 'speedbusters' ? 'linux_gog_selected' : p.state === 'ready' ? 'linux_rebuild' : 'linux_selected'), true);
     return;
   }
   if (s && thenBuild) {
@@ -2836,7 +2842,11 @@ function renderProject() {
   const linuxGame = snap.linux_preview && p.linux_supported;
   $('p-note').hidden = !p.rebuild_pending && !linuxGame;
   if (linuxGame) {
-    const hint = p.state === 'not_installed' ? 'linux_help' : p.state === 'needs_input' ? 'linux_zip' : p.state !== 'ready' ? 'linux_ready' : p.umu_available ? 'linux_built' : 'linux_missing';
+    const gog = p.id === 'speedbusters';
+    const hint = p.state === 'not_installed' ? 'linux_help'
+      : p.state === 'needs_input' ? (gog ? 'linux_gog' : 'linux_zip')
+      : p.state !== 'ready' ? (gog ? 'linux_gog_ready' : 'linux_ready')
+      : p.umu_available ? 'linux_built' : 'linux_missing';
     $('p-note').replaceChildren(icon('info'), t(hint, { file: p.input_label }));
   } else {
     $('p-note').replaceChildren(...(p.rebuild_pending ? [icon('up'), t('unfinished_note', { name: p.name })] : []));
@@ -3779,7 +3789,7 @@ async function collectReplies() {
 
 // The launcher's version, and whether it is the installed or the portable copy
 // The Linux AppImages can share a Windows version across multiple previews.
-const LINUX_BUILD = 'Alpha 5';
+const LINUX_BUILD = 'Alpha 6';
 function launcherVersion(say) {
   if (snap.linux_preview) return 'v' + snap.version + ' · Linux ' + LINUX_BUILD;
   return 'v' + snap.version + ' · ' + say(snap.portable ? 'fb_portable' : 'fb_installed');

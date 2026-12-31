@@ -1,5 +1,6 @@
-//! Experimental Linux install and build path for supported arcade games.
+//! Experimental Linux install and build path for supported games.
 mod cross;
+mod gog;
 pub mod proton;
 use crate::{
     build, config, err, project::State, registry::Registry, runner::Cancel, source, Result,
@@ -38,6 +39,11 @@ const GAMES: &[Game] = &[
         id: "virtuacop2",
         exe: "VirtuaCop2.exe",
         game_id: "umu-nico-vc2",
+    },
+    Game {
+        id: gog::ID,
+        exe: gog::EXE,
+        game_id: "umu-nico-sb",
     },
 ];
 
@@ -94,6 +100,15 @@ pub fn state(id: &str, dir: Option<&Path>, input: Option<&Path>) -> State {
     let Some(dir) = dir.filter(|d| prepared(id, d)) else {
         return State::NotInstalled;
     };
+    if id == gog::ID {
+        let Some(folder) = input.and_then(|p| gog::folder(dir, p).ok()) else {
+            return State::NeedsInput;
+        };
+        // A changed installation must be checked and rebuilt before Play.
+        if gog::installed(dir).ok().as_ref() != Some(&folder) {
+            return State::NeedsBuild;
+        }
+    }
     if game(id).is_ok_and(|g| proton::ready(g, dir)) {
         State::Ready
     } else if input.is_some_and(Path::is_file) {
@@ -103,10 +118,13 @@ pub fn state(id: &str, dir: Option<&Path>, input: Option<&Path>) -> State {
     }
 }
 
-/// Validate the container only. Never extract, upload or copy a ROM.
+/// Check the selected input locally before the build starts.
 pub fn check_input(id: &str, dir: &Path, path: &Path) -> Result<()> {
     if !prepared(id, dir) {
         return Err("Download the game source first.".into());
+    }
+    if id == gog::ID {
+        return gog::folder(dir, path).map(|_| ());
     }
     if !path.is_absolute()
         || !path.is_file()
@@ -324,14 +342,19 @@ mod tests {
             fs::read_link(root.join(format!("{} (Linux)", project.name))).unwrap(),
             dir
         );
-        let input = root.join("fixture.zip");
-        fs::write(&input, "invalid").unwrap();
-        assert!(check_input(id, &dir, &input).is_err());
-        let mut zip = zip::ZipWriter::new(fs::File::create(&input).unwrap());
-        zip.start_file("test.txt", zip::write::SimpleFileOptions::default())
-            .unwrap();
-        zip.write_all(b"launcher test only").unwrap();
-        zip.finish().unwrap();
+        let input = if id == gog::ID {
+            gog::fixture(&root.join("GOG Games/Speed Busters"))
+        } else {
+            let input = root.join("fixture.zip");
+            fs::write(&input, "invalid").unwrap();
+            assert!(check_input(id, &dir, &input).is_err());
+            let mut zip = zip::ZipWriter::new(fs::File::create(&input).unwrap());
+            zip.start_file("test.txt", zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(b"launcher test only").unwrap();
+            zip.finish().unwrap();
+            input
+        };
         check_input(id, &dir, &input).unwrap();
         let before = fs::read(&input).unwrap();
         let settings = root.join("config.json");

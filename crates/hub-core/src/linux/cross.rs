@@ -1,4 +1,4 @@
-//! Model 2 and Model 3: Linux host tools, Windows x64 target. No ROM in CI.
+//! Linux host tools, Windows x64 target. Only synthetic game inputs in CI.
 use super::*;
 use crate::{manifest::Fetch, runner};
 use std::process::Command;
@@ -6,7 +6,7 @@ use std::process::Command;
 const KIT: &str = include_str!("../../../../kit-linux.json");
 const DRIVER: &str = include_str!("cross.py");
 const PYTHON: &str = "python/bin/python3";
-const MODEL3_GEN: &str = "build/linux/source/build/gen";
+const STAGED_GEN: &str = "build/linux/source/build/gen";
 const VC2_GEN: &str = "build/gen";
 
 struct Job<'a> {
@@ -20,11 +20,23 @@ fn isolate_python(cmd: &mut Command) {
     cmd.env_remove("PYTHONHOME")
         .env_remove("PYTHONPATH")
         .env_remove("NICOENGINE_DIR")
+        .env_remove("SPB_GAME_DIR")
+        .env_remove("LIBCAPSTONE_PATH")
         .env("PYTHONNOUSERSITE", "1");
 }
 
 impl Job<'_> {
     fn run(&mut self, cwd: &Path, kit: &Path, args: &[&std::ffi::OsStr]) -> Result<()> {
+        self.python(cwd, kit, args, None)
+    }
+
+    fn python(
+        &mut self,
+        cwd: &Path,
+        kit: &Path,
+        args: &[&std::ffi::OsStr],
+        gog: Option<&Path>,
+    ) -> Result<()> {
         if self.cancel.was_asked() {
             return Err("Cancelled.".into());
         }
@@ -35,9 +47,11 @@ impl Job<'_> {
             .args(args)
             .env_remove("LD_LIBRARY_PATH")
             .env_remove("LD_PRELOAD")
-            .env_remove("NICOENGINE_DIR")
             .env("PATH", "/usr/bin:/bin");
         isolate_python(&mut cmd);
+        if let Some(path) = gog {
+            cmd.env("SPB_GAME_DIR", path);
+        }
         let code = runner::run(cmd, self.cancel, self.log).map_err(err(
             "Cannot run Linux build tools. Check execute permissions",
         ))?;
@@ -99,6 +113,40 @@ impl Job<'_> {
         Ok(dest)
     }
 
+    fn translate_sb(&mut self, dir: &Path, kit: &Path, view: &Path) -> Result<()> {
+        // The translator runs on Linux even though the game targets Windows.
+        // Keep this wheel local to SB so the arcade kit cache stays valid.
+        let wheel = Fetch {
+            name: "Capstone 5.0.9 for Linux".into(),
+            url: "https://files.pythonhosted.org/packages/d1/39/17747862222bb062e86b501f1f148d5ff589b77908b080d30f7f085cbfb7/capstone-5.0.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl".into(),
+            sha256: "273fd8d747d2e35c88f91450be51a603ecfaafb00d96d9f315dcb8689c86193e".into(),
+            to: "third_party/downloads/capstone-5.0.9-linux-x86_64.whl".into(),
+        };
+        build::fetch(&wheel, dir, self.cancel, self.log)?;
+        self.run(
+            dir,
+            kit,
+            &["-I", "-m", "zipfile", "-e", &wheel.to, "build/pylib"].map(std::ffi::OsStr::new),
+        )?;
+        for &module in gog::MODULES {
+            (self.log)(&format!("Translating {module}"));
+            let mut args = vec!["tools/x86recomp.py", STAGED_GEN, "all", "--split"];
+            if module != gog::EXE {
+                args.extend(["--module", module]);
+            }
+            self.python(
+                dir,
+                kit,
+                &args
+                    .into_iter()
+                    .map(std::ffi::OsStr::new)
+                    .collect::<Vec<_>>(),
+                Some(view),
+            )?;
+        }
+        Ok(())
+    }
+
     fn compile(&mut self, g: &Game, dir: &Path, kit: &Path) -> Result<PathBuf> {
         self.run(
             dir,
@@ -152,30 +200,62 @@ pub fn build_game(
     }
     let mut job = Job { cancel, log };
     let kit = job.kit(root)?;
+    let original = (id == gog::ID)
+        .then(|| gog::folder(dir, input))
+        .transpose()?;
     // Shared tools run directly from the pinned NicoEngine archive.
     // Resolve the game's own verified dependencies before any Python step.
     for dep in &manifest.fetches {
+        if original.is_some() && dep.name == "capstone" {
+            if !dep.to.ends_with("/capstone-5.0.9-py3-none-win_amd64.whl") {
+                return Err(
+                    "This Speed Busters version needs a different Capstone package.".into(),
+                );
+            }
+            continue;
+        }
         build::fetch(dep, dir, job.cancel, job.log)?;
     }
-    (job.log)("Extracting the ROM");
-    job.run(
-        dir,
-        &kit,
-        &[
-            "tools/romtool.py".as_ref(),
-            input.as_os_str(),
-            "data".as_ref(),
-        ],
-    )?;
-    for (name, args) in generators(g) {
-        (job.log)(name);
-        job.run(dir, &kit, &args.map(std::ffi::OsStr::new))?;
+    if let Some(folder) = original.as_deref() {
+        (job.log)("Checking the installed GOG edition of Speed Busters");
+        let view = gog::tool_view(folder)?;
+        // --set would overwrite a working game.path before validating the EXE.
+        job.run(
+            dir,
+            &kit,
+            &[
+                "tools/game.py".as_ref(),
+                "--check".as_ref(),
+                "--game-dir".as_ref(),
+                view.path().as_os_str(),
+            ],
+        )?;
+        job.translate_sb(dir, &kit, view.path())?;
+    } else {
+        (job.log)("Extracting the ROM");
+        job.run(
+            dir,
+            &kit,
+            &[
+                "tools/romtool.py".as_ref(),
+                input.as_os_str(),
+                "data".as_ref(),
+            ],
+        )?;
+        for (name, args) in generators(g) {
+            (job.log)(name);
+            job.run(dir, &kit, &args.map(std::ffi::OsStr::new))?;
+        }
     }
     let exe = job.compile(g, dir, &kit)?;
     if job.cancel.was_asked() {
         return Err("Cancelled.".into());
     }
-    fs::rename(exe, dir.join(g.exe)).map_err(err("Cannot place the game executable"))?;
+    if let Some(folder) = original {
+        gog::place(dir, &exe, &folder)?;
+    } else {
+        fs::rename(exe, dir.join(g.exe)).map_err(err("Cannot place the game executable"))?;
+    }
     (job.log)(&format!("{} built. Use Play to start with umu-run.", g.exe));
     Ok(())
 }
@@ -196,7 +276,7 @@ fn generators(g: &Game) -> &'static [(&'static str, [&'static str; 3])] {
     } else {
         &[(
             "Recompiling the PowerPC code",
-            ["tools/recomp.py", "data/crom.bin", MODEL3_GEN],
+            ["tools/recomp.py", "data/crom.bin", STAGED_GEN],
         )]
     }
 }
@@ -239,8 +319,8 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
     isolate_python(&mut cmake);
     assert!(cmake.status().unwrap().success());
 
-    // Real extractor must reject this arbitrary ZIP. Only a test builds
-    // against the placeholder interface below, inside a temporary directory.
+    // The real validators must reject synthetic input. Only this test builds
+    // with the placeholders, inside a temporary directory.
     let error = build_game(g.id, dir, input, &kit_root, &cancel, &mut log).unwrap_err();
     assert!(error.contains("exit 1"), "{error}");
     if matches!(g.id, "lostworld" | "swtrilogy" | "virtuacop2") {
@@ -252,7 +332,15 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
             .any(|d| d.name == "NicoEngine" && dir.join(&d.to).is_file()));
     }
     assert!(!dir.join(g.exe).exists());
-    if g.id == "virtuacop2" {
+    if g.id == gog::ID {
+        assert!(!dir.join("game.path").exists());
+        let view = gog::tool_view(input.parent().unwrap()).unwrap();
+        let mut job = Job {
+            cancel: &cancel,
+            log: &mut log,
+        };
+        job.translate_sb(dir, &kit, view.path()).unwrap();
+    } else if g.id == "virtuacop2" {
         let generated = dir.join(VC2_GEN);
         fs::create_dir_all(&generated).unwrap();
         fs::copy(
@@ -275,7 +363,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 #[cfg(test)]
 fn model3_fixture(dir: &Path) {
-    let generated = dir.join(MODEL3_GEN);
+    let generated = dir.join(STAGED_GEN);
     fs::create_dir_all(&generated).unwrap();
     fs::write(
         generated.join("files.cmake"),

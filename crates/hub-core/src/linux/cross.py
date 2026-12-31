@@ -32,10 +32,14 @@ def unpack():
             run(Path.cwd() / tool, "version" if tool == "zig/zig" else "--version")
 
 
-def cross_source(source, shadow):
-    # Only substitute the two targets that run on the build machine.
+def cross_source(source, shadow, pc=False):
+    # Substitute only the targets that run on the build machine.
     shadow.mkdir(parents=True, exist_ok=True)
-    for name in ("third_party", "src", "cmake", "res", "textures"):
+    folders = ["third_party", "src", "cmake", "res", "textures"]
+    if pc:
+        # Speed Busters declares its tests unconditionally at configure time.
+        folders.append("tests")
+    for name in folders:
         target = source / name
         if name == "textures":
             target.mkdir(exist_ok=True)
@@ -49,6 +53,8 @@ def cross_source(source, shadow):
         ("glslang-standalone", "add_subdirectory(third_party/glslang ", "\n"),
         ("m68kmake", "add_executable(m68kmake ", "add_custom_command(OUTPUT ${MUSASHI_GEN}"),
     ):
+        if pc and target == "m68kmake":
+            continue
         start = project.index(first)
         end = project.index(last, start)
         exe = "glslang" if target == "glslang-standalone" else target
@@ -85,6 +91,7 @@ def compile_game(kit, executable):
     shadow = work / "source"
     target = work / "win64"
     vc2 = game == "VirtuaCop2"
+    pc = game == "SpeedBusters"
     # VC2 accepts a native build tree as HOST_TOOLS. Model 3 uses our
     # staging tree with imported targets for the two host programs.
     host_tools = host if vc2 else host / "bin"
@@ -98,7 +105,7 @@ def compile_game(kit, executable):
     common = ["-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={kit}/ninja",
               "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_AR={llvm}/llvm-ar",
               f"-DCMAKE_RANLIB={llvm}/llvm-ranlib"]
-    print("Building Linux shader and opcode tools")
+    print("Building Linux shader compiler" if pc else "Building Linux shader and opcode tools")
     run(cmake, "-S", "third_party/glslang", "-B", host, *common,
         f"-DPython3_EXECUTABLE={sys.executable}",
         f"-DCMAKE_C_COMPILER={zig};cc;-target;x86_64-linux-musl",
@@ -113,6 +120,14 @@ def compile_game(kit, executable):
     if vc2:
         source = root
         tests = "-DVC2_TESTS=OFF"
+    elif pc:
+        # Without the generated modules the project builds only a skeleton.
+        for suffix in ("", "_menu", "_renderd3d5", "_wavx2bvr", "_apmp5bvr"):
+            if not (shadow / "build/gen" / f"recomp{suffix}_files.cmake").is_file():
+                raise ValueError(f"Missing generated Speed Busters module: recomp{suffix}")
+        cross_source(root, shadow, pc=True)
+        source = shadow
+        tests = "-DCMAKE_CXX_SCAN_FOR_MODULES=OFF"
     else:
         run(zig, "cc", "-target", "x86_64-linux-musl", "-O0", "third_party/musashi/m68kmake.c",
             "-o", host_tools / "m68kmake")

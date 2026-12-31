@@ -772,7 +772,7 @@ fn set_input(hub: tauri::State<Hub>, id: String, path: PathBuf) -> Result<Snapsh
     {
         let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Choose a games folder first.")?;
         if project::is_running(&_project, &dir) {
-            return Err("Close the game before changing the ZIP.".into());
+            return Err("Close the game before changing the selected file.".into());
         }
         linux::check_input(&id, &dir, &path)?;
     }
@@ -1295,8 +1295,8 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
         #[cfg(target_os = "linux")]
         let result = match (action.as_str(), input.as_deref()) {
             ("setup", _) => linux::install(&id, &dir, &cancel, &mut log),
-            ("build", Some(zip)) => linux::build_game(&id, &dir, zip, &kit_root, &cancel, &mut log),
-            _ => Err("Select your own game ZIP before building.".into()),
+            ("build", Some(file)) => linux::build_game(&id, &dir, file, &kit_root, &cancel, &mut log),
+            _ => Err("Select your game file before building.".into()),
         };
         #[cfg(not(target_os = "linux"))]
         let result = match &fix {

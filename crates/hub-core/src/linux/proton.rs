@@ -1,5 +1,5 @@
 //! Linux preview. umu owns the Proton and runtime versions and waits for the game.
-use super::{game, prepared, running, Game, MARKER};
+use super::{game, gog, prepared, running, Game, MARKER};
 use crate::{err, Result};
 use std::ffi::OsStr;
 use std::fs::{self, File, OpenOptions, TryLockError};
@@ -129,6 +129,7 @@ fn start(id: &str, dir: &Path, runner: Option<PathBuf>) -> Result<Session> {
         return Err("Choose the installed game folder.".into());
     }
     let _guard = exclusive(g, dir)?;
+    let original = (id == gog::ID).then(|| gog::installed(dir)).transpose()?;
     if !ready(g, dir) {
         return Err("Build the game before pressing Play.".into());
     }
@@ -154,6 +155,18 @@ fn start(id: &str, dir: &Path, runner: Option<PathBuf>) -> Result<Session> {
     file.set_len(0)
         .map_err(err("Cannot reset the Proton log"))?;
     let mut cmd = Command::new(runner);
+    if let Some(folder) = original {
+        // Let the Steam runtime see installations on a second drive. The
+        // executable reads game.path itself, never a stale host override.
+        let existing = std::env::var_os("STEAM_COMPAT_LIBRARY_PATHS").unwrap_or_default();
+        let paths = std::env::split_paths(&existing).filter(|p| p.is_absolute());
+        cmd.env(
+            "STEAM_COMPAT_LIBRARY_PATHS",
+            std::env::join_paths(paths.chain([folder])).map_err(err("Invalid GOG folder"))?,
+        )
+        .env_remove("SPB_GAME_DIR")
+        .env_remove("SPB_SAVE_DIR");
+    }
     cmd.current_dir(dir)
         .arg(dir.join(g.exe))
         .env("WINEPREFIX", &prefix)
@@ -337,6 +350,72 @@ test "$WINEPREFIX" = "$PWD/.nico-proton/prefix"
         assert_ne!(state(), State::Ready);
         fs::write(dir.join(MARKER), "segarally2\n").unwrap();
         assert_eq!(state(), State::NotInstalled);
+    }
+
+    #[test]
+    fn speed_busters_needs_the_external_gog_data_and_a_private_prefix() {
+        let (tmp, sr2, runner) = fixture();
+        let dir = sr2.with_file_name(gog::ID);
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join(MARKER), gog::ID).unwrap();
+        fs::write(
+            dir.join("hub.toml"),
+            r#"schema=1
+exe="SpeedBusters.exe"
+[input]
+label="SpeedBusters.exe"
+done_when=["game.path"]
+"#,
+        )
+        .unwrap();
+        let root = tmp.path().join("GOG Games/Édition 1998");
+        let input = gog::fixture(&root);
+        let before = fs::read(&input).unwrap();
+        let state = || linux::state(gog::ID, Some(&dir), Some(&input));
+        assert!(linux::check_input(gog::ID, &dir, &sr2.join(EXE)).is_err());
+        assert!(linux::check_input(gog::ID, &dir, &input).is_ok());
+        assert_eq!(state(), State::NeedsBuild);
+        let exe = dir.join("candidate.exe");
+        fs::copy(sr2.join(EXE), &exe).unwrap();
+        gog::place(&dir, &exe, &root).unwrap();
+        assert_eq!(state(), State::Ready);
+        assert!(linux::check_input(gog::ID, &dir, &dir.join(gog::EXE)).is_err());
+        let pointer = fs::read_to_string(dir.join("game.path")).unwrap();
+        assert_eq!(
+            pointer,
+            format!("Z:{}\n", root.display().to_string().replace('/', "\\"))
+        );
+        fs::write(
+            &runner,
+            r#"#!/bin/sh
+set -eu
+test "$1" = "$PWD/SpeedBusters.exe"
+test "$WINEPREFIX" = "$PWD/.nico-proton/prefix"
+test "$GAMEID" = umu-nico-sb
+test -z "${SPB_GAME_DIR-}"
+test -z "${SPB_SAVE_DIR-}"
+test -d "${STEAM_COMPAT_LIBRARY_PATHS##*:}/databin"
+"#,
+        )
+        .unwrap();
+        fs::set_permissions(&runner, fs::Permissions::from_mode(0o700)).unwrap();
+        start(gog::ID, &dir, Some(runner.clone()))
+            .unwrap()
+            .wait()
+            .unwrap();
+        assert!(!sr2.join(RUNTIME).exists());
+        let other = tmp.path().join("Other");
+        let second = gog::fixture(&other);
+        assert_eq!(
+            linux::state(gog::ID, Some(&dir), Some(&second)),
+            State::NeedsBuild
+        );
+        assert!(gog::place(&dir, &exe, &other).is_err());
+        assert_eq!(fs::read_to_string(dir.join("game.path")).unwrap(), pointer);
+        assert_eq!(fs::read(&input).unwrap(), before);
+        fs::remove_file(root.join("cpa/dll/menu.dll")).unwrap();
+        assert_eq!(state(), State::NeedsInput);
+        assert!(start(gog::ID, &dir, Some(runner)).is_err());
     }
 
     #[test]
