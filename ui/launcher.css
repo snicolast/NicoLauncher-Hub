@@ -505,6 +505,12 @@ summary:hover { color: white; }
 #view-feedback :is(#compose, #fb-sent) { grid-row: 3; min-height: 0; border-top: var(--rule); padding-top: 18px; }
 #view-feedback #compose[hidden] { display: none; }
 #view-feedback :is(#fb-side, #inline-form, #fb-sent) { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #44516b transparent; overscroll-behavior: contain; padding-bottom: 16px; }
+/* A column that scrolls cuts what sticks out of it: room at the sides for the
+   ring of the field or button in use, without moving anything */
+#view-feedback #fb-side { margin-left: -6px; padding-left: 6px; }
+#view-feedback #inline-form { margin-inline: -6px; padding-inline: 6px; }
+#view-feedback #fb-sent :is(.fbr-row, .info-link):focus-visible { outline-offset: -2px; }
+#view-feedback .fbr-row:hover { transform: none; }
 #view-feedback #fb-sent[hidden] { display: none; }
 #view-feedback .more { mask-image: linear-gradient(#000 calc(100% - 46px), transparent); }
 /* A link that opens text in a window over the page (infoWindow) */
@@ -595,6 +601,8 @@ summary:hover { color: white; }
 .feed-installed .ico { color: var(--good); width: 13px; }
 #compose .subject-fields { display: grid; grid-template-columns: minmax(120px, 33%) 1fr; gap: 12px; }
 .field select { color: var(--text); font: inherit; background: var(--surface-2); padding: 9px; border-radius: 7px; border: var(--rule); }
+.field select { outline: none; transition: border-color .15s, box-shadow .15s; }
+.field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 140, 255, .2); }
 .field select option { background: var(--surface-2); }
 .field-count { float: right; color: var(--dim); font-weight: 400; }
 #compose .field { min-width: 0; }
