@@ -39,7 +39,7 @@ if [[ "$mode" != restart && "$mode" != play ]]; then
   mkdir -p "$profile/art"
   cp src-tauri/icons/128x128.png "$profile/art/segarally2-cover-1-0.png"
   jq --arg v "$version" '{license_accepted:2,last_version:$v,language:"en",
-    order:["segarally2","lostworld"],pinned:["segarally2"],projects:{segarally2:{cover:{file:"segarally2-cover-1-0.png"}}},
+    order:["segarally2","lostworld","swtrilogy"],pinned:["segarally2"],projects:{segarally2:{cover:{file:"segarally2-cover-1-0.png"}}},
     seen_announcements:[.. | objects | .id? // empty]}' announcements.json > "$profile/config.json"
 fi
 
@@ -129,9 +129,11 @@ PY
   exit 0
 fi
 if [[ "$mode" == restart ]]; then
-  open_game tlw
-  capture tlw
-  grep -Eiq 'Download source|download Nico SR2 or Nico TLW|Build runs locally|umu-run' smoke/tlw.txt
+  for game in tlw swt; do
+    open_game "$game"
+    capture "$game"
+    grep -Eiq 'Download source|Build runs locally|umu-run' "smoke/$game.txt"
+  done
   open_game sr2
   capture restart
   # The status sits on the game's artwork and is unreliable to OCR. This

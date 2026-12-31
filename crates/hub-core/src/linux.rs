@@ -11,7 +11,7 @@ use std::os::unix::fs::{symlink, MetadataExt};
 use std::path::{Path, PathBuf};
 
 // Keep executable names and Proton identities independent of the online catalogue.
-// The SR2 marker, kit path, GAMEID and prefix are compatible with Alpha 2.
+// Keep each existing marker, kit path, GAMEID and prefix across preview upgrades.
 struct Game {
     id: &'static str,
     exe: &'static str,
@@ -28,6 +28,11 @@ const GAMES: &[Game] = &[
         id: "lostworld",
         exe: "LostWorld.exe",
         game_id: "umu-nico-tlw",
+    },
+    Game {
+        id: "swtrilogy",
+        exe: "StarWarsTrilogy.exe",
+        game_id: "umu-nico-swt",
     },
 ];
 
@@ -275,7 +280,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "downloads both public game sources, build tools and dependencies, then tests the link with no ROM"]
+    #[ignore = "downloads public game sources, build tools and dependencies, then tests the link with no ROM"]
     fn source_to_rom_and_restart() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().join("Nico Games Ã¡");

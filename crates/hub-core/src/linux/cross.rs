@@ -226,7 +226,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
     // against the placeholder interface below, inside a temporary directory.
     let error = build_game(g.id, dir, input, &kit_root, &cancel, &mut log).unwrap_err();
     assert!(error.contains("exit 1"), "{error}");
-    if g.id == "lostworld" {
+    if matches!(g.id, "lostworld" | "swtrilogy") {
         assert!(g
             .manifest(dir)
             .unwrap()

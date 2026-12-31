@@ -62,7 +62,7 @@ const STR = {
     nav_library: 'Library', nav_settings: 'Settings', nav_credits: 'Credits',
     by_author: 'by', refresh: 'Refresh', lib_sub: '{n} projects · {ready} ready to play',
     linux_preview: 'Linux preview',
-    linux_help: 'Choose a folder, download Nico SR2 or Nico TLW and select your ZIP. Build runs locally. Play uses Proton through umu-run.',
+    linux_help: 'Choose a folder, download the source for Nico SR2, TLW or SWT and select your ZIP. Build runs locally. Play uses Proton through umu-run.',
     linux_zip: 'Select your own {file}. Only the path is saved. You can come back later without downloading the source again.',
     linux_selected: 'ZIP selected',
     linux_link: 'Add source folder shortcut to desktop',
@@ -392,7 +392,7 @@ const STR = {
     nav_library: 'Biblioteca', nav_settings: 'Ajustes', nav_credits: 'Créditos',
     by_author: 'por', refresh: 'Actualizar lista', lib_sub: '{n} proyectos · {ready} listos para jugar',
     linux_preview: 'Vista previa de Linux',
-    linux_help: 'Elige una carpeta, descarga Nico SR2 o Nico TLW y selecciona tu ZIP. El juego se compila en tu equipo y se abre con Proton mediante umu-run.',
+    linux_help: 'Elige una carpeta, descarga el código de Nico SR2, TLW o SWT y selecciona tu ZIP. El juego se compila en tu equipo y se abre con Proton mediante umu-run.',
     linux_zip: 'Selecciona tu propio {file}. Solo se guarda la ruta. Puedes volver más tarde sin descargar el código de nuevo.',
     linux_selected: 'ZIP seleccionado',
     linux_link: 'Crear acceso a la carpeta del código en el escritorio',
@@ -3779,7 +3779,7 @@ async function collectReplies() {
 
 // The launcher's version, and whether it is the installed or the portable copy
 // The Linux AppImages can share a Windows version across multiple previews.
-const LINUX_BUILD = 'Alpha 3';
+const LINUX_BUILD = 'Alpha 4';
 function launcherVersion(say) {
   if (snap.linux_preview) return 'v' + snap.version + ' · Linux ' + LINUX_BUILD;
   return 'v' + snap.version + ' · ' + say(snap.portable ? 'fb_portable' : 'fb_installed');

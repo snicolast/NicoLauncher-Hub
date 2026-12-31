@@ -258,48 +258,73 @@ done_when=["data/crom.bin","data/drive_program.bin"]
     }
 
     #[test]
-    fn two_games_keep_their_own_data_and_proton_sessions() {
+    fn tlw_keeps_its_own_data_and_proton_session() {
+        check_isolation(
+            "lostworld",
+            "LostWorld.exe",
+            "lostwsga.zip",
+            "sound_samples",
+            "umu-nico-tlw",
+        );
+    }
+
+    #[test]
+    fn swt_keeps_its_own_data_and_proton_session() {
+        check_isolation(
+            "swtrilogy",
+            "StarWarsTrilogy.exe",
+            "swtrilgy.zip",
+            "drive_program",
+            "umu-nico-swt",
+        );
+    }
+
+    fn check_isolation(id: &str, exe: &str, zip: &str, data: &str, game_id: &str) {
         let (_tmp, sr2, runner) = fixture();
-        let tlw = sr2.with_file_name("lostworld");
-        fs::create_dir_all(tlw.join("data")).unwrap();
-        fs::copy(sr2.join(EXE), tlw.join("LostWorld.exe")).unwrap();
+        let dir = sr2.with_file_name(id);
+        fs::create_dir_all(dir.join("data")).unwrap();
+        fs::copy(sr2.join(EXE), dir.join(exe)).unwrap();
         fs::write(
-            tlw.join("hub.toml"),
-            r#"schema=1
-exe="LostWorld.exe"
+            dir.join("hub.toml"),
+            format!(
+                r#"schema=1
+exe="{exe}"
 [input]
-label="lostwsga.zip"
-done_when=["data/crom.bin","data/sound_samples.bin"]
-"#,
+label="{zip}"
+done_when=["data/crom.bin","data/{data}.bin"]
+"#
+            ),
         )
         .unwrap();
-        fs::write(tlw.join("data/crom.bin"), "test").unwrap();
-        fs::write(tlw.join(MARKER), "lostworld\n").unwrap();
-        let state = || linux::state("lostworld", Some(&tlw), None);
+        fs::write(dir.join("data/crom.bin"), "test").unwrap();
+        fs::write(dir.join(MARKER), id).unwrap();
+        let state = || linux::state(id, Some(&dir), None);
         assert_eq!(state(), State::NeedsInput);
-        fs::write(tlw.join("data/sound_samples.bin"), "test").unwrap();
+        fs::write(dir.join(format!("data/{data}.bin")), "test").unwrap();
         assert_eq!(state(), State::Ready);
-        assert!(start("lostworld", &sr2, None).is_err());
-        assert_eq!(linux::state(SR2, Some(&tlw), None), State::NotInstalled);
+        assert!(start(id, &sr2, None).is_err());
+        assert_eq!(linux::state(SR2, Some(&dir), None), State::NotInstalled);
         fs::write(
             &runner,
-            r#"#!/bin/sh
+            format!(
+                r#"#!/bin/sh
 set -eu
-test "$1" = "$PWD/LostWorld.exe"
-test "$GAMEID" = umu-nico-tlw
+test "$1" = "$PWD/{exe}"
+test "$GAMEID" = {game_id}
 test "$WINEPREFIX" = "$PWD/.nico-proton/prefix"
-"#,
+"#
+            ),
         )
         .unwrap();
         fs::set_permissions(&runner, fs::Permissions::from_mode(0o700)).unwrap();
-        let session = start("lostworld", &tlw, Some(runner)).unwrap();
-        assert!(running(&tlw.join("LostWorld.exe")));
+        let session = start(id, &dir, Some(runner)).unwrap();
+        assert!(running(&dir.join(exe)));
         assert!(!running(&sr2.join(EXE)));
         assert!(!sr2.join(RUNTIME).exists());
         session.wait().unwrap();
-        fs::copy(sr2.join("hub.toml"), tlw.join("hub.toml")).unwrap();
+        fs::copy(sr2.join("hub.toml"), dir.join("hub.toml")).unwrap();
         assert_ne!(state(), State::Ready);
-        fs::write(tlw.join(MARKER), "segarally2\n").unwrap();
+        fs::write(dir.join(MARKER), "segarally2\n").unwrap();
         assert_eq!(state(), State::NotInstalled);
     }
 
