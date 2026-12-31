@@ -19,7 +19,12 @@
   <img src="docs/img/library.jpg" alt="Nico Launcher's Library, with the covers of its six games" width="900">
 </p>
 
-## Games
+- **Better than you remember:** true widescreen, high resolutions, DLSS, ray tracing, and support for wheels, light guns and flight sticks.
+- **Or exactly as it was:** Arcade Original keeps the arcade games as they ran in the cabinet.
+- **Next, Nico Engine:** one engine for every game, so each improvement reaches them all. Nico TLW already uses its renderer.
+
+<details>
+<summary><b>Games:</b> Nico SWT, TLW, SR2, VC2, SB and more to come</summary>
 
 | Game | Original | Machine |
 | --- | --- | --- |
@@ -30,9 +35,7 @@
 | [Nico SB](https://github.com/snicolast/nicosb) | Speed Busters: American Highways (1998) | PC |
 | Nico LAM, *in development* | L.A. Machineguns (1998) | Sega Model 3 |
 
-- **Better than you remember:** true widescreen, high resolutions, DLSS, ray tracing, and support for wheels, light guns and flight sticks.
-- **Or exactly as it was:** Arcade Original keeps the arcade games as they ran in the cabinet.
-- **Next, Nico Engine:** one engine for every game, so each improvement reaches them all. Nico TLW already uses its renderer.
+</details>
 
 ## How to play
 
