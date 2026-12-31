@@ -291,7 +291,8 @@ mod tests {
         let root = tmp.path().join("Nico Games Ã¡");
         fs::create_dir(&root).unwrap();
         let root = writable_root(&root).unwrap();
-        for g in GAMES {
+        // Exercise the newest addition first, before repeating the older builds.
+        for g in GAMES.iter().rev() {
             check_project(g, root.clone());
         }
     }
@@ -305,7 +306,11 @@ mod tests {
         assert!(disk::drive_of(&dir).is_some());
         install(id, &dir, &Cancel::new(), &mut |line| println!("{line}")).unwrap();
         assert_eq!(state(id, Some(&dir), None), State::NeedsInput);
-        assert!(dir.join("save/update/version.txt").is_file());
+        let registry = Registry::bundled();
+        let project = registry.find(id).unwrap();
+        let update = dir.join(project.update_state.as_ref().unwrap());
+        assert!(update.join("version.txt").is_file());
+        assert!(update.join("manifest.txt").is_file());
         assert!(!dir.join(g.exe).exists());
         assert!(!dir.join("build").exists());
         assert!(disk::folder_size(&dir) > 0);
@@ -316,11 +321,7 @@ mod tests {
         shortcut(id, &dir, &root).unwrap();
         shortcut(id, &dir, &root).unwrap();
         assert_eq!(
-            fs::read_link(root.join(format!(
-                "{} (Linux)",
-                Registry::bundled().find(id).unwrap().name
-            )))
-            .unwrap(),
+            fs::read_link(root.join(format!("{} (Linux)", project.name))).unwrap(),
             dir
         );
         let input = root.join("fixture.zip");
