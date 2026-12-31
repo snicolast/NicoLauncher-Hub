@@ -13,7 +13,8 @@ tile for each, in this order, which opens a window with the machine's facts
 machine's name, how many games it has and a monogram in outline: `short` if
 it has one (up to 3 characters), otherwise made from the name ("Sega Model 3"
 is M3, "PC" is PC, other names give their initials). The sidebar groups the
-games the same way. With no machines named at all, Home lists the games.
+games the same way. A machine with no games yet has a grey tile, on Home
+only (from 0.4.31; older launchers leave it out). With no machines named at all, Home lists the games.
 
 ```json
 "hardware": [
