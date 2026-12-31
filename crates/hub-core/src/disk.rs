@@ -3,7 +3,9 @@
 //! is installed and after, and in Settings.
 
 use std::fs;
-use std::path::{Component, Path, PathBuf, Prefix};
+use std::path::{Path, PathBuf};
+#[cfg(not(target_os = "linux"))]
+use std::path::{Component, Prefix};
 
 /// What the files under `dir` add up to, in bytes. Links and junctions are
 /// not followed (what they point at is not this folder's), and what cannot
@@ -31,6 +33,7 @@ pub fn folder_size(dir: &Path) -> u64 {
 
 /// The drive a path is on, as Windows names it: `D:`, or `\\server\share`
 /// for a network folder. None elsewhere.
+#[cfg(not(target_os = "linux"))]
 pub fn drive_of(path: &Path) -> Option<String> {
     match path.components().next()? {
         Component::Prefix(p) => Some(match p.kind() {
@@ -61,7 +64,29 @@ pub fn free_space(path: &Path) -> Option<u64> {
     Some(free)
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+pub fn free_space(path: &Path) -> Option<u64> {
+    let stats = rustix::fs::statvfs(existing(path)?).ok()?;
+    stats.f_bavail.checked_mul(stats.f_frsize)
+}
+
+/// Report the mount point, including when the game directory doesn't exist yet.
+#[cfg(target_os = "linux")]
+pub fn drive_of(path: &Path) -> Option<String> {
+    use std::os::unix::fs::MetadataExt;
+    let dir = existing(path)?.canonicalize().ok()?;
+    let dev = fs::metadata(&dir).ok()?.dev();
+    let mut mount = dir.as_path();
+    while let Some(parent) = mount.parent() {
+        if fs::metadata(parent).ok()?.dev() != dev {
+            break;
+        }
+        mount = parent;
+    }
+    Some(mount.display().to_string())
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 pub fn free_space(path: &Path) -> Option<u64> {
     // The launcher installs on Windows only; elsewhere the count is skipped
     let _ = existing(path)?;
@@ -71,6 +96,9 @@ pub fn free_space(path: &Path) -> Option<u64> {
 /// Two paths on the same drive share its free space.
 pub fn same_drive(a: &Path, b: &Path) -> bool {
     match (drive_of(a), drive_of(b)) {
+        #[cfg(target_os = "linux")]
+        (Some(x), Some(y)) => x == y,
+        #[cfg(not(target_os = "linux"))]
         (Some(x), Some(y)) => x.eq_ignore_ascii_case(&y),
         // Without drive letters (tests, other systems): one disk
         (None, None) => true,

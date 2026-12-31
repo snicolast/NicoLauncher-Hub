@@ -18,6 +18,11 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[62] 2027-01-01
+- Launcher 0.4.32: the first Linux beta is here. Download the AppImage from the same release as Windows
+- Build and update Nico SR2, TLW, SWT, VC2 and SB on Linux and play through Proton with umu-launcher
+- Moving from a Linux alpha? Replace the AppImage once. Your games and settings stay in place
+
 [61] 2026-12-31
 - Launcher 0.4.31: Sega NAOMI joins the systems on Home. It has no games yet, so it is shown in grey
 - The systems on Home are now two by two, with larger names

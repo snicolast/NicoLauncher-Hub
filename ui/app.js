@@ -61,6 +61,23 @@ const STR = {
     no_messages: "No messages yet.",
     nav_library: 'Library', nav_settings: 'Settings', nav_credits: 'Credits',
     refresh: 'Refresh', lib_sub: '{n} projects · {ready} ready to play',
+    linux_preview: 'Linux beta',
+    linux_update_input: 'Your game still runs. To update it, select {file} again in the game settings.',
+    linux_help: 'Download the source and select your arcade ZIP for SR2, TLW, SWT or VC2, or your installed GOG copy for Nico SB. Build runs locally. Play uses Proton through umu-run.',
+    linux_gog: 'Select SpeedBusters.exe in your original GOG installation, next to DataBin. Keep that folder in place for Play. The launcher builds Nico SB in a separate folder.',
+    linux_gog_ready: 'GOG installation selected. Build checks the original files and compiles Nico SB locally. Keep the GOG folder available when playing.',
+    linux_gog_selected: 'GOG installation selected',
+    linux_zip: 'Select your own {file}. Only the path is saved. You can come back later without downloading the source again.',
+    linux_selected: 'ZIP selected',
+    linux_link: 'Add source folder shortcut to desktop',
+    linux_download: 'Download source',
+    linux_task: 'Downloading {name} source',
+    linux_ready: 'ZIP selected. Build downloads the tools (about 209 MiB) and game dependencies, then extracts your ZIP locally.',
+    linux_built: 'Play uses umu-run. The first launch may download Proton and the Steam runtime. This can take several minutes.',
+    linux_missing: 'Install umu-launcher so umu-run is available in PATH or ~/.local/bin. Then press Play again.',
+    linux_starting: 'Starting {name} with Proton. First launch can take several minutes.',
+    linux_failed: 'The game could not run with Proton. Check the log in the game folder.',
+    linux_rebuild: 'ZIP selected. Choose Rebuild game in settings to use it.',
     first_run_title: 'Welcome', about: 'About', screenshots: 'Screenshots', language_help: 'The language of the launcher.',
     credits_projects: 'Projects and credits', show_log: 'Show log', hide_log: 'Hide log',
     first_run: 'Choose the folder where projects will be installed. Each one gets a folder of its own inside it.',
@@ -289,6 +306,7 @@ const STR = {
     mission_sub: "Arcade and PC 3D classics: the original code, recompiled into native programs and rebuilt for today's screens and controllers. You bring your own copy; the launcher builds the game on your PC.",
     stat_titles: 'titles in the collection', stat_playable: 'playable today', stat_boards: 'hardware platforms', stat_bytes: 'of game data shipped', stat_bytes_n: '0 bytes',
     home_collection: 'The collection', home_collection_sub: 'Grouped by the machine each game first ran on. Pick one to see its games.', hw_count: '{n} games', hw_count1: '1 game', hw_none: 'No games yet', hw_none_text: 'Nothing from this system is in the works right now.', hw_original: 'Original hardware', social_on: 'on YouTube', social_channel: 'Visit channel', social_latest: 'Latest video',
+    social_featured: 'Featured video',
     stage_radar: 'On the radar', stage_research: 'Research', stage_recompiling: 'In development', stage_preview: 'Preview', stage_playable: 'Playable', stage_polished: 'Polished',
     hw_years: 'Years', hw_cpu: 'CPU', hw_graphics: 'Graphics',
         rm_sub: 'The games on their way from the original hardware to your PC. Once one plays well, it moves to the Library. Follow one to hear when it moves.',
@@ -385,6 +403,23 @@ const STR = {
     no_messages: "Todavía no hay mensajes.",
     nav_library: 'Biblioteca', nav_settings: 'Ajustes', nav_credits: 'Créditos',
     refresh: 'Actualizar lista', lib_sub: '{n} proyectos · {ready} listos para jugar',
+    linux_preview: 'Beta de Linux',
+    linux_update_input: 'Puedes seguir jugando. Para actualizar, vuelve a seleccionar {file} en los ajustes del juego.',
+    linux_help: 'Descarga el código y selecciona tu ZIP de SR2, TLW, SWT o VC2, o tu instalación de GOG para Nico SB. El juego se compila en tu equipo y se abre con Proton mediante umu-run.',
+    linux_gog: 'Selecciona SpeedBusters.exe en tu instalación original de GOG, junto a la carpeta DataBin. Conserva esa instalación para jugar. Nico SB se compila en una carpeta aparte.',
+    linux_gog_ready: 'Instalación de GOG seleccionada. Al compilar Nico SB se comprueban los archivos originales en tu equipo. Necesitarás la carpeta de GOG para jugar.',
+    linux_gog_selected: 'Instalación de GOG seleccionada',
+    linux_zip: 'Selecciona tu propio {file}. Solo se guarda la ruta. Puedes volver más tarde sin descargar el código de nuevo.',
+    linux_selected: 'ZIP seleccionado',
+    linux_link: 'Crear acceso a la carpeta del código en el escritorio',
+    linux_download: 'Descargar código',
+    linux_task: 'Descargando el código de {name}',
+    linux_ready: 'ZIP seleccionado. Al compilar se descargan las herramientas (unos 209 MiB) y las dependencias del juego. Tu ZIP se extrae en local.',
+    linux_built: 'Jugar usa umu-run. El primer arranque puede descargar Proton y el entorno de Steam y tardar varios minutos.',
+    linux_missing: 'Instala umu-launcher para que umu-run esté en el PATH o en ~/.local/bin. Después vuelve a pulsar Jugar.',
+    linux_starting: 'Iniciando {name} con Proton. La primera vez puede tardar varios minutos.',
+    linux_failed: 'No se ha podido ejecutar el juego con Proton. Consulta el registro en la carpeta del juego.',
+    linux_rebuild: 'ZIP seleccionado. Para usarlo, elige Recompilar el juego en los ajustes.',
     first_run_title: 'Bienvenido', about: 'Acerca de', screenshots: 'Capturas', language_help: 'El idioma del launcher.',
     credits_projects: 'Proyectos y créditos', show_log: 'Ver log', hide_log: 'Ocultar log',
     first_run: 'Elige la carpeta donde se instalarán los proyectos. Cada uno tendrá su propia carpeta dentro.',
@@ -612,6 +647,7 @@ const STR = {
     mission_sub: 'Clásicos 3D de arcade y de PC: el código original, recompilado a programas nativos y rehecho para las pantallas y mandos de hoy. Tú pones tu copia; el launcher compila el juego en tu PC.',
     stat_titles: 'títulos en la colección', stat_playable: 'jugables hoy', stat_boards: 'plataformas de hardware', stat_bytes: 'de datos del juego enviados', stat_bytes_n: '0 bytes',
     home_collection: 'La colección', home_collection_sub: 'Agrupados por la máquina en la que salió cada juego. Elige una para ver sus juegos.', hw_count: '{n} juegos', hw_count1: '1 juego', hw_none: 'Sin juegos aún', hw_none_text: 'Ahora mismo no hay nada de este sistema en marcha.', hw_original: 'Hardware original', social_on: 'en YouTube', social_channel: 'Ver el canal', social_latest: 'Último vídeo',
+    social_featured: 'Vídeo destacado',
     stage_radar: 'En el radar', stage_research: 'Investigación', stage_recompiling: 'En desarrollo', stage_preview: 'Preview', stage_playable: 'Jugable', stage_polished: 'Pulido',
     hw_years: 'Años', hw_cpu: 'CPU', hw_graphics: 'Gráficos',
         rm_sub: 'Los juegos en camino del hardware original a tu PC. Cuando uno ya se juega bien, pasa a la Biblioteca. Sigue uno para enterarte cuando avance.',
@@ -1004,6 +1040,7 @@ async function roomToInstall(p) {
 // they go and when they go away again, so nobody finds 580 MB they did not
 // expect. Only while the kit is not there.
 async function kitNotice() {
+  if (snap.linux_preview) return true;
   const d = disk || (await measureDisk());
   if (!d || !d.kit_missing || d.kit_used) return true;
   return ask({
@@ -1019,6 +1056,10 @@ async function kitNotice() {
 
 // True when the task started
 async function startTask(p, action, fix) {
+  if (snap.linux_preview && action === 'update' && !p.can_rebuild) {
+    toast(t('linux_update_input', { file: p.input_label }));
+    return false;
+  }
   if (action === 'setup' && !snap.install_root && !p.dir) {
     if (!(await pickInstallRoot())) return false;
     p = snap.projects.find((x) => x.id === p.id) || p;
@@ -1506,6 +1547,12 @@ async function showLicense(mustAccept) {
 // happens after it, so the dialog does not come out of nowhere
 function explainInput(p, fresh) {
   const file = { file: p.input_label };
+  if (snap.linux_preview) return ask({
+    title: t('ask_title', { name: p.name }),
+    body: [el('p', { class: 'dim' }, t(p.id === 'speedbusters' ? 'linux_gog' : 'linux_zip', file))],
+    go: [icon('file'), t('ask_go')],
+    later: t('ask_later'),
+  });
   return ask({
     title: t('ask_title', { name: p.name }),
     body: [
@@ -1553,12 +1600,17 @@ async function abandon(p) {
 }
 
 async function chooseInput(p, thenBuild, fresh, again) {
+  if (snap.linux_preview) fresh = false; // Keep the source on cancel.
   if (thenBuild && !again && !(await explainInput(p, fresh))) { if (fresh) await abandon(p); return; }
   const ext = (/\.([a-z0-9]+)\b/i.exec(p.input_label || '') || [])[1];
   const filters = ext ? [{ name: p.input_label, extensions: [ext.toLowerCase()] }, { name: '*', extensions: ['*'] }] : undefined;
   const path = await T.dialog.open({ directory: false, multiple: false, title: t('choose_title', { file: p.input_label }), filters });
   if (!path) { if (fresh) await abandon(p); return; }
   const s = await update('set_input', { id: p.id, path });
+  if (snap.linux_preview) {
+    if (s) toast(t(p.id === 'speedbusters' ? 'linux_gog_selected' : p.state === 'ready' ? 'linux_rebuild' : 'linux_selected'), true);
+    return;
+  }
   if (s && thenBuild) {
     const now = s.projects.find((x) => x.id === p.id);
     if (now && now.state === 'needs_build') startTask(now, 'setup');
@@ -1572,13 +1624,17 @@ async function chooseExisting(p) {
 }
 
 function primaryButton(p, large) {
+  if (snap.linux_preview && !p.linux_supported) {
+    return el('button', { class: 'btn' + (large ? ' lg' : ''), disabled: true, title: t('linux_help') },
+      t('do_install'));
+  }
   const busy = !!snap.busy;
   const make = (ic, label, fn, cls = 'primary') =>
     el('button', { class: `btn ${cls}${large ? ' lg' : ''}`, disabled: busy, onclick: (e) => { e.stopPropagation(); fn(); } }, icon(ic), label);
   switch (p.state) {
-    case 'not_installed': return make('download', t('do_install'), () => startTask(p, 'setup'));
+    case 'not_installed': return make('download', t(snap.linux_preview ? 'linux_download' : 'do_install'), () => startTask(p, 'setup'));
     case 'needs_input': return make('file', t('do_choose', { file: p.input_label }), () => chooseInput(p, true));
-    case 'needs_build': return make('hammer', t('do_build'), () => startTask(p, 'setup'));
+    case 'needs_build': return make('hammer', t('do_build'), () => startTask(p, snap.linux_preview ? 'build' : 'setup'));
     default:
       // Already open: a second copy would only fight the first for the
       // settings and saves
@@ -1588,7 +1644,19 @@ function primaryButton(p, large) {
         b.title = t('playing_hint', { name: p.name });
         return b;
       }
-      return make('play', t('do_play'), async () => { if ((await call('launch', { id: p.id })) !== undefined) update('snapshot'); }, 'play');
+      return make('play', t('do_play'), async () => {
+        if (snap.linux_preview && !p.umu_available) {
+          const current = await update('snapshot');
+          if (!current?.projects.find((x) => x.id === p.id)?.umu_available) {
+            toast(t('linux_missing'));
+            return;
+          }
+        }
+        if ((await call('launch', { id: p.id })) !== undefined) {
+          if (snap.linux_preview) toast(t('linux_starting', { name: p.name }), true);
+          update('snapshot');
+        }
+      }, 'play');
   }
 }
 
@@ -1729,7 +1797,7 @@ const soonText = (s) => (s.when ? t('soon_when', { when: s.when }) : t('soon'));
 const soonBadge = (s, cls = '') => el('span', { class: 'soon-badge ' + cls }, icon('lock'), soonText(s));
 // A game's page; before there is a folder to install into, the Library
 // (where that is asked for)
-const openGame = (p, tab) => (!snap.install_root && !p.dir && !isSoon(p) ? show('library') : openProject(p.id, tab));
+const openGame = (p, tab) => (!snap.linux_preview && !snap.install_root && !p.dir && !isSoon(p) ? show('library') : openProject(p.id, tab));
 
 // ------------------------------------------------------------ the collection
 // Where a game is on its way from the original hardware to the user's PC: the
@@ -1929,6 +1997,37 @@ function gameIcon(p) {
   return el('span', { class: 'game-icon', style: iconClear(p) ? '' : 'background-image:' + gradient(p) }, iconPicture(p));
 }
 
+// A fresh Linux profile can have no cached video while the channel feed
+// is unavailable. Keep this pick out of the cache so a refresh always wins.
+const featuredSR2 = {
+  id: '40t6ClPYXCk',
+  title: 'Sega Rally 2 now has 2-player split screen (and 59 updates since launch)',
+  date: '2026-12-16',
+  url: 'https://www.youtube.com/watch?v=40t6ClPYXCk',
+  thumbnails: ['maxresdefault', 'hq720', 'mqdefault'].map(size => `https://i.ytimg.com/vi/40t6ClPYXCk/${size}.jpg`),
+};
+
+function renderHomeVideo() {
+  const card = $('home-video');
+  const video = snap.latest_video || (snap.linux_preview ? featuredSR2 : null);
+  card.hidden = !video;
+  if (!video) { card.onclick = null; return; }
+  const featured = video === featuredSR2;
+  const key = JSON.stringify([video.url, video.title, video.date, featured, lang]);
+  card.onclick = () => watchVideo(video);
+  if (card.dataset.video === key) return;
+  card.dataset.video = key;
+  card.title = t('home_video_play');
+  card.replaceChildren(
+    el('span', { class: 'video-art' }, videoPicture(video),
+      featured ? el('span', { class: 'video-featured' }, t('social_featured')) : null,
+      el('span', { class: 'video-play' }, icon('play'))),
+    el('span', { class: 'video-text' },
+      featured ? null : el('span', { class: 'video-over' }, t('social_latest')),
+      el('strong', { title: video.title }, video.title),
+      el('span', { class: 'small' }, [video.date && dayLabel(video.date), 'YouTube'].filter(Boolean).join(' · '))));
+}
+
 function renderHome() {
   const games = listed();
   $('engine-story').replaceChildren(engineLogo(), el('span', {}, el('b', {}, 'Nico Engine'),
@@ -1945,19 +2044,7 @@ function renderHome() {
   }
   $('xmas-greet').hidden = !decorated();
 
-  // The author's newest video: rebuilt only when it is another one. Its title
-  // goes under the picture, where any thumbnail leaves it readable. Without
-  // one (no connection) the card keeps only the link to the channel
-  const video = snap.latest_video;
-  $('home-video').hidden = !video;
-  $('home-video').title = t('home_video_play');
-  if (video && $('home-video').dataset.url !== video.url) {
-    $('home-video').dataset.url = video.url;
-    $('home-video').replaceChildren(
-      el('span', { class: 'video-art' }, videoPicture(video), el('span', { class: 'video-play' }, icon('play'))),
-      el('span', { class: 'video-text' }, el('span', { class: 'video-over' }, t('social_latest')), el('strong', { title: video.title }, video.title),
-        el('span', { class: 'small' }, [video.date && dayLabel(video.date), 'YouTube'].filter(Boolean).join(' · '))));
-  }
+  renderHomeVideo();
 
   // The collection: a tile for each machine, its games in a window of their own
   // (Without any machine named in the registry: the games themselves)
@@ -2409,6 +2496,10 @@ function renderLibrary() {
   $('first-run').hidden = !!snap.install_root;
   $('first-run-title').textContent = snap.missing_root ? t('root_gone_title') : t('first_run_title');
   $('first-run-text').textContent = snap.missing_root ? t('root_gone', { path: snap.missing_root }) : t('first_run');
+  if (snap.linux_preview) {
+    $('first-run-title').textContent = t('linux_preview');
+    if (!snap.missing_root) $('first-run-text').textContent = t('linux_help');
+  }
   const hidden = snap.projects.filter((p) => p.hidden).length;
   if (!hidden) showHidden = false;
   const available = showHidden ? snap.projects : listed();
@@ -2452,7 +2543,7 @@ function renderLibrary() {
     // the welcome box above is the one thing to do. A project that already
     // has a folder of its own stays in use. A card has no button of its own:
     // it opens the project's page, where everything is done
-    const locked = !snap.install_root && !p.dir;
+    const locked = !snap.linux_preview && !snap.install_root && !p.dir;
     const card = locked
       ? { class: 'card locked', 'aria-disabled': 'true', title: t('first_run') }
       : { class: 'card', tabindex: '0', onclick: () => { if (!dragged) openProject(p.id); } };
@@ -2813,7 +2904,7 @@ function renderProject() {
   const vn = p.version?.number;
   measureDisk();
   // Not installed yet: how much it takes, next to Install
-  const need = installNeeds(p);
+  const need = snap.linux_preview ? null : installNeeds(p);
   const short = need && ((need.here && need.d.free != null && need.d.free < need.here) || (need.apart && disk.kit_free != null && disk.kit_free < need.apart));
   $('p-status').replaceChildren(...stateLine(p), ...(vn != null ? [el('span', { class: 'sep' }, '·'), el('span', { class: 'nowrap' }, t('version_short', { n: vn }))] : []),
     ...(need && need.game ? [el('span', { class: 'sep' }, '·'), el('span', { class: 'nowrap' + (short ? ' size-short' : ''), title: short ? t('size_short') : '' },
@@ -2835,8 +2926,19 @@ function renderProject() {
     if (manageMenu.project === p.id) fillManageMenu(p); else closeManageMenu();
   }
   // Play would start the old version until the update is finished
-  $('p-note').hidden = !p.rebuild_pending;
-  $('p-note').replaceChildren(...(p.rebuild_pending ? [icon('up'), t('unfinished_note', { name: p.name })] : []));
+  const linuxGame = snap.linux_preview && p.linux_supported;
+  $('p-note').hidden = !p.rebuild_pending && !linuxGame;
+  if (linuxGame && !p.rebuild_pending) {
+    const gog = p.id === 'speedbusters';
+    const hint = p.state === 'not_installed' ? 'linux_help'
+      : p.state === 'needs_input' ? (gog ? 'linux_gog' : 'linux_zip')
+      : p.state !== 'ready' ? (gog ? 'linux_gog_ready' : 'linux_ready')
+      : p.can_update && !p.can_rebuild ? 'linux_update_input'
+      : p.umu_available ? 'linux_built' : 'linux_missing';
+    $('p-note').replaceChildren(icon('info'), t(hint, { file: p.input_label }));
+  } else {
+    $('p-note').replaceChildren(...(p.rebuild_pending ? [icon('up'), t('unfinished_note', { name: p.name })] : []));
+  }
 
   // Details are facts only; the one link is the code on GitHub
   $('details-title').textContent = t('details') + ' · ' + p.name;
@@ -3062,24 +3164,25 @@ const manageButton = el('button', { class: 'btn lg icon-only manage', 'aria-hasp
 let manageMenu = null;   // the open menu, with .project = the id it is for
 
 function manageItems(p) {
-  const busy = !!snap.busy;
+  const busy = !!snap.busy || (snap.linux_preview && p.running);
   const installed = p.state !== 'not_installed';
   const file = p.input ? p.input.split(/[\\/]/).pop() : p.input_label;
   const groups = [[], [], [], []];
   groups[0].push(['info', t('details'), null, false, () => openGameDialog($('details-modal'), manageButton)]);
   if (installed) groups[0].push(['folder', t('m_open_folder'), null, busy, () => call('open_folder', { id: p.id })]);
-  if (p.state === 'ready') groups[0].push(['monitor', t('m_shortcut'), null, busy, () => addShortcut(p)]);
-  else groups[0].push(['folder', t('do_existing'), null, busy, () => chooseExisting(p)]);
+  if (snap.linux_preview && installed) groups[0].push(['monitor', t('linux_link'), null, busy, () => addShortcut(p)]);
+  else if (p.state === 'ready') groups[0].push(['monitor', t('m_shortcut'), null, busy, () => addShortcut(p)]);
+  else if (!snap.linux_preview) groups[0].push(['folder', t('do_existing'), null, busy, () => chooseExisting(p)]);
   // Only a setting: it can change while a task runs
   groups[0].push(['pencil', t('m_rename'), null, false, () => rename(p)]);
   groups[0].push(['image', t('m_artwork'), null, false, () => artwork(p)]);
   if (logoSrc(p)) groups[0].push(['type', t(p.text_title ? 'm_logo' : 'm_text_title'), null, false, () => setTextTitle(p, !p.text_title)]);
   groups[0].push(p.hidden ? ['eye', t('m_unhide'), null, false, () => setHidden(p, false)] : ['eyeoff', t('m_hide'), t('m_hide_sub'), false, () => setHidden(p, true)]);
-  if (p.input_label) groups[1].push(['file', t('m_change_file'), file, busy, () => chooseInput(p, false)]);
+  if ((!snap.linux_preview || installed) && p.input_label) groups[1].push(['file', t('m_change_file'), file, busy, () => chooseInput(p, false)]);
   if (p.can_rebuild) groups[1].push(['hammer', t('m_rebuild'), t('m_rebuild_sub'), busy, () => startTask(p, 'build')]);
   groups[2].push(['github', t('do_github'), null, false, () => openLink(p.url), 'ext']);
   groups[2].push(['bug', t('fb_report_game'), null, busy, () => feedback('bug', p.id)]);
-  if (installed) groups[3].push(['trash', t('m_uninstall'), null, busy, () => uninstall(p), 'danger']);
+  if (installed && !snap.linux_preview) groups[3].push(['trash', t('m_uninstall'), null, busy, () => uninstall(p), 'danger']);
   const out = [];
   for (const g of groups.filter((x) => x.length)) {
     if (out.length) out.push(el('div', { class: 'menu-sep', role: 'separator' }));
@@ -3336,6 +3439,10 @@ function renderStorage() {
   if (disk.kit_used) rows.push(line(el('span', { class: 'st-ico' }, icon('box')), t('storage_kit'), t('storage_kit_sub'), disk.kit_used, 'kit'));
   // Every drive once, with what is free on it
   const drives = new Map();
+  if (snap.linux_preview && snap.install_root) {
+    const d = disk.projects.find((entry) => entry.drive && entry.free != null);
+    if (d && d.drive && d.free != null) drives.set(d.drive, d.free);
+  }
   for (const { d } of games) if (d.drive && d.free != null) drives.set(d.drive, d.free);
   if (disk.kit_drive && disk.kit_free != null && disk.kit_used) drives.set(disk.kit_drive, disk.kit_free);
   box.replaceChildren(...rows,
@@ -3764,6 +3871,7 @@ async function collectReplies() {
 
 // The launcher's version, and whether it is the installed or the portable copy
 function launcherVersion(say) {
+  if (snap.linux_preview) return 'v' + snap.version + ' · ' + say('linux_preview');
   return 'v' + snap.version + ' · ' + say(snap.portable ? 'fb_portable' : 'fb_installed');
 }
 
@@ -3794,6 +3902,7 @@ function feedbackUrl(where, { kind = 'bug', title, text, log }) {
   const LINE_MAX = 300;
   const all = log ? log.split('\n').filter((l) => l.trim())
     .map((l) => l.replace(/([A-Za-z]:\\Users\\)[^\\\r\n]+/gi, '$1<user>'))
+    .map((l) => snap.linux_preview ? l.replace(/(\/home\/)[^/\r\n]+(?=\/)/g, '$1<user>') : l)
     .map((l) => (l.length > LINE_MAX ? `${l.slice(0, LINE_MAX)} […]` : l)) : [];
   let lines = all;
   const make = () => {
@@ -3827,7 +3936,7 @@ function renderDock() {
   dock.hidden = !task;
   if (!task) return;
   dock.classList.toggle('collapsed', !logOpen);
-  $('dock-title').textContent = t('task_' + task.action, { name: task.name });
+  $('dock-title').textContent = t(snap.linux_preview && task.action === 'setup' ? 'linux_task' : 'task_' + task.action, { name: task.name });
   const cls = task.done ? (task.ok ? 'ok' : 'fail') : '';
   $('dock-spin').className = 'spinner ' + cls;
   // In plain words what is going on; the technical lines are in the log
@@ -3927,7 +4036,7 @@ const PHASES = [
   [/ Trying again in \d+ s \(/, 'ph_retry'],
   [/^Downloading the source of /, 'ph_source'],
   [/^Unpacking\.\.\.$/, 'ph_unpack'],
-  [/^(Getting the build tools|Downloading (llvm-mingw|cmake|ninja|python)\b|Unpacking )/i, 'ph_tools'],
+  [/^(Getting the build tools|Extracting verified Linux|Downloading (llvm-mingw|llvm|zig|cmake|ninja|python)\b|Unpacking )/i, 'ph_tools'],
   [/^(Up to date|New version)/, 'ph_check_update'],
   [/winget|Installing (Python|Build Tools|the C\+\+)|Visual Studio Installer/i, 'ph_pc_tools'],
   [/^(Getting the libraries|Downloading )/, 'ph_libs'],
@@ -4311,6 +4420,7 @@ function render() {
   // still returns there)
   for (const n of document.querySelectorAll('.nav, .tb-btn')) n.classList.toggle('on', n.dataset.view === (view === 'project' ? 'library' : view));
   for (const v of ['home', 'about', 'library', 'roadmap', 'project', 'settings', 'credits', 'feedback']) $('view-' + v).hidden = v !== view;
+  if (snap.linux_preview) document.querySelector('.titlebar-name').textContent = t('linux_preview') + ' · v' + snap.version;
   $('version').textContent = 'v' + snap.version + (snap.portable ? ' · ' + t('portable') : '');
   $('version').title = snap.portable || '';
   $('side-coffee').title = t('support_text');
@@ -4387,7 +4497,6 @@ let selfUpdate = null;
 $('tb-updates').addEventListener('click', (e) => { e.stopPropagation(); openUpdates(); });
 $('announce').addEventListener('click', () => openAnnouncements());
 $('nav-refresh').addEventListener('click', () => refresh());
-$('home-video').addEventListener('click', () => { if (snap && snap.latest_video) watchVideo(snap.latest_video); });
 $('home-more').addEventListener('click', () => {
   const next = homeDays;
   homeDays += HOME_DAYS_MORE;
@@ -4569,6 +4678,11 @@ window.addEventListener('focus', () => {
   else if (snap && !working()) update('snapshot');
 });
 
+T.event.listen('proton-exit', async ({ payload }) => {
+  await update('snapshot');
+  if (payload) toast(t('linux_failed') + ' ' + payload);
+});
+
 T.event.listen('task', async ({ payload }) => {
   if (!task || task.project !== payload.project || task.done) {
     // A task this window did not start itself (after a reload)
@@ -4602,8 +4716,11 @@ T.event.listen('task', async ({ payload }) => {
     else if (payload.ok && finished.own && finished.action === 'update' && p && (p.news.some((e) => e.number > finished.fromVersion) || finished.wasPending)) toast(t('updated_toast', { name: p.name }), true);
     // Cancelled while it was still downloading: the same clean way out
     // The game can be played for the first time: say so, and offer a shortcut
-    else if (payload.ok && finished.own && !finished.wasReady && p && p.state === 'ready') celebrate(p);
-    else if (!payload.ok && finished.own && finished.fresh && finished.cancelled && p && p.state !== 'not_installed' && p.state !== 'ready') abandon(p);
+    else if (payload.ok && finished.own && !finished.wasReady && p && p.state === 'ready') {
+      if (snap.linux_preview) toast(t(p.umu_available ? 'linux_built' : 'linux_missing'), p.umu_available);
+      else celebrate(p);
+    }
+    else if (!snap.linux_preview && !payload.ok && finished.own && finished.fresh && finished.cancelled && p && p.state !== 'not_installed' && p.state !== 'ready') abandon(p);
     // "Update all": the next game
     if (finished.own && finished.action === 'update' && updAll) nextInQueue(finished);
   }

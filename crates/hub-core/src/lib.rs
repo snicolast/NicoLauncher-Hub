@@ -18,6 +18,8 @@ pub mod disk;
 mod download;
 pub mod feedback;
 pub mod kit;
+#[cfg(target_os = "linux")]
+pub mod linux;
 pub mod manifest;
 pub mod news;
 pub mod portable;

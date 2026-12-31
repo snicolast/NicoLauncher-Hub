@@ -1,95 +1,212 @@
 name: Release
 
-# Publishes a version of the launcher: push a tag like v0.2.0 whose number is
-# the one in Cargo.toml and src-tauri/tauri.conf.json. Launchers already
-# installed find it through latest.json and update themselves.
-#
-# Only the launcher is ever published. Projects are never built or uploaded by
-# this repository.
-#
-# Needs two repository secrets (docs/releasing.md):
-#   TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD
-
+# Package the same commit twice. Only a v* tag can use the release key or publish.
+# Pull requests that change packaging rehearse the process with a disposable key.
 on:
   push:
     tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .github/release.py
+      - .github/linux-smoke.sh
+      - .github/retire-alphas.py
+      - src-tauri/tauri*.conf.json
+      - kit-linux.json
+      - crates/hub-core/src/linux.rs
+      - crates/hub-core/src/linux/**
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      number: ${{ steps.check.outputs.number }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: check
+        run: |
+          number=$(python3 .github/release.py version)
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          node --check ui/app.js
+
   windows:
+    needs: version
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: Swatinem/rust-cache@v2
-      - name: The tag is the version in the code
-        shell: bash
-        run: |
-          version=$(grep -m1 '"version"' src-tauri/tauri.conf.json | sed 's/.*: *"\(.*\)".*/\1/')
-          cargo_version=$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)".*/\1/')
-          if [ "v$version" != "$GITHUB_REF_NAME" ] || [ "$version" != "$cargo_version" ]; then
-            echo "Tag $GITHUB_REF_NAME, tauri.conf.json $version, Cargo.toml $cargo_version: they must be the same version."
-            exit 1
-          fi
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      - name: Engine tests
-        timeout-minutes: 15
-        run: cargo test -p hub-core --locked
-      - name: Build and sign the installer
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: npx --yes @tauri-apps/cli@2 build -- --locked
-      # The same exe, with the portable.txt that keeps its settings, build kit
-      # and window data in its own folder. Signed like the installer: a portable
-      # launcher updates itself from this zip (docs/portable.md).
-      - name: Portable zip
+      - name: Core and launcher tests
+        run: cargo test --locked -p hub-core -p nicolauncher
+      - name: Build the installer and portable zip
         shell: pwsh
         run: |
-          $dir = "target/portable"
-          New-Item -ItemType Directory -Force $dir | Out-Null
-          Copy-Item target/release/nicolauncher.exe "$dir/NicoLauncher.exe"
-          Copy-Item docs/portable.txt "$dir/portable.txt"
-          Compress-Archive -Path "$dir/*" -DestinationPath target/release/bundle/nsis/NicoLauncher-portable.zip -Force
-      - name: Sign the portable zip
-        shell: bash
+          # Sign all three packages in a separate job after both builds pass.
+          New-Item -ItemType Directory -Force target/portable, packages | Out-Null
+          '{"bundle":{"createUpdaterArtifacts":false}}' | Set-Content -Encoding utf8NoBOM target/no-sign.json
+          npx --yes @tauri-apps/cli@2 build --config target/no-sign.json -- --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item target/release/bundle/nsis/*-setup.exe packages/NicoLauncher-setup.exe
+          Copy-Item target/release/nicolauncher.exe target/portable/NicoLauncher.exe
+          Copy-Item docs/portable.txt target/portable/portable.txt
+          Compress-Archive -Path target/portable/* -DestinationPath packages/NicoLauncher-portable.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: NicoLauncher-Windows-packages
+          path: packages/
+          if-no-files-found: error
+          retention-days: 2
+
+  appimage:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: appimage-v1
+          cache-on-failure: true
+      - name: Install Linux build and display dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2t64 xvfb xauth openbox xclip xdotool x11-utils imagemagick dbus-x11 tesseract-ocr gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-tools
+      - name: Core tests
+        run: cargo test --locked -p hub-core
+      - name: Build the Linux AppImage
+        run: npx --yes @tauri-apps/cli@2 build --bundles appimage -- --locked
+      - name: Check first launch with an empty profile
+        run: |
+          xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash .github/linux-smoke.sh target/release/bundle/appimage/*.AppImage first
+      - name: Test the catalogue, folder picker and SR2 download in the AppImage
+        run: |
+          profile=$(mktemp -d)
+          for mode in pilot restart; do
+            timeout 180 xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash .github/linux-smoke.sh target/release/bundle/appimage/*.AppImage "$mode" "$profile"
+          done
+      - name: Keep screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Linux-smoke
+          path: smoke/
+          retention-days: 3
+      - name: Launcher tests
+        run: cargo test --release --locked -p nicolauncher --features custom-protocol
+      - name: Give the AppImage a stable download name
+        run: mv target/release/bundle/appimage/*.AppImage NicoLauncher-Linux-x86_64.AppImage
+      - uses: actions/upload-artifact@v6
+        with:
+          name: NicoLauncher-Linux-x86_64
+          path: NicoLauncher-Linux-x86_64.AppImage
+          if-no-files-found: error
+          retention-days: 3
+
+  # Exercise external game sources without a signing key or release permissions.
+  games:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: cross-builds
+      - name: Cross-build all five games with synthetic inputs
+        run: cargo test --locked -p hub-core --lib linux::tests::source_to_rom_and_restart -- --ignored --nocapture
+
+  assemble:
+    needs: [version, windows, appimage, games]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: NicoLauncher-Windows-packages
+          path: packages
+      - uses: actions/download-artifact@v7
+        with:
+          name: NicoLauncher-Linux-x86_64
+          path: packages
+      - name: Install the signing and verification tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y minisign
+          npm install --no-audit --no-fund --ignore-scripts --prefix "$RUNNER_TEMP/tools" @tauri-apps/cli@2
+          echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Rehearse signing with a disposable test key
+        if: github.event_name == 'pull_request'
+        run: |
+          tauri signer generate --ci -p test -w "$RUNNER_TEMP/test.key" >/dev/null
+          for package in packages/*; do
+            tauri signer sign --app-version "$VERSION" -f "$RUNNER_TEMP/test.key" -p test "$package"
+          done
+      - name: Sign updates with the release key
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: npx --yes @tauri-apps/cli@2 signer sign --app-version "$VERSION" target/release/bundle/nsis/NicoLauncher-portable.zip
-      - name: Write latest.json
-        shell: bash
         run: |
-          cd target/release/bundle/nsis
-          installer=$(ls *-setup.exe)
-          cp "$installer" NicoLauncher-setup.exe
-          cp "$installer.sig" NicoLauncher-setup.exe.sig
-          cat > latest.json <<JSON
-          {
-            "version": "$VERSION",
-            "notes": "See https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME",
-            "pub_date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-            "platforms": {
-              "windows-x86_64": {
-                "signature": "$(cat NicoLauncher-setup.exe.sig)",
-                "url": "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/NicoLauncher-setup.exe"
-              },
-              "windows-x86_64-portable": {
-                "signature": "$(cat NicoLauncher-portable.zip.sig)",
-                "url": "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/NicoLauncher-portable.zip"
-              }
-            }
-          }
-          JSON
-          cat latest.json
-      - name: Publish the release
-        shell: bash
+          for package in packages/*; do
+            tauri signer sign --app-version "$VERSION" "$package"
+          done
+      - name: Verify all three signatures and write latest.json
+        run: python3 .github/release.py feed
+      - uses: actions/upload-artifact@v6
+        if: github.event_name == 'push'
+        with:
+          name: signed-release
+          path: packages/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [version, assemble]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: signed-release
+          path: packages
+      - name: Publish Windows and Linux together
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd target/release/bundle/nsis
-          gh release create "$GITHUB_REF_NAME" NicoLauncher-setup.exe NicoLauncher-setup.exe.sig \
-            NicoLauncher-portable.zip NicoLauncher-portable.zip.sig latest.json \
-            --repo "$GITHUB_REPOSITORY" --title "NicoLauncher $VERSION" --generate-notes
+          gh release create "$GITHUB_REF_NAME" packages/* --verify-tag \
+            --repo "$GITHUB_REPOSITORY" --title "NicoLauncher $VERSION" --generate-notes \
+            --notes "Windows (installer or portable) and [Linux beta](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/linux.md) are available below."
+      - name: Verify the public downloads and retire the six Linux alpha releases
+        if: github.repository == 'snicolast/NicoLauncher-Hub' && github.ref == 'refs/tags/v0.4.32'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/retire-alphas.py

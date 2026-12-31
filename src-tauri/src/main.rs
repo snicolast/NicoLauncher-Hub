@@ -32,6 +32,8 @@ use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::UpdaterExt;
 
 mod window_shape;
+#[cfg(target_os = "linux")]
+use hub_core::linux;
 
 struct Hub {
     /// Where the settings and the build kit are: AppData, or the launcher's
@@ -67,6 +69,8 @@ struct Running {
 
 #[derive(Serialize)]
 struct Snapshot {
+    #[cfg(target_os = "linux")]
+    linux_preview: bool,
     version: &'static str,
     /// The launcher's folder, when it runs portable.
     portable: Option<PathBuf>,
@@ -172,6 +176,10 @@ struct CreditView {
 
 #[derive(Serialize)]
 struct ProjectView {
+    #[cfg(target_os = "linux")]
+    linux_supported: bool,
+    #[cfg(target_os = "linux")]
+    umu_available: bool,
     id: String,
     /// The name the user gave it, or the registry's.
     name: String,
@@ -266,8 +274,15 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
         .map(|p| {
             let dir = config.project_dir(&p.id);
             let input = config.input(&p.id);
+            #[cfg(target_os = "linux")]
+            let state = linux::state(&p.id, dir.as_deref(), input.as_deref());
+            #[cfg(not(target_os = "linux"))]
             let state = project::state(p, dir.as_deref(), input.as_deref());
             let installed = state != State::NotInstalled;
+            #[cfg(target_os = "linux")]
+            let can_update = state == State::Ready && dir.as_deref().is_some_and(|d| !d.join(".git").exists());
+            #[cfg(not(target_os = "linux"))]
+            let can_update = installed && (p.scripts.update.is_some() || p.update_state.is_some());
             let local = match (&dir, installed) {
                 (Some(d), true) => project::local_news(p, d),
                 _ => Vec::new(),
@@ -281,6 +296,10 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                 _ => None,
             };
             ProjectView {
+                #[cfg(target_os = "linux")]
+                linux_supported: linux::supported(&p.id),
+                #[cfg(target_os = "linux")]
+                umu_available: state == State::Ready && linux::proton::umu().is_some(),
                 id: p.id.clone(),
                 name: config.name(&p.id).unwrap_or(&p.name).to_string(),
                 default_name: p.name.clone(),
@@ -315,12 +334,12 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
                 },
                 // The launcher updates a project that keeps an update record itself,
                 // with or without an update script of its own
-                can_update: installed && (p.scripts.update.is_some() || p.update_state.is_some()),
+                can_update,
                 rebuild_pending: state == State::Ready && dir.as_deref().is_some_and(|d| update::rebuild_pending(p, d)),
-                can_rebuild: state == State::Ready && p.scripts.build.is_some(),
+                can_rebuild: state == State::Ready && if cfg!(target_os = "linux") { input.as_deref().is_some_and(Path::is_file) } else { p.scripts.build.is_some() },
                 is_clone: dir.as_ref().is_some_and(|d| d.join(".git").exists()),
                 hidden: config.hidden(&p.id),
-                running: state == State::Ready && dir.as_deref().is_some_and(|d| project::is_running(p, d)),
+                running: (state == State::Ready || (cfg!(target_os = "linux") && installed)) && dir.as_deref().is_some_and(|d| project::is_running(p, d)),
                 last_played: match (&dir, installed) {
                     (Some(d), true) => config.last_played(&p.id).max(achievements::written(d)),
                     _ => config.last_played(&p.id),
@@ -362,6 +381,8 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
     // never be granted, and the window would wait for its snapshot forever
     let launcher_news = hub.launcher_news.lock().unwrap().clone();
     Snapshot {
+        #[cfg(target_os = "linux")]
+        linux_preview: true,
         version: env!("CARGO_PKG_VERSION"),
         portable: hub.places.portable.clone(),
         kit_dir: portable::kit_root(&hub.places, &config),
@@ -616,6 +637,12 @@ struct LauncherUpdate {
 /// same key, for a portable one (the installer would install a second copy in
 /// AppData instead of updating this one).
 fn updater(app: &AppHandle) -> Result<tauri_plugin_updater::Updater, String> {
+    // The updater replaces the outer AppImage. Never update an unpacked
+    // AppDir, a development binary or a system package as if it were one.
+    #[cfg(target_os = "linux")]
+    if app.env().appimage.is_none() {
+        return Err("Launch NicoLauncher from its AppImage to update it.".into());
+    }
     let builder = app.updater_builder();
     let builder = match app.state::<Hub>().places.portable {
         Some(_) => builder.target(portable::UPDATE_TARGET),
@@ -628,6 +655,10 @@ fn updater(app: &AppHandle) -> Result<tauri_plugin_updater::Updater, String> {
 /// Only the launcher itself: projects are never downloaded built.
 #[tauri::command]
 async fn check_launcher_update(app: AppHandle) -> Result<Option<LauncherUpdate>, String> {
+    #[cfg(target_os = "linux")]
+    if app.env().appimage.is_none() {
+        return Ok(None);
+    }
     let update = updater(&app)?.check().await.map_err(|e| e.to_string())?;
     let news = app.state::<Hub>().launcher_news.lock().unwrap().clone();
     let current = env!("CARGO_PKG_VERSION");
@@ -672,12 +703,20 @@ fn set_install_root(hub: tauri::State<Hub>, path: PathBuf) -> Result<Snapshot, S
     if let Some(problem) = config::folder_problem(&path) {
         return Err(problem);
     }
+    #[cfg(target_os = "linux")]
+    let path = linux::writable_root(&path)?;
+    #[cfg(target_os = "linux")]
+    if !running(hub.clone()).is_empty() {
+        return Err("Close running games before changing folders.".into());
+    }
     if hub.task.lock().unwrap().is_some() {
         return Err("A task is still running: wait for it to end first.".into());
     }
+    #[cfg(not(target_os = "linux"))]
     let old_kit = kit_root(&hub);
     change_config(&hub, |c| c.install_root = Some(c.store(path)))?;
     // The build kit goes with the games
+    #[cfg(not(target_os = "linux"))]
     move_kit(&hub, &old_kit, &kit_root(&hub));
     Ok(snapshot_of(&hub))
 }
@@ -750,7 +789,15 @@ fn quit(app: AppHandle) {
 /// uploaded or downloaded.
 #[tauri::command]
 fn set_input(hub: tauri::State<Hub>, id: String, path: PathBuf) -> Result<Snapshot, String> {
-    find_project(&hub, &id)?;
+    let _project = find_project(&hub, &id)?;
+    #[cfg(target_os = "linux")]
+    {
+        let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Choose a games folder first.")?;
+        if project::is_running(&_project, &dir) {
+            return Err("Close the game before changing the selected file.".into());
+        }
+        linux::check_input(&id, &dir, &path)?;
+    }
     if !path.is_file() {
         return Err(format!("{} is not a file.", path.display()));
     }
@@ -961,6 +1008,27 @@ fn art_response(dir: &Path, name: &str) -> tauri::http::Response<Vec<u8>> {
     .expect("a response with fixed headers")
 }
 
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn launch(app: AppHandle, hub: tauri::State<Hub>, id: String) -> Result<(), String> {
+    if !linux::supported(&id) { return Err("This game cannot run in the Linux beta.".into()); }
+    let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Not installed.")?;
+    let task = hub.task.lock().unwrap();
+    if task.is_some() { return Err("Wait for the current task to finish.".into()); }
+    let session = linux::proton::launch(&id, &dir)?;
+    drop(task);
+    let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    std::thread::spawn(move || {
+        let result = session.wait();
+        if result.is_ok() {
+            let _ = change_config(&app.state::<Hub>(), |c| c.projects.entry(id).or_default().last_played = Some(started));
+        }
+        let _ = app.emit("proton-exit", result.err());
+    });
+    Ok(())
+}
+
+#[cfg(not(target_os = "linux"))]
 #[tauri::command]
 fn launch(hub: tauri::State<Hub>, id: String) -> Result<(), String> {
     let p = find_project(&hub, &id)?;
@@ -1025,17 +1093,24 @@ fn disk_usage(hub: tauri::State<Hub>) -> DiskView {
     let projects = hub.registry.lock().unwrap().projects.clone();
     let config = hub.config.lock().unwrap().clone();
     let kit_root = portable::kit_root(&hub.places, &config);
+    #[cfg(target_os = "linux")]
+    let kit_missing = 0;
+    #[cfg(not(target_os = "linux"))]
     let kit_missing = Kit::builtin().tools.iter().filter(|t| !t.is_installed(&kit_root)).map(|t| t.size_mb * MB).sum();
     DiskView {
         projects: projects
             .iter()
             .map(|p| {
                 let dir = config.project_dir(&p.id);
+                #[cfg(target_os = "linux")]
+                let installed = dir.as_deref().is_some_and(|d| linux::prepared(&p.id, d));
+                #[cfg(not(target_os = "linux"))]
                 let installed = dir.as_deref().is_some_and(|d| project::is_installed(p, d));
                 ProjectDisk {
                     id: p.id.clone(),
                     used: dir.as_deref().filter(|_| installed).map(disk::folder_size),
-                    needs: p.size_mb.map(|mb| mb * MB),
+                    // The registry size includes the Windows build.
+                    needs: if cfg!(target_os = "linux") { None } else { p.size_mb.map(|mb| mb * MB) },
                     drive: dir.as_deref().and_then(disk::drive_of),
                     free: dir.as_deref().and_then(disk::free_space),
                     with_kit: dir.as_deref().is_some_and(|d| disk::same_drive(d, &kit_root)),
@@ -1049,7 +1124,16 @@ fn disk_usage(hub: tauri::State<Hub>) -> DiskView {
     }
 }
 
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_shortcut(app: AppHandle, hub: tauri::State<Hub>, id: String) -> Result<(), String> {
+    if !linux::supported(&id) { return Err("Game unavailable in the Linux beta.".into()); }
+    let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Choose a games folder first.")?;
+    linux::shortcut(&id, &dir, &app.path().desktop_dir().map_err(|e| e.to_string())?)
+}
+
 /// A shortcut to the built game on the desktop.
+#[cfg(not(target_os = "linux"))]
 #[tauri::command]
 fn desktop_shortcut(hub: tauri::State<Hub>, id: String) -> Result<(), String> {
     let p = find_project(&hub, &id)?;
@@ -1071,7 +1155,11 @@ fn system_info() -> SystemInfo {
 
 #[tauri::command]
 fn open_folder(hub: tauri::State<Hub>, id: String) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    if !linux::supported(&id) { return Err("Game unavailable in the Linux beta.".into()); }
     let dir = hub.config.lock().unwrap().project_dir(&id).ok_or("Not installed.")?;
+    #[cfg(target_os = "linux")]
+    if !linux::prepared(&id, &dir) { return Err("The game source folder is not available.".into()); }
     if !dir.is_dir() {
         return Err("Not installed.".into());
     }
@@ -1189,6 +1277,10 @@ fn cancel_task(hub: tauri::State<Hub>) {
 #[tauri::command]
 fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String, fix: Option<Fix>) -> Result<(), String> {
     let p = find_project(&hub, &id)?;
+    #[cfg(target_os = "linux")]
+    if !linux::supported(&id) || fix.is_some() {
+        return Err("This game or action is unavailable in the Linux beta.".into());
+    }
     if !matches!(action.as_str(), "setup" | "build" | "update") {
         return Err(format!("Unknown action: {action}"));
     }
@@ -1200,7 +1292,7 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
     if let Some(problem) = config::folder_problem(&dir) {
         return Err(problem);
     }
-    if action != "setup" && project::is_running(&p, &dir) {
+    if (cfg!(target_os = "linux") || action != "setup") && project::is_running(&p, &dir) {
         return Err(format!("{} is running: close it first.", p.name));
     }
     let kit_root = kit_root(&hub);
@@ -1222,6 +1314,14 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
             }
             let _ = app.emit("task", TaskEvent::Line { project: id.clone(), text: text.to_string() });
         };
+        #[cfg(target_os = "linux")]
+        let result = match (action.as_str(), input.as_deref()) {
+            ("setup", _) => linux::install(&id, &dir, &cancel, &mut log),
+            ("build", Some(file)) => linux::build_game(&id, &dir, file, &kit_root, &cancel, &mut log),
+            ("update", Some(file)) => linux::update_game(&id, &dir, file, &kit_root, &cancel, &mut log),
+            _ => Err("Select your game file before building.".into()),
+        };
+        #[cfg(not(target_os = "linux"))]
         let result = match &fix {
             Some(f) => f.apply(&kit_root, &dir, &mut log),
             None => Ok(()),
@@ -1232,7 +1332,7 @@ fn start_task(app: AppHandle, hub: tauri::State<Hub>, id: String, action: String
             Ok(()) => (true, String::new()),
             Err(e) => (false, e),
         };
-        let diagnosis = if ok || cancel.was_asked() { None } else { diagnose::diagnose(lines.make_contiguous(), &message) };
+        let diagnosis = if cfg!(target_os = "linux") || ok || cancel.was_asked() { None } else { diagnose::diagnose(lines.make_contiguous(), &message) };
         *app.state::<Hub>().task.lock().unwrap() = None;
         let _ = app.emit("task", TaskEvent::Done { project: id.clone(), ok, message, diagnosis });
     });
@@ -1355,6 +1455,19 @@ fn built(p: &Project, dir: &std::path::Path, log: &mut dyn FnMut(&str)) {
     }
 }
 
+// Keep the alpha profile and stay out of Windows libraries, including
+// Windows folders made available through a shared drive.
+#[cfg(target_os = "linux")]
+fn preview_places() -> Places {
+    let root = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
+        .expect("Set HOME or XDG_CONFIG_HOME before starting NicoLauncher")
+        .join("NicoLauncher-linux-preview");
+    Places { portable: None, config: root.join("config.json"), kit: root.join("kit"), webview: None }
+}
+
 fn main() {
     // Asked by the installer (src-tauri/windows/hooks.nsh) when the registry
     // does not show WebView2: it is only downloaded if the launcher cannot
@@ -1366,6 +1479,7 @@ fn main() {
     // The uninstaller asks the launcher to take its own files off the PC
     // before it deletes the exe (windows/hooks.nsh): only the launcher knows
     // where the user's games are, and keeps them
+    #[cfg(not(target_os = "linux"))]
     if std::env::args().nth(1).as_deref() == Some("--uninstall-cleanup") {
         std::process::exit(if cleanup::uninstall(&Places::here(), PRODUCT) == 0 { 0 } else { 1 });
     }
@@ -1377,6 +1491,9 @@ fn main() {
         hub_core::webview::explain_missing(&e.to_string());
         return;
     }
+    #[cfg(target_os = "linux")]
+    let places = preview_places();
+    #[cfg(not(target_os = "linux"))]
     let places = Places::here();
     // Projects tried on this PC only, before they are in the public list
     let registry = Registry::bundled().with_local(&registry::local_file_next_to(&places.config));
@@ -1398,13 +1515,15 @@ fn main() {
     for window in &mut context.config_mut().app.windows {
         window.create = false;
     }
+    #[cfg(not(target_os = "linux"))]
     // What a portable update left aside, once the old launcher has closed
     if let Ok(exe) = std::env::current_exe() {
         std::thread::spawn(move || portable::remove_old_exe(&exe));
     }
     // The installers earlier self-updates left in %TEMP%
+    #[cfg(not(target_os = "linux"))]
     std::thread::spawn(|| cleanup::remove_updater_leftovers(&std::env::temp_dir(), PRODUCT));
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .setup(move |app| {
             for window in app.config().app.windows.clone() {
                 let handle = app.handle().clone();
@@ -1428,6 +1547,9 @@ fn main() {
             std::thread::spawn(move || {
                 let hub = handle.state::<Hub>();
                 prune_art(&hub);
+                if cfg!(target_os = "linux") {
+                    return; // Windows kit management does not own the Linux tools.
+                }
                 if hub.places.portable.is_none() {
                     move_kit(&hub, &hub.places.kit, &kit_root(&hub));
                 }
@@ -1442,7 +1564,8 @@ fn main() {
         })
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build());
+    builder
         .manage(Hub {
             places,
             config: Mutex::new(config),
@@ -1455,6 +1578,7 @@ fn main() {
             announcements: Mutex::new(Vec::new()),
             task: Mutex::new(None),
         })
+        // Linux updates AppImages and managed games. Removal stays disabled.
         .invoke_handler(tauri::generate_handler![
             snapshot,
             refresh,
@@ -1469,6 +1593,7 @@ fn main() {
             mark_launcher_seen,
             quit,
             set_input,
+            #[cfg(not(target_os = "linux"))]
             set_project_dir,
             set_project_name,
             set_project_text_title,
@@ -1488,6 +1613,7 @@ fn main() {
             collect_replies,
             mark_reply_read,
             desktop_shortcut,
+            #[cfg(not(target_os = "linux"))]
             uninstall,
             running,
             disk_usage,
@@ -1501,6 +1627,15 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_preview_uses_its_own_profile() {
+        let places = preview_places();
+        assert!(places.config.ends_with("NicoLauncher-linux-preview/config.json"));
+        assert_ne!(places.config, Config::default_path());
+        assert!(places.portable.is_none());
+    }
 
     // Every command answers with a snapshot: one that never comes back leaves
     // the window empty. It takes each lock once.
