@@ -1,4 +1,4 @@
-//! Experimental Linux install and build path for supported Model 3 games.
+//! Experimental Linux install and build path for supported arcade games.
 mod cross;
 pub mod proton;
 use crate::{
@@ -33,6 +33,11 @@ const GAMES: &[Game] = &[
         id: "swtrilogy",
         exe: "StarWarsTrilogy.exe",
         game_id: "umu-nico-swt",
+    },
+    Game {
+        id: "virtuacop2",
+        exe: "VirtuaCop2.exe",
+        game_id: "umu-nico-vc2",
     },
 ];
 

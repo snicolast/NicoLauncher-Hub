@@ -58,6 +58,25 @@ def cross_source(source, shadow):
     (shadow / "CMakeLists.txt").write_text(project)
 
 
+def vc2_sound_tools(zig, host, target):
+    # VC2's Windows configure already extracted the game's pinned NicoEngine.
+    # Its sound recompiler needs all three Linux programs even on a machine
+    # without a system compiler. Keep the host opcode table separate.
+    engine = target / "_deps/nicoengine-src"
+    musashi = engine / "third_party/musashi"
+    tools = engine / "tools/model2"
+    table = host / "musashi"
+    table.mkdir(exist_ok=True)
+    cc = [zig, "cc", "-target", "x86_64-linux-musl", "-O0"]
+    run(*cc, musashi / "m68kmake.c", "-o", host / "m68kmake")
+    run(host / "m68kmake", table, musashi / "m68k_in.c")
+    run(*cc, "-I", musashi, tools / "m68k_dasm.c", musashi / "m68kdasm.c",
+        "-lm", "-o", host / "m68k_dasm")
+    run(*cc, "-I", musashi, "-I", table, tools / "m68k_ops.c",
+        musashi / "m68kcpu.c", musashi / "softfloat/softfloat.c",
+        "-lm", "-o", host / "m68k_ops")
+
+
 def compile_game(kit, executable):
     game = Path(executable).stem
     root = Path.cwd()
@@ -65,6 +84,11 @@ def compile_game(kit, executable):
     host = work / "host"
     shadow = work / "source"
     target = work / "win64"
+    vc2 = game == "VirtuaCop2"
+    # VC2 accepts a native build tree as HOST_TOOLS. Model 3 uses our
+    # staging tree with imported targets for the two host programs.
+    host_tools = host if vc2 else host / "bin"
+    shader_bin = host / "third_party/glslang/StandAlone" if vc2 else host_tools
     llvm = kit / "llvm/bin"
     zig = kit / "zig/zig"
     cmake = kit / "cmake/bin/cmake"
@@ -84,21 +108,25 @@ def compile_game(kit, executable):
         "-DCMAKE_LINK_DEPENDS_USE_LINKER=OFF", "-DCMAKE_CXX_LINKER_DEPFILE_SUPPORTED=FALSE",
         "-DCMAKE_CXX_FLAGS_RELEASE=-O0 -DNDEBUG", "-DENABLE_PCH=OFF",
         "-DENABLE_OPT=OFF", "-DENABLE_HLSL=OFF", "-DGLSLANG_TESTS=OFF",
-        "-DGLSLANG_ENABLE_INSTALL=OFF", f"-DCMAKE_RUNTIME_OUTPUT_DIRECTORY={host}/bin")
+        "-DGLSLANG_ENABLE_INSTALL=OFF", f"-DCMAKE_RUNTIME_OUTPUT_DIRECTORY={shader_bin}")
     run(cmake, "--build", host, "--parallel", jobs, "--target", "glslang-standalone")
-    run(zig, "cc", "-target", "x86_64-linux-musl", "-O0", "third_party/musashi/m68kmake.c",
-        "-o", host / "bin/m68kmake")
-    cross_source(root, shadow)
+    if vc2:
+        source = root
+        tests = "-DVC2_TESTS=OFF"
+    else:
+        run(zig, "cc", "-target", "x86_64-linux-musl", "-O0", "third_party/musashi/m68kmake.c",
+            "-o", host_tools / "m68kmake")
+        cross_source(root, shadow)
+        source = shadow
+        tests = "-DSWT_TESTS=OFF" if game == "StarWarsTrilogy" else "-DLW_TESTS=OFF"
     print("Configuring Windows x64")
     prefix = llvm / "x86_64-w64-mingw32"
-    # The staging tree only contains files needed to build the game.
-    # Leave out each project's own unit tests and their test-only sources.
-    # Both SR2 and TLW call their option LW_TESTS.
-    tests = "-DSWT_TESTS=OFF" if game == "StarWarsTrilogy" else "-DLW_TESTS=OFF"
-    run(cmake, "-S", shadow, "-B", target, *common, "-DCMAKE_SYSTEM_NAME=Windows",
+    run(cmake, "-S", source, "-B", target, *common, "-DCMAKE_SYSTEM_NAME=Windows",
         "-DCMAKE_SYSTEM_PROCESSOR=x86_64", f"-DCMAKE_C_COMPILER={prefix}-clang",
         f"-DCMAKE_CXX_COMPILER={prefix}-clang++", f"-DCMAKE_RC_COMPILER={prefix}-windres",
-        f"-DHOST_TOOLS={host}/bin", tests)
+        f"-DHOST_TOOLS={host_tools}", f"-DPython3_EXECUTABLE={sys.executable}", tests)
+    if vc2:
+        vc2_sound_tools(zig, host, target)
     print(f"Compiling {executable}")
     run(cmake, "--build", target, "--parallel", jobs, "--target", game)
     exe = target / executable

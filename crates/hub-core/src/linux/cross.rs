@@ -1,4 +1,4 @@
-//! Model 3: Linux host tools, Windows x64 target. No ROM in CI.
+//! Model 2 and Model 3: Linux host tools, Windows x64 target. No ROM in CI.
 use super::*;
 use crate::{manifest::Fetch, runner};
 use std::process::Command;
@@ -6,7 +6,8 @@ use std::process::Command;
 const KIT: &str = include_str!("../../../../kit-linux.json");
 const DRIVER: &str = include_str!("cross.py");
 const PYTHON: &str = "python/bin/python3";
-const GENERATED: &str = "build/linux/source/build/gen";
+const MODEL3_GEN: &str = "build/linux/source/build/gen";
+const VC2_GEN: &str = "build/gen";
 
 struct Job<'a> {
     cancel: &'a Cancel,
@@ -18,6 +19,7 @@ struct Job<'a> {
 fn isolate_python(cmd: &mut Command) {
     cmd.env_remove("PYTHONHOME")
         .env_remove("PYTHONPATH")
+        .env_remove("NICOENGINE_DIR")
         .env("PYTHONNOUSERSITE", "1");
 }
 
@@ -150,7 +152,7 @@ pub fn build_game(
     }
     let mut job = Job { cancel, log };
     let kit = job.kit(root)?;
-    // Shared Model 3 tools run directly from the pinned NicoEngine archive.
+    // Shared tools run directly from the pinned NicoEngine archive.
     // Resolve the game's own verified dependencies before any Python step.
     for dep in &manifest.fetches {
         build::fetch(dep, dir, job.cancel, job.log)?;
@@ -165,16 +167,10 @@ pub fn build_game(
             "data".as_ref(),
         ],
     )?;
-    (job.log)("Recompiling the PowerPC code");
-    job.run(
-        dir,
-        &kit,
-        &[
-            "tools/recomp.py".as_ref(),
-            "data/crom.bin".as_ref(),
-            GENERATED.as_ref(),
-        ],
-    )?;
+    for (name, args) in generators(g) {
+        (job.log)(name);
+        job.run(dir, &kit, &args.map(std::ffi::OsStr::new))?;
+    }
     let exe = job.compile(g, dir, &kit)?;
     if job.cancel.was_asked() {
         return Err("Cancelled.".into());
@@ -182,6 +178,27 @@ pub fn build_game(
     fs::rename(exe, dir.join(g.exe)).map_err(err("Cannot place the game executable"))?;
     (job.log)(&format!("{} built. Use Play to start with umu-run.", g.exe));
     Ok(())
+}
+
+// Only run the known generators, never arbitrary commands from a manifest.
+fn generators(g: &Game) -> &'static [(&'static str, [&'static str; 3])] {
+    if g.id == "virtuacop2" {
+        &[
+            (
+                "Recompiling the geometry program",
+                ["tools/recomp_tgp.py", "data/program.bin", "build/gen_tgp"],
+            ),
+            (
+                "Recompiling the i960 code",
+                ["tools/recomp.py", "data/program.bin", VC2_GEN],
+            ),
+        ]
+    } else {
+        &[(
+            "Recompiling the PowerPC code",
+            ["tools/recomp.py", "data/crom.bin", MODEL3_GEN],
+        )]
+    }
 }
 
 #[cfg(test)]
@@ -226,7 +243,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
     // against the placeholder interface below, inside a temporary directory.
     let error = build_game(g.id, dir, input, &kit_root, &cancel, &mut log).unwrap_err();
     assert!(error.contains("exit 1"), "{error}");
-    if matches!(g.id, "lostworld" | "swtrilogy") {
+    if matches!(g.id, "lostworld" | "swtrilogy" | "virtuacop2") {
         assert!(g
             .manifest(dir)
             .unwrap()
@@ -235,7 +252,30 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
             .any(|d| d.name == "NicoEngine" && dir.join(&d.to).is_file()));
     }
     assert!(!dir.join(g.exe).exists());
-    let generated = dir.join(GENERATED);
+    if g.id == "virtuacop2" {
+        let generated = dir.join(VC2_GEN);
+        fs::create_dir_all(&generated).unwrap();
+        fs::copy(
+            dir.join("tests/no_rom/files.cmake"),
+            generated.join("files.cmake"),
+        )
+        .unwrap();
+    } else {
+        model3_fixture(dir);
+    }
+    let exe = Job {
+        cancel: &cancel,
+        log: &mut log,
+    }
+    .compile(g, dir, &kit)
+    .unwrap();
+    assert!(exe.is_file());
+    assert!(!dir.join(g.exe).exists());
+}
+
+#[cfg(test)]
+fn model3_fixture(dir: &Path) {
+    let generated = dir.join(MODEL3_GEN);
     fs::create_dir_all(&generated).unwrap();
     fs::write(
         generated.join("files.cmake"),
@@ -263,12 +303,4 @@ const int g_fn_count = 1;
 "#,
     )
     .unwrap();
-    let exe = Job {
-        cancel: &cancel,
-        log: &mut log,
-    }
-    .compile(g, dir, &kit)
-    .unwrap();
-    assert!(exe.is_file());
-    assert!(!dir.join(g.exe).exists());
 }

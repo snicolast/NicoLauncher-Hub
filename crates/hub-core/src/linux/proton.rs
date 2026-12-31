@@ -263,7 +263,7 @@ done_when=["data/crom.bin","data/drive_program.bin"]
             "lostworld",
             "LostWorld.exe",
             "lostwsga.zip",
-            "sound_samples",
+            ["crom", "sound_samples"],
             "umu-nico-tlw",
         );
     }
@@ -274,12 +274,23 @@ done_when=["data/crom.bin","data/drive_program.bin"]
             "swtrilogy",
             "StarWarsTrilogy.exe",
             "swtrilgy.zip",
-            "drive_program",
+            ["crom", "drive_program"],
             "umu-nico-swt",
         );
     }
 
-    fn check_isolation(id: &str, exe: &str, zip: &str, data: &str, game_id: &str) {
+    #[test]
+    fn vc2_keeps_its_own_data_and_proton_session() {
+        check_isolation(
+            "virtuacop2",
+            "VirtuaCop2.exe",
+            "vcop2.zip",
+            ["program", "sound_program"],
+            "umu-nico-vc2",
+        );
+    }
+
+    fn check_isolation(id: &str, exe: &str, zip: &str, [rom, data]: [&str; 2], game_id: &str) {
         let (_tmp, sr2, runner) = fixture();
         let dir = sr2.with_file_name(id);
         fs::create_dir_all(dir.join("data")).unwrap();
@@ -291,12 +302,12 @@ done_when=["data/crom.bin","data/drive_program.bin"]
 exe="{exe}"
 [input]
 label="{zip}"
-done_when=["data/crom.bin","data/{data}.bin"]
+done_when=["data/{rom}.bin","data/{data}.bin"]
 "#
             ),
         )
         .unwrap();
-        fs::write(dir.join("data/crom.bin"), "test").unwrap();
+        fs::write(dir.join(format!("data/{rom}.bin")), "test").unwrap();
         fs::write(dir.join(MARKER), id).unwrap();
         let state = || linux::state(id, Some(&dir), None);
         assert_eq!(state(), State::NeedsInput);
