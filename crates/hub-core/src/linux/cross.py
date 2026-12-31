@@ -93,11 +93,12 @@ def compile_game(kit, executable):
     prefix = llvm / "x86_64-w64-mingw32"
     # The staging tree only contains files needed to build the game.
     # Leave out each project's own unit tests and their test-only sources.
-    flags = {"LostWorld": ["-DLW_TESTS=OFF"], "StarWarsTrilogy": ["-DSWT_TESTS=OFF"]}
+    # Both SR2 and TLW call their option LW_TESTS.
+    tests = "-DSWT_TESTS=OFF" if game == "StarWarsTrilogy" else "-DLW_TESTS=OFF"
     run(cmake, "-S", shadow, "-B", target, *common, "-DCMAKE_SYSTEM_NAME=Windows",
         "-DCMAKE_SYSTEM_PROCESSOR=x86_64", f"-DCMAKE_C_COMPILER={prefix}-clang",
         f"-DCMAKE_CXX_COMPILER={prefix}-clang++", f"-DCMAKE_RC_COMPILER={prefix}-windres",
-        f"-DHOST_TOOLS={host}/bin", *flags.get(game, []))
+        f"-DHOST_TOOLS={host}/bin", tests)
     print(f"Compiling {executable}")
     run(cmake, "--build", target, "--parallel", jobs, "--target", game)
     exe = target / executable
