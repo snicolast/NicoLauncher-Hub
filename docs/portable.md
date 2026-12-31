@@ -16,6 +16,10 @@ Each release publishes `NicoLauncher-portable.zip`: the same exe and a
 [`portable.txt`](portable.txt). Both kinds can live on the same PC: each has
 its own settings, kit and data.
 
+Windows Defender may flag the zip by mistake. To keep it: Windows Security >
+Protection history > the detection > Actions > **Allow on device**. Don't turn
+Defender off.
+
 ## Relative paths
 
 In `config.json`, `install_root` and each project's `dir` and `input` can be

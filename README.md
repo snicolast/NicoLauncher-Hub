@@ -5,106 +5,77 @@
 <h3 align="center">Classic 3D games, kept alive.</h3>
 
 <p align="center">
-  Arcade and PC 3D classics: the original code, recompiled into native programs<br>
-  and rebuilt for today's screens and controllers.<br>
+  Arcade and PC classics, recompiled into native programs. No emulation.<br>
   You bring your own copy; the launcher builds the game on your PC.
 </p>
 
-<p align="center">
-  <a href="https://github.com/snicolast/NicoLauncher-Hub/releases/latest"><b>⬇️ Download for Windows</b></a> · <a href="docs/linux.md"><b>Linux beta</b></a>
-</p>
+<h3 align="center">
+  ⬇️ <a href="https://github.com/snicolast/NicoLauncher-Hub/releases/latest/download/NicoLauncher-setup.exe">Windows</a>
+  &nbsp;·&nbsp;
+  🐧 <a href="https://github.com/snicolast/NicoLauncher-Hub/releases/latest/download/NicoLauncher-Linux-x86_64.AppImage">Linux and Steam Deck (beta)</a>
+</h3>
 
 <p align="center">
-  <img src="docs/img/home.jpg" alt="Nico Launcher's Home: the latest video, Nico Engine, the collection by machine and the latest news, with your games on the left and updates at the top" width="900">
+  <img src="docs/img/library.jpg" alt="Nico Launcher's Library, with the covers of its six games" width="900">
 </p>
 
-## The mission
+## Games
 
-Classic 3D games are disappearing with the machines they ran on. Arcade boards wear out and are hard to find, and old PC games stop working on new versions of Windows. Nico keeps them playable on today's PCs, as native programs, without emulation.
+| Game | Original | Machine |
+| --- | --- | --- |
+| [Nico SWT](https://github.com/snicolast/StarWarsTrilogyNative) | Star Wars Trilogy Arcade (1998) | Sega Model 3 |
+| [Nico TLW](https://github.com/snicolast/LostWorldNative) | The Lost World: Jurassic Park (1997) | Sega Model 3 |
+| [Nico SR2](https://github.com/snicolast/SegaRally2Native) | Sega Rally 2 (1998) | Sega Model 3 |
+| [Nico VC2](https://github.com/snicolast/nicovc2) | Virtua Cop 2 (1995) | Sega Model 2 |
+| [Nico SB](https://github.com/snicolast/nicosb) | Speed Busters: American Highways (1998) | PC |
+| Nico LAM, *in development* | L.A. Machineguns (1998) | Sega Model 3 |
 
-- **Preserve the original.** Each game's own code, recompiled to run directly on PC, so it plays the way it did. For the arcade games, Arcade Original keeps them exactly as they ran in the arcade.
-- **Rebuild it for today.** PC Edition adds true widescreen, high resolutions, DLAA, DLSS and ray tracing, and support for wheels, light guns and flight sticks.
-- **Never ship the game.** 0 bytes of game data come with Nico. You bring your own copy, and the launcher builds the game on your PC.
-- **One engine for all of them, next.** Today each recomp runs on a core of its own. **Nico Engine**, still in development, will bring them under one engine, game by game, so every improvement reaches every game at once: a level editor, mods, shared upgrades and, someday, new games in the same spirit. No dates promised.
+- **Better than you remember:** true widescreen, high resolutions, DLSS, ray tracing, and support for wheels, light guns and flight sticks.
+- **Or exactly as it was:** Arcade Original keeps the arcade games as they ran in the cabinet.
+- **Next, Nico Engine:** one engine for every game, so each improvement reaches them all. Nico TLW already uses its renderer.
 
 ## How to play
 
-On Linux or Steam Deck, follow the [Linux beta guide](docs/linux.md) for the AppImage, local builds and Proton.
+You need **your own copy of each game**: the ROM file for the arcade games, the GOG edition for Nico SB. They are not included, and we can't tell you where to get a ROM.
 
-### Windows
+**Windows 10 or 11**
 
-1. **Download** `NicoLauncher-setup.exe` from the [latest release](https://github.com/snicolast/NicoLauncher-Hub/releases/latest) and run it.
-   Windows says *"Windows protected your PC"*? Click **More info**, then **Run anyway**.
-   Browser says *"Virus detected"*? False alarm: the launcher is open source but not code-signed. Use the installer, not the portable zip.
-2. The first time, **accept the license** and **choose a folder** for your games.
-3. **Pick a game** and press **Install**.
-4. **Choose your own copy** when it asks: the ROM file for an arcade game, the game's exe for a PC game.
-5. **Wait** a few minutes while it builds the game on your PC.
-6. Press **Play**.
+1. Run [NicoLauncher-setup.exe](https://github.com/snicolast/NicoLauncher-Hub/releases/latest/download/NicoLauncher-setup.exe). If Windows stops it, click **More info**, then **Run anyway**.
+2. Pick a game, press **Install** and choose your copy.
+3. Wait a few minutes while it builds, then press **Play**.
 
-Updates are one click: when a game or the launcher has a new version, **Updates** shows up at the top of the window. Read what is new and update, one at a time or all at once.
+**Linux and Steam Deck (beta)**
 
-Pin the games you play to the sidebar with the pin beside a game's gear, and drag them into your own order.
+1. Install [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher), which runs the games with Proton.
+2. Download the [AppImage](https://github.com/snicolast/NicoLauncher-Hub/releases/latest/download/NicoLauncher-Linux-x86_64.AppImage), allow it to run as a program and open it.
+3. Pick a game, press **Download source**, choose your copy and press **Build**. Then press **Play**.
 
-## The collection
+On Steam Deck, do this in Desktop Mode. Requirements and details: [Linux guide](docs/linux.md).
 
-Grouped by the machine each game first ran on.
-
-| Game | Original | Stage |
-| --- | --- | --- |
-| **Sega Model 3** | | |
-| [Nico SWT](https://github.com/snicolast/StarWarsTrilogyNative) | Star Wars Trilogy Arcade (1998) | Polished |
-| [Nico TLW](https://github.com/snicolast/LostWorldNative) | The Lost World: Jurassic Park (1997) | Polished |
-| [Nico SR2](https://github.com/snicolast/SegaRally2Native) | Sega Rally 2 (1998) | Polished |
-| Nico LAM | L.A. Machineguns (1998) | In development, not out yet |
-| **Sega Model 2** | | |
-| [Nico VC2](https://github.com/snicolast/nicovc2) | Virtua Cop 2 (1995) | Polished |
-| **PC** | | |
-| [Nico SB](https://github.com/snicolast/nicosb) | Speed Busters: American Highways (1998) | Polished |
-
-Every game is an unofficial recomp. Follow the ones still to come on the launcher's **Roadmap**.
+Updates are one click, for the games and for the launcher.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/game.jpg" alt="A game's page: About the game, screenshots, What's new and Preservation"></td>
-    <td width="50%"><img src="docs/img/roadmap.jpg" alt="The Roadmap: the games to come and their stage"></td>
-  </tr>
-  <tr>
-    <td align="center">Each game's page: what it was, its screenshots, its news and its preservation record</td>
-    <td align="center">The Roadmap: what is on the way, and how far along it is</td>
+    <td width="50%"><img src="docs/img/home.jpg" alt="Home: the latest video, the news and the collection by machine"></td>
+    <td width="50%"><img src="docs/img/game.jpg" alt="A game's page: Play, Update, screenshots and the story of the original"></td>
   </tr>
 </table>
 
-## You need
-
-- Windows 10 or 11 (64-bit) or [x86_64 Linux with umu-launcher](docs/linux.md), internet and several GB free.
-- **Your own copy of each game**: the ROM file for the arcade games, and the GOG edition for Nico SB. Not included, and we can't tell you where to get a ROM.
-
-The launcher downloads its own build tools, including Python.
-
 ## Good to know
 
-- **0 bytes of game data shipped.** Each game is built on your PC from its source code and your own copy. Built games can't be shared.
-- **Free, forever.** There is an optional **Buy me a coffee** button in the sidebar; it gets you nothing extra.
-- **Unofficial fan projects**, not affiliated with the owners of the original games, with no obligation of support.
-
-## For rights holders and partners
-
-**Bring your 3D classics back, officially.**
-
-The same pipeline that runs these fan recomps can produce official, native and modern PC versions of classic 3D games from their original code, with the original publisher in charge. If you own a catalogue worth preserving, we would love to talk: write from **Feedback** in the launcher, which only snicolast reads, or reach [snicolast on GitHub](https://github.com/snicolast).
-
-Nico has no official partners yet. Everything here is an unofficial fan project, not affiliated with or endorsed by any game company, and any request from a rights holder is honoured.
+- **0 bytes of game data.** Each game is built on your PC from its source code and your own copy. Built games can't be shared.
+- **Free, forever.** Buying me a coffee is optional and gets you nothing extra.
+- **Unofficial fan projects**, not affiliated with or endorsed by the owners of the original games, with no obligation of support.
+- **Do you own a classic?** The same work can bring it back officially, with you in charge. Write from **Feedback** in the launcher or to [snicolast](https://github.com/snicolast). Any request from a rights holder is honoured.
 
 <details>
 <summary><b>Something went wrong?</b></summary>
 
-- Most of the time, pressing **Install** again is enough (after an internet cut, for example).
-- Still failing? Press **Show log**, then **Copy log**, and open an issue in that game's repository with the log pasted in.
-- Problems with the launcher itself go to [Issues](https://github.com/snicolast/NicoLauncher-Hub/issues) here.
-- To remove a game, open it and press **Uninstall**. Only the game's folder is deleted.
-- Want everything in one folder? Use `NicoLauncher-portable.zip` instead: see [docs/portable.md](docs/portable.md).
-  Windows Defender may flag the zip by mistake. To keep it: Windows Security > Protection history > the detection > Actions > **Allow on device**. Don't turn Defender off.
+- Press **Install** (or **Build** on Linux) again. That is often enough, for example after an internet cut.
+- Still failing? Press **Show log**, then **Copy log**, and paste it into an issue in that game's repository.
+- Problems with the launcher itself, or with Linux, go to [Issues](https://github.com/snicolast/NicoLauncher-Hub/issues) here.
+- The browser says *"Virus detected"*? It is a false alarm: the launcher is open source but not code-signed. Use the installer, not the portable zip.
+- Want everything in one folder on Windows? See [portable mode](docs/portable.md).
 
 </details>
 
@@ -122,19 +93,20 @@ A Rust engine and a [Tauri 2](https://tauri.app) app with a plain HTML, CSS and 
 | `news.txt` | The launcher's own news |
 | `announcements.json` | Notes from the author, shown in a window. Format: `docs/announcements.md` |
 | `art/` | Logos, icons and pictures the registry and the announcements point to |
-| `kit.json` | The build tools the launcher downloads, each pinned by SHA-256 |
+| `kit.json`, `kit-linux.json` | The build tools the launcher downloads, each pinned by SHA-256 |
+| `docs/linux.md` | The Linux beta: setup, updates and feedback |
 | `docs/manifest.md` | The `hub.toml` format a project uses to say how it is built |
 | `docs/portable.md` | Portable mode: where the launcher keeps its files, relative paths |
 | `docs/local-registry.md` | Trying a project on one PC before it is in `registry.json` |
 
-To build it you need [Rust](https://rustup.rs) and Node.js, on Windows:
+To build it on Windows you need [Rust](https://rustup.rs) and Node.js:
 
 ```
 cargo test -p hub-core
 npx @tauri-apps/cli@2 build --no-bundle
 ```
 
-The exe is `target\release\nicolauncher.exe`. `npx @tauri-apps/cli@2 dev` runs it while you work on it. Releases are described in [docs/releasing.md](docs/releasing.md).
+The exe is `target\release\nicolauncher.exe`. `npx @tauri-apps/cli@2 dev` runs it while you work on it. On Linux, the packages and commands are in [the release workflow](.github/workflows/release.yml). Releases are described in [docs/releasing.md](docs/releasing.md).
 
 </details>
 
