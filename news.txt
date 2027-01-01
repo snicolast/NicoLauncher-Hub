@@ -16,7 +16,12 @@
 #                  title is the date, YYYY-MM-DD, so Home can sort by it)
 #   - text         a line of the entry
 #   # ...          a comment, never shown
+# A line that is only about one system starts with [Windows], [macOS] or
+# [Linux], after "Launcher X.Y.Z: " if it has it. It is shown as a tag.
 # Newest entry at the top.
+
+[63] 2027-01-01
+- Launcher 0.4.33: [Linux] In Steam's Game Mode (Bazzite, SteamOS), the launcher now opens full screen and looks sharp on a 4K TV. It used to look blurry
 
 [62] 2027-01-01
 - Launcher 0.4.32: the first Linux beta is here. Download the AppImage from the same release as Windows

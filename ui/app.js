@@ -1867,6 +1867,14 @@ function newsItems() {
   return items;
 }
 
+// A line that is only about one system starts with its name in brackets, after
+// the version if it has one ("Launcher 0.4.33: [Linux] ..."): shown as a tag
+function newsLine(line) {
+  const m = /^(Launcher [\d.]+: )?\[(Windows|macOS|Linux)\] /.exec(line);
+  if (!m) return [line];
+  return [m[1] || '', el('span', { class: 'news-os' }, m[2]), ' ' + line.slice(m[0].length)];
+}
+
 const rendererGames = () => snap.projects.filter((p) => onEngine(p) && p.engine?.parts?.includes('renderer'));
 function rendererStatus() {
   const games = rendererGames();
@@ -2328,9 +2336,9 @@ function renderNews() {
       badge(p), name, p && onEngine(p) ? icon('nicoengine') : null,
       p ? el('small', {}, t('version_short', { n: b.version })) : null);
     const body = el('div', { class: 'feed-body', id },
-      el('ul', {}, ...b.lines.map((l) => el('li', {}, l))),
+      el('ul', {}, ...b.lines.map((l) => el('li', {}, ...newsLine(l)))),
       b.had.length ? el('div', { class: 'feed-had' }, icon('check'), t('news_installed')) : null,
-      b.had.length ? el('ul', { class: 'had' }, ...b.had.map((l) => el('li', {}, l))) : null,
+      b.had.length ? el('ul', { class: 'had' }, ...b.had.map((l) => el('li', {}, ...newsLine(l)))) : null,
       single && p && artSrc(p, 'background') ? el('button', { class: 'news-art', 'aria-label': p.name,
         onclick: () => openGame(p) }, artPicture(p, 'background')) : null);
     const toggle = el('button', { class: 'plain feed-toggle', 'aria-controls': id,
@@ -2966,9 +2974,9 @@ function renderProject() {
   const entry = (e) => el('div', { class: 'entry' + (e.isNew ? ' new' : '') },
     dayHead(e.title, e.isNew ? el('span', { class: 'chip new' }, t('news_new')) : null),
     el('div', { class: 'day-body' },
-      el('ul', {}, ...e.lines.map((l) => el('li', {}, l))),
+      el('ul', {}, ...e.lines.map((l) => el('li', {}, ...newsLine(l)))),
       e.had.length ? el('div', { class: 'feed-had' }, el('span', { class: 'feed-had-label' }, icon('check'), t('news_installed'))) : null,
-      e.had.length ? el('ul', { class: 'had' }, ...e.had.map((l) => el('li', {}, l))) : null));
+      e.had.length ? el('ul', { class: 'had' }, ...e.had.map((l) => el('li', {}, ...newsLine(l)))) : null));
   // Entries with the same title (several on one date) show as one day. On a
   // day that mixes both, what the waiting update brings goes first and what
   // is already installed below it, dimmed (as in the news on Home)
@@ -2995,7 +3003,7 @@ function renderProject() {
     $('p-latest-title').textContent = t('home_news');
     $('p-latest').replaceChildren(
       el('div', { class: 'when' }, dayLabel(last.title)),
-      el('p', {}, lines[0] || '', lines.length > 1 ? ' ' + t('more_news', { n: lines.length - 1 }) : ''),
+      el('p', {}, ...newsLine(lines[0] || ''), lines.length > 1 ? ' ' + t('more_news', { n: lines.length - 1 }) : ''),
       el('button', { class: 'link-btn', onclick: () => setProjectTab('news') }, t('all_news') + ' →'));
   }
   renderAchievements(p);
@@ -4192,7 +4200,7 @@ function changelog({ head, title, from, to, entries, actions, all, ready, close 
   const list = entries.slice(0, CL_MAX).map((e, n) => el('section', { class: 'cl-entry' + (n === 0 ? ' latest' : '') },
     el('h3', {}, el('span', { class: 'cl-num' }, e.label), el('span', { class: 'dim' }, dateLabel(e.title)),
       n === 0 ? el('span', { class: 'chip new' }, t('cl_latest')) : null),
-    el('ul', { class: 'ann-list' }, ...e.lines.map((line) => el('li', {}, line)))));
+    el('ul', { class: 'ann-list' }, ...e.lines.map((line) => el('li', {}, ...newsLine(line))))));
   const main = el('div', { class: 'ann-main' }, el('h2', {}, title), meta, el('div', { class: 'cl-list' }, ...list));
   const inner = el('div', { class: 'modal-box ann-box cl-box' });
   const more = () => inner.classList.toggle('more', main.scrollTop + main.clientHeight < main.scrollHeight - 4);
