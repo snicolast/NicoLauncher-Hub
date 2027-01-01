@@ -11,6 +11,8 @@ The launcher runs natively on x86_64 Linux. It builds the Windows games locally 
 5. Choose your own file below, then press **Build**. The first build downloads about 209 MiB of shared tools plus game dependencies. No ROMs or game data are included.
 6. Press **Play**. The first launch can take several minutes while umu downloads Proton and the Steam runtime. Each game gets its own Proton prefix.
 
+In Steam's Game Mode (SteamOS, Bazzite) the launcher opens full screen, at the resolution set for it in Steam's properties.
+
 | Game | Your file |
 | --- | --- |
 | Nico SR2 | `srally2.zip` |

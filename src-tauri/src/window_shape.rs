@@ -3,7 +3,8 @@
 //! out for 1280 x 720 and zoomed to fill the window, so it looks the same at
 //! any size, the way a game does. A maximized or snapped window can have
 //! another shape: the page is then zoomed to fit its narrower side and uses
-//! the room left over.
+//! the room left over. In Steam's Game Mode (Linux) the launcher is full
+//! screen, like the games.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -15,7 +16,16 @@ pub const PAGE_HEIGHT: f64 = 720.0;
 
 /// Fits the window to the screen it opens on, keeps its shape and its zoom
 pub fn keep(window: &WebviewWindow) {
-    fit_screen(window);
+    // Gamescope has no maximized windows, and stretches one smaller than the
+    // screen: a 1280 x 720 page is blurred on a 4K TV. A full screen window
+    // is given the screen's own size
+    #[cfg(target_os = "linux")]
+    let full_screen = in_gamescope(|name| std::env::var(name).ok()) && window.set_fullscreen(true).is_ok();
+    #[cfg(not(target_os = "linux"))]
+    let full_screen = false;
+    if !full_screen {
+        fit_screen(window);
+    }
     let last = Arc::new(AtomicU64::new(0));
     zoom(window, &last);
     let (w, l) = (window.clone(), last.clone());
@@ -30,6 +40,14 @@ pub fn keep(window: &WebviewWindow) {
         follow_scale(window, last);
         lock_ratio(window);
     }
+}
+
+/// Whether the launcher runs in Gamescope, the compositor of Steam's Game Mode
+/// (SteamOS, Bazzite), by the variables it sets for the programs it starts
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn in_gamescope(var: impl Fn(&str) -> Option<String>) -> bool {
+    var("GAMESCOPE_WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty())
+        || var("XDG_CURRENT_DESKTOP").is_some_and(|v| v.split(':').any(|d| d.eq_ignore_ascii_case("gamescope")))
 }
 
 /// How much the page is zoomed in a window of this size, in the page's pixels
@@ -217,6 +235,18 @@ unsafe extern "system" fn sizing(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gamescope_is_recognised() {
+        let env = |set: &'static [(&'static str, &'static str)]| {
+            move |name: &str| set.iter().find(|(n, _)| *n == name).map(|(_, v)| v.to_string())
+        };
+        assert!(in_gamescope(env(&[("GAMESCOPE_WAYLAND_DISPLAY", "gamescope-0")])));
+        assert!(in_gamescope(env(&[("XDG_CURRENT_DESKTOP", "gamescope")])));
+        assert!(!in_gamescope(env(&[("XDG_CURRENT_DESKTOP", "KDE")])));
+        assert!(!in_gamescope(env(&[("GAMESCOPE_WAYLAND_DISPLAY", "")])));
+        assert!(!in_gamescope(env(&[])));
+    }
 
     #[test]
     fn page_zoom_follows_the_window() {
