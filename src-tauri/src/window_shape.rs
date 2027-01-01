@@ -1,23 +1,36 @@
 //! The launcher's window has the shape of a 16:9 screen. Dragging an edge or
 //! a corner resizes it in that shape (Windows), and the page inside is laid
-//! out for 1280 x 720 and zoomed to fill the window, so it looks the same at
+//! out for 1422 x 800 and zoomed to fill the window, so it looks the same at
 //! any size, the way a game does. A maximized or snapped window can have
 //! another shape: the page is then zoomed to fit its narrower side and uses
 //! the room left over. In Steam's Game Mode (Linux) the launcher is full
 //! screen, like the games.
+//!
+//! The size picked in Settings multiplies that zoom: at 130% the page has
+//! 1094 x 615 to be laid out in. launcher.css keeps every page inside it.
 
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use tauri::{PhysicalPosition, PhysicalSize, WebviewWindow, WindowEvent};
 
 /// The size the page is laid out for, in CSS pixels
-pub const PAGE_WIDTH: f64 = 1280.0;
-pub const PAGE_HEIGHT: f64 = 720.0;
+pub const PAGE_WIDTH: f64 = PAGE_HEIGHT * 16.0 / 9.0;
+pub const PAGE_HEIGHT: f64 = 800.0;
+
+/// The size picked in Settings, in percent
+static UI_SCALE: AtomicU32 = AtomicU32::new(100);
+/// The zoom the page has now, as bits: it is only set again when it changes
+static LAST: AtomicU64 = AtomicU64::new(0);
+
+/// Draws the page larger or smaller in the same window
+pub fn set_ui_scale(window: &WebviewWindow, percent: u32) {
+    UI_SCALE.store(percent, Ordering::Relaxed);
+    zoom(window);
+}
 
 /// Fits the window to the screen it opens on, keeps its shape and its zoom
-pub fn keep(window: &WebviewWindow) {
+pub fn keep(window: &WebviewWindow, ui_scale: u32) {
     // Gamescope has no maximized windows, and stretches one smaller than the
-    // screen: a 1280 x 720 page is blurred on a 4K TV. A full screen window
+    // screen: a page drawn for 1280 x 720 is blurred on a 4K TV. A full screen window
     // is given the screen's own size
     #[cfg(target_os = "linux")]
     let full_screen = in_gamescope(|name| std::env::var(name).ok()) && window.set_fullscreen(true).is_ok();
@@ -26,18 +39,17 @@ pub fn keep(window: &WebviewWindow) {
     if !full_screen {
         fit_screen(window);
     }
-    let last = Arc::new(AtomicU64::new(0));
-    zoom(window, &last);
-    let (w, l) = (window.clone(), last.clone());
+    set_ui_scale(window, ui_scale);
+    let w = window.clone();
     window.on_window_event(move |event| {
         // Focused: back from Windows Settings, where the text size is changed
         if matches!(event, WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } | WindowEvent::Focused(true)) {
-            zoom(&w, &l);
+            zoom(&w);
         }
     });
     #[cfg(windows)]
     {
-        follow_scale(window, last);
+        follow_scale(window);
         lock_ratio(window);
     }
 }
@@ -51,9 +63,10 @@ fn in_gamescope(var: impl Fn(&str) -> Option<String>) -> bool {
 }
 
 /// How much the page is zoomed in a window of this size, in the page's pixels
-/// before the zoom: the window's own divided by the scale the page is drawn at
-pub fn zoom_for(width: f64, height: f64) -> f64 {
-    (width / PAGE_WIDTH).min(height / PAGE_HEIGHT).clamp(0.25, 4.0)
+/// before the zoom: the window's own divided by the scale the page is drawn at.
+/// `ui_scale` is the size picked in Settings, in percent
+pub fn zoom_for(width: f64, height: f64, ui_scale: u32) -> f64 {
+    ((width / PAGE_WIDTH).min(height / PAGE_HEIGHT) * ui_scale as f64 / 100.0).clamp(0.25, 4.0)
 }
 
 /// The largest 16:9 size that fits in `share` of a screen's free area
@@ -66,29 +79,29 @@ pub fn fit_16_9(area_width: f64, area_height: f64, share: f64) -> (f64, f64) {
 /// screen's scale times the text size of the accessibility settings, and only
 /// WebView2 knows both: with the screen's alone, a text size of 150% would
 /// leave the page two thirds of the room it is laid out for
-fn zoom(window: &WebviewWindow, last: &Arc<AtomicU64>) {
+fn zoom(window: &WebviewWindow) {
     let (Ok(size), Ok(screen_scale)) = (window.inner_size(), window.scale_factor()) else { return };
     // Minimized
     if size.width == 0 || size.height == 0 || screen_scale <= 0.0 {
         return;
     }
     let (width, height) = (size.width as f64, size.height as f64);
+    let ui_scale = UI_SCALE.load(Ordering::Relaxed);
     #[cfg(windows)]
     {
-        let last = last.clone();
         let _ = window.with_webview(move |webview| {
             let controller = webview.controller();
             let scale = drawn_scale(&controller).unwrap_or(screen_scale);
-            let z = zoom_for(width / scale, height / scale);
-            if last.swap(z.to_bits(), Ordering::Relaxed) != z.to_bits() {
+            let z = zoom_for(width / scale, height / scale, ui_scale);
+            if LAST.swap(z.to_bits(), Ordering::Relaxed) != z.to_bits() {
                 let _ = unsafe { controller.SetZoomFactor(z) };
             }
         });
     }
     #[cfg(not(windows))]
     {
-        let z = zoom_for(width / screen_scale, height / screen_scale);
-        if last.swap(z.to_bits(), Ordering::Relaxed) != z.to_bits() {
+        let z = zoom_for(width / screen_scale, height / screen_scale, ui_scale);
+        if LAST.swap(z.to_bits(), Ordering::Relaxed) != z.to_bits() {
             let _ = window.set_zoom(z);
         }
     }
@@ -107,7 +120,7 @@ fn drawn_scale(controller: &webview2_com::Microsoft::Web::WebView2::Win32::ICore
 /// WebView2 takes up a new scale in its own time, maybe after the window's
 /// events: the page is zoomed again when it has
 #[cfg(windows)]
-fn follow_scale(window: &WebviewWindow, last: Arc<AtomicU64>) {
+fn follow_scale(window: &WebviewWindow) {
     use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Controller3;
     use webview2_com::RasterizationScaleChangedEventHandler;
     use windows::core::Interface;
@@ -115,7 +128,7 @@ fn follow_scale(window: &WebviewWindow, last: Arc<AtomicU64>) {
     let _ = window.with_webview(move |webview| {
         let Ok(controller) = webview.controller().cast::<ICoreWebView2Controller3>() else { return };
         let handler = RasterizationScaleChangedEventHandler::create(Box::new(move |_, _| {
-            zoom(&w, &last);
+            zoom(&w);
             Ok(())
         }));
         let mut token = 0;
@@ -250,25 +263,34 @@ mod tests {
 
     #[test]
     fn page_zoom_follows_the_window() {
-        assert_eq!(zoom_for(1280.0, 720.0), 1.0);
-        assert_eq!(zoom_for(1920.0, 1080.0), 1.5);
+        let near = |a: f64, b: f64| assert!((a - b).abs() < 1e-9, "{a} is not {b}");
+        near(zoom_for(1280.0, 720.0, 100), 0.9);
+        near(zoom_for(1920.0, 1080.0, 100), 1.35);
         // Maximized on a 16:10 screen: the narrower side decides
-        assert_eq!(zoom_for(1920.0, 1152.0), 1.5);
-        assert!((zoom_for(1920.0, 1032.0) - 1032.0 / 720.0).abs() < 1e-9);
-        assert_eq!(zoom_for(100.0, 100.0), 0.25);
+        near(zoom_for(1920.0, 1152.0, 100), 1.35);
+        near(zoom_for(1920.0, 1032.0, 100), 1032.0 / 800.0);
+        assert_eq!(zoom_for(100.0, 100.0, 100), 0.25);
+    }
+
+    #[test]
+    fn page_zoom_follows_the_size_picked() {
+        assert!((zoom_for(1280.0, 720.0, 120) - 1.08).abs() < 1e-9);
+        assert!((zoom_for(1920.0, 1080.0, 90) - 1.215).abs() < 1e-9);
+        // The room left is the same in the smallest window as in any other
+        assert!((960.0 / zoom_for(960.0, 540.0, 120) - PAGE_WIDTH / 1.2).abs() < 1e-6);
     }
 
     #[test]
     fn page_keeps_its_room_with_large_text() {
         // A 1920 x 1080 window at 150%, alone and with the text size at 151%:
-        // the page has its 1280 x 720 either way
+        // the page has its 1422 x 800 either way
         for scale in [1.5, 1.5 * 1.51] {
-            let z = zoom_for(1920.0 / scale, 1080.0 / scale);
+            let z = zoom_for(1920.0 / scale, 1080.0 / scale, 100);
             assert!((1920.0 / (scale * z) - PAGE_WIDTH).abs() < 1e-6);
             assert!((1080.0 / (scale * z) - PAGE_HEIGHT).abs() < 1e-6);
         }
         // The smallest window with the largest text, 225%
-        assert!(zoom_for(960.0 / 2.25, 540.0 / 2.25) * 2.25 <= 0.75 + 1e-9);
+        assert!(zoom_for(960.0 / 2.25, 540.0 / 2.25, 100) * 2.25 <= 0.75 + 1e-9);
     }
 
     #[test]
