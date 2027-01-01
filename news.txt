@@ -18,6 +18,10 @@
 #   # ...          a comment, never shown
 # Newest entry at the top.
 
+[63] 2027-01-01
+- Launcher 0.4.33: in Steam's Game Mode on Linux (Bazzite, SteamOS), the launcher now opens full screen and looks sharp on a 4K TV. It used to look blurry
+- Nothing changes on Windows or on the Linux desktop
+
 [62] 2027-01-01
 - Launcher 0.4.32: the first Linux beta is here. Download the AppImage from the same release as Windows
 - Build and update Nico SR2, TLW, SWT, VC2 and SB on Linux and play through Proton with umu-launcher
