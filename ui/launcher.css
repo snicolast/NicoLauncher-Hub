@@ -9,8 +9,8 @@
 body { font: 14px/1.5 DM, "Segoe UI", sans-serif; }
 .stage { border-radius: 0; box-shadow: none; border-color: #ffffff19; }
 .titlebar { border-bottom: var(--rule); }
-/* Discord, in its own colour, over the wire of the Christmas lights */
-.tb-btn.discord { z-index: 2; color: #fff; background: #5865f2; border-color: #7983f5; }
+/* Discord, in its own colour */
+.tb-btn.discord { color: #fff; background: #5865f2; border-color: #7983f5; }
 .tb-btn.discord:hover { background: #6c78f6; }
 .side { width: clamp(194px, 17.8vw, 290px); background: linear-gradient(#191f2a, #131820 60%); }
 .side .brand { background: none; border: none; }
@@ -26,7 +26,7 @@ body { font: 14px/1.5 DM, "Segoe UI", sans-serif; }
 .side-coffee { align-items: flex-start; }
 .side-coffee small { color: #d5cba9; font-size: 12px; line-height: 1.42; margin: 6px 0 0 -25px; }
 .side-coffee:hover, .plain.coffee:hover { background: #ffcc291c; border-color: #ffd75a; color: #ffe490; }
-.side-version { border-top: var(--rule); padding: 10px 0 4px; font-size: 11.5px; color: #6f7a95; }
+.side-version { border-top: var(--rule); padding: 8px 0 2px; font-size: 11.5px; color: #6f7a95; }
 .topnav { height: 60px; background: var(--bg); padding: 0 var(--pad); gap: clamp(14px, 2.4vw, 38px); }
 .topnav .nav, .topnav .nav.small { font: 700 14px DM; color: #b4c0d1; letter-spacing: 0; text-transform: none; padding: 0; }
 .topnav .nav::after { left: 0; right: 0; box-shadow: none; height: 2px; }
@@ -203,8 +203,12 @@ summary:hover { color: white; }
   .home-news .section-head { padding-top: 22px; }
 }
 
-/* The season's game takes more room than the engine's line */
-.feature:has(.season-feature:not([hidden])) .video-art { max-height: 33cqh; }
+/* More height than the page is laid out for (a smaller size in Settings, a
+   window taller than 16:9): the picture leaves the rest of the column its
+   place, also with a task under way */
+@media (min-height: 736px) {
+  .video-art { max-height: min(34vh, calc(100cqh - 446px)); }
+}
 
 /* The bar of a task under way takes its height from the page: Home tightens to
    what is left, by the page's own height. First a little of everything */
@@ -216,7 +220,6 @@ summary:hover { color: white; }
   .machine .machine-label small { margin-top: 1px; }
   .machine-mono { font-size: clamp(30px, 18cqw, 50px); }
   .video-art { max-height: 34cqh; }
-  .feature:has(.season-feature:not([hidden])) .video-art { max-height: 31cqh; }
 }
 /* With a problem explained too, the video's title goes beside its picture */
 @container home (max-height: 560px) {
@@ -389,6 +392,22 @@ summary:hover { color: white; }
   .tab-line .p-tabs { gap: 16px; }
   #p-eng button { font-size: 11.5px; }
 }
+/* Settings fit the window too: Storage, unfolded, scrolls in itself when it
+   has more games than room. With very little left (the log of a task open),
+   the page does */
+#view-settings { display: flex; flex-direction: column; padding-block: 20px 14px; }
+#view-settings > * { max-width: 1000px; }
+#view-settings .page-head { flex: none; margin-bottom: 8px; }
+#view-settings .page-head h1 { font-size: 34px; }
+#view-settings .rows { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#view-settings .row { flex: none; padding: 15px 0; }
+#view-settings .row.storage { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+#view-settings .row.storage:has(> .st-list:not([hidden])) { min-height: 190px; }
+.st-head { flex: none; }
+.st-list { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #44516b transparent; overscroll-behavior: contain; }
+.st-list.more { mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
+
+#view-roadmap { container: roadmap / size; }
 #view-roadmap .rm-cols { display: flex; flex-direction: column; gap: 30px; }
 .rm-col { width: 100%; }
 .rm-col:has(.rm-empty) { display: none; }
@@ -592,7 +611,7 @@ summary:hover { color: white; }
 #fb-sent .fbr-row { padding-block: 15px; }
 @media(max-width: 1100px) {
   .duo p { font-size: 13.5px; }
-  .credits-hero p { max-width: 33ch; }
+  .credits-hero p { max-width: 46ch; }
   .credits-hero .actions { gap: 12px; }
   .credits-list .section-head { flex-wrap: wrap; }
   #compose .topic { padding-inline: 7px; gap: 8px; }
@@ -641,53 +660,89 @@ summary:hover { color: white; }
   .engine-story small { line-height: 1.24; }
 }
 
-/* Seasonal decorations (registry `season`, app.js renderSeason): Christmas */
-.season-lights { position: absolute; left: 0; right: 0; top: 22px; height: 30px; overflow: hidden; pointer-events: none; z-index: 1; }
-.season-lights svg { display: block; }
-.season-lights .lit { animation: none; }
-.season-lights[data-pattern=chase] .lit { animation: bulb-chase 1.6s linear infinite; animation-delay: calc(var(--i) * .1s - 100s); }
-.season-lights[data-pattern=colours] .lit { animation: bulb-colours 2.4s steps(1) infinite; animation-delay: calc(var(--g) * .6s - 100s); }
-.season-lights[data-pattern=twinkle] .lit { animation: bulb-fade 1.4s ease-in-out infinite alternate; animation-delay: calc(var(--r) * -2.8s); }
-.season-lights[data-pattern=wave] .lit { animation: bulb-fade 1s ease-in-out infinite alternate; animation-delay: calc(var(--i) * .12s - 100s); }
-.season-lights[data-pattern=alternate] .lit { animation: bulb-blink 1.2s steps(1) infinite; animation-delay: calc(var(--p) * -.6s); }
-.season-lights[data-pattern=flash] .lit { animation: bulb-blink .5s steps(1) infinite; }
-@keyframes bulb-chase { 0%, 18% { opacity: 1; } 25%, 100% { opacity: .08; } }
-@keyframes bulb-colours { 0% { opacity: 1; } 25%, 100% { opacity: .12; } }
-@keyframes bulb-fade { from { opacity: 1; } to { opacity: .1; } }
-@keyframes bulb-blink { 0% { opacity: 1; } 50%, 100% { opacity: .1; } }
-
-.season-hat { position: absolute; pointer-events: none; transform: rotate(-14deg); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .45)); }
-.season-hat svg { display: block; width: 100%; height: auto; }
-.side .brand { position: relative; }
-
-.season-snow { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
-.season-snow i { position: absolute; top: -12px; border-radius: 50%; background: #fff; animation: snow-fall linear infinite; will-change: transform; }
-@keyframes snow-fall { to { transform: translate(var(--drift), 102vh); } }
-html.game-open .season-snow { display: none; }
-@media (prefers-reduced-motion: reduce) { .season-snow { display: none; } }
-
-.season-tag { flex: none; margin-left: auto; font: 700 9.5px/1 DM, sans-serif; letter-spacing: .12em; padding: 4px 6px; border-radius: 4px; background: #e0434f; color: #fff; }
-.season-tag + .dot { margin-left: 10px; }
-
-.xmas-greet { flex-basis: 100%; margin-bottom: 6px; font: 700 11px/1.2 DM, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #f5c451; }
-.xmas-greet::before { content: '●'; color: #e0434f; margin-right: 8px; }
-.xmas-greet::after { content: '●'; color: #36b36a; margin-left: 8px; }
-html.xmas .home-news .section-head { flex-wrap: wrap; }
-
-.season-feature { cursor: pointer; padding-inline: 16px; border-radius: 8px; border-block-color: rgba(224, 67, 79, .4);
-  background: linear-gradient(100deg, rgba(224, 67, 79, .22), rgba(54, 179, 106, .1) 60%, transparent); }
-.season-feature > span:not(.game-icon) { flex: 1; min-width: 0; }
-.season-feature b { color: #fff; letter-spacing: .02em; }
-.season-feature small { color: #f2d9db; }
-.season-feature .game-icon { width: clamp(42px, 4vw, 64px); height: clamp(42px, 4vw, 64px); flex: none; border-radius: 10px; }
-.season-feature .btn { flex: none; }
-.season-feature:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-
-/* Snow on the tops of the collection's tiles and the coffee box */
-html.xmas :is(#home-machines > *, #side-coffee) { position: relative; overflow: visible; }
-html.xmas .machine .machine-label { top: 3px; }
-html.xmas :is(#home-machines > *, #side-coffee)::before { content: ''; position: absolute; left: -3px; right: -3px; top: -6px; height: 13px; z-index: 3; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 14' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q4 0 9 4Q14 1 19 5Q24 2 30 4Q35 0 41 5Q46 2 51 4Q56 1 60 5L60 9Q55 14 50 10Q46 13 42 10Q38 14 33 10Q27 12 22 9Q17 14 12 10Q7 13 3 10L0 11Z' fill='%23f4f8ff'/%3E%3C/svg%3E") 0 0/120px 13px repeat-x;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .4)); }
-.season-feature .btn.play:not(.playing) { background: #e0434f; border-color: transparent; color: #fff; }
-.season-feature .btn.play:not(.playing):hover:not(:disabled) { background: #ec5560; }
+/* The larger sizes of Settings (window_shape.rs) leave the page less than
+   1280 x 720 to be laid out in: 1164 x 655 at 110%, 1067 x 600 at 120%. What
+   is only there to be looked at gives its room to the text and the buttons,
+   so that a page that fits at 100% fits here too. At 100% none of this
+   applies, in a window of any size */
+@container roadmap (max-height: 615px) {
+  #view-roadmap .page-head { margin-bottom: 14px; }
+  #view-roadmap .page-head h1 { font-size: 34px; }
+  #view-roadmap .rm-cols { gap: 18px; }
+  .rm-card { padding: 10px 0; }
+  .rm-art { height: 84px; }
+}
+@container roadmap (max-height: 490px) {
+  #view-roadmap .rm-cols { gap: 10px; }
+  .rm-card { padding: 7px 0; }
+  .rm-art { height: 72px; }
+}
+@media (max-height: 700px) {
+  .side-list { gap: 0; }
+  .side-game { min-height: 36px; padding-block: 3px; gap: 8px; }
+  .side-foot { margin-top: 6px; }
+  #view-roadmap { padding-block: 18px 12px; }
+  /* Game page */
+  #view-project .hero { height: 222px; padding: 40px var(--pad) 12px; }
+  .hero-top { top: 6px; }
+  .hero-top .back { padding-block: 3px; }
+  .hero:not(.showcase) .hero-content { max-width: 76%; }
+  #view-project .hero:has(#p-note:not([hidden])) { height: 250px; }
+  .hero-content:has(> #p-note:not([hidden])) > #p-orig { display: none; }
+  .hero.showcase .hero-content { max-width: calc(100% - 310px); }
+  #film { top: 12px; width: 272px; }
+  .tab-line .p-tabs button { padding: 9px 0; }
+  #view-project .body { padding: 12px var(--pad) 8px; gap: 26px; }
+  /* Credits */
+  .credits-hero { padding-block: 12px; }
+  .credits-hero .kicker { margin-bottom: 6px; }
+  .credits-hero .author-logo { width: 200px; margin: 4px 0; }
+  #view-credits .credits-list { padding-block: 12px 10px; }
+  .credit { min-height: 46px; }
+  .credit .credit-text { gap: 0; }
+  .credits-list .thanks { margin-top: 8px; }
+  .credits-list .info-link { margin-top: 8px; padding-top: 10px; }
+  /* Feedback */
+  #view-feedback { padding-top: 8px; }
+  #view-feedback :is(#compose, #fb-sent) { padding-top: 12px; }
+  #view-feedback :is(#fb-side, #inline-form, #fb-sent) { padding-bottom: 10px; }
+  #compose .topic { padding-block: 10px; }
+  #fb-cards { margin: 10px 0 12px; }
+  #compose .field { margin-top: 10px; gap: 4px; }
+  #compose .field textarea { min-height: 56px; height: 64px; }
+  #compose .fb-to-bug { margin-top: 8px; }
+  /* Settings */
+  #view-settings { padding-block: 14px 10px; }
+  #view-settings .row { padding-block: 10px; }
+  .st-list { margin-top: 8px; }
+  .st-row { padding-block: 6px; }
+}
+@media (max-height: 630px) {
+  #view-project .hero { height: 200px; padding-block: 38px 10px; }
+  .tab-line .p-tabs button { padding: 7px 0; }
+  #view-project .body { padding-block: 9px 5px; }
+  #view-project .hero:has(#p-note:not([hidden])) { height: 234px; }
+  #film .film-all .ico { display: none; }
+  .hero .hero-actions { margin-top: 2px; }
+  #view-project .glance { grid-template-columns: 84px 1fr; row-gap: 6px; }
+  #p-record .record > dl { margin-top: 6px; row-gap: 4px; }
+  #p-record .record > .track { margin-top: 10px; }
+  .hero.showcase .hero-content { max-width: calc(100% - 286px); }
+  #film { width: 250px; }
+  .machine-games { grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); }
+  #view-library { padding-block: 12px 6px; }
+  .credits-hero .kicker { display: none; }
+  #compose .field textarea { min-height: 46px; height: 48px; }
+  #compose .field :is(select, input) { height: 34px; }
+  #compose .field { margin-top: 7px; gap: 3px; }
+  #compose .fb-to-bug { margin-top: 4px; row-gap: 2px; }
+  .credits-hero .author-logo { width: 180px; }
+  .credit { min-height: 44px; }
+  #view-settings { padding-top: 10px; }
+  #view-settings .page-head { margin-bottom: 2px; }
+  #view-settings .page-head h1 { font-size: 30px; }
+  #view-settings .row { padding-block: 7px; }
+  #view-settings code { margin-top: 4px; }
+  .st-foot { padding-top: 6px; }
+  .dock pre { height: 200px; }
+}

@@ -60,10 +60,10 @@ pub struct Config {
     /// The parts of the sidebar the user folded ("pinned", "recent").
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub side_closed: Vec<String>,
-    /// The season whose decorations the user turned off (Season::key): the
-    /// next one shows them again.
+    /// How large the whole window is drawn, in percent: read it through
+    /// `ui_scale()`. Unset is 100.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub season_off: Option<String>,
+    pub ui_scale: Option<u32>,
     /// The folder relative paths start from: the one the file is in.
     #[serde(skip)]
     pub base: PathBuf,
@@ -122,6 +122,9 @@ pub enum Sort {
     Recent,
 }
 
+/// The sizes Settings offers, in percent of the window's own.
+pub const UI_SCALES: [u32; 4] = [90, 100, 110, 120];
+
 impl Sort {
     fn is_custom(&self) -> bool {
         *self == Sort::Custom
@@ -149,6 +152,13 @@ impl Config {
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
             .unwrap_or_else(|| PathBuf::from("."));
         base.join("NicoLauncher").join("config.json")
+    }
+
+    /// How large the window is drawn, in percent. A size the launcher has no
+    /// layout for, from a file edited by hand, is the nearest one it has.
+    pub fn ui_scale(&self) -> u32 {
+        let wanted = self.ui_scale.unwrap_or(100);
+        UI_SCALES.into_iter().min_by_key(|s| s.abs_diff(wanted)).unwrap_or(100)
     }
 
     /// A missing or empty file is an empty config; a damaged one is an error,
@@ -348,6 +358,18 @@ pub fn folder_problem(path: &Path) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ui_scale_is_one_the_pages_are_laid_out_for() {
+        let with = |v: Option<u32>| Config { ui_scale: v, ..Config::default() }.ui_scale();
+        assert_eq!(with(None), 100);
+        assert_eq!(with(Some(120)), 120);
+        assert_eq!((with(Some(300)), with(Some(0)), with(Some(112))), (120, 90, 110));
+        assert!(!serde_json::to_string(&Config::default()).unwrap().contains("ui_scale"));
+        // Settings of a launcher that had seasonal decorations still load
+        let old: Config = serde_json::from_str(r#"{"season_off":"christmas:2026-12-01"}"#).unwrap();
+        assert_eq!(old.ui_scale(), 100);
+    }
 
     // Off is the default and is not written, so settings files stay as they were
     #[test]

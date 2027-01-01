@@ -131,7 +131,8 @@ const STR = {
     kit_gone_portable: 'Removed by the launcher when you uninstall your last game. Deleting the launcher\'s folder removes them too.',
     kit_go: 'Continue',
     storage: 'Storage', storage_help: 'What the installed games and the build tools take on this PC.', storage_kit: 'Build tools',
-    storage_kit_sub: 'Compiler, CMake, Ninja and Python, shared by every game', storage_total: 'Total', storage_none: 'No games installed yet.',
+    ui_scale: 'Interface size', ui_scale_help: 'Makes text, buttons and pictures smaller or larger.',
+    storage_kit_sub: 'Compiler, CMake, Ninja and Python, shared by every game', storage_none: 'No games installed yet.',
     storage_free: '{size} free on {drive}',
     manage: 'More options', m_open_folder: 'Open game folder', m_shortcut: 'Add desktop shortcut', m_rename: 'Rename…',
     m_change_file: 'Change game file…', m_rebuild: 'Rebuild game', m_rebuild_sub: 'Builds it again from the code', m_uninstall: 'Uninstall…',
@@ -221,8 +222,6 @@ const STR = {
     get_title: 'Get the game', get_text: '{name} is built from your own copy of {game}. It is sold on {store}.',
     get_btn: 'View on {store}', get_note: 'The launcher never downloads the game: you buy it there, then choose it here.',
     nav_home: 'Home', home_news: 'Latest news', side_games: 'Collection',
-    xmas_greet: 'Merry Christmas from snicolast', season_title: 'Seasonal decorations',
-    season_help: 'Snow, lights and a Santa hat, until {day}.', season_on: 'On', season_off: 'Off',
     home_more: 'Older news', home_video_watch: 'Watch on YouTube', home_video_play: 'Play here',
     video_blocked: 'This video can\'t be played inside the launcher.',
     home_empty: 'No news could be loaded. Check your connection and press Refresh.',
@@ -472,8 +471,9 @@ const STR = {
     kit_gone: 'El launcher las borra cuando desinstalas tu último juego, o el propio launcher.',
     kit_gone_portable: 'El launcher las borra cuando desinstalas tu último juego. Borrar la carpeta del launcher también las elimina.',
     kit_go: 'Continuar',
-    storage: 'Almacenamiento', storage_help: 'Lo que ocupan en este PC los juegos instalados y las herramientas de compilación.', storage_kit: 'Herramientas de compilación',
-    storage_kit_sub: 'Compilador, CMake, Ninja y Python, compartidas por todos los juegos', storage_total: 'Total', storage_none: 'Aún no hay juegos instalados.',
+    storage: 'Almacenamiento', storage_help: 'Lo que ocupan en este PC los juegos instalados y las herramientas de compilación.', storage_kit: 'Kit de compilación',
+    ui_scale: 'Tamaño de la interfaz', ui_scale_help: 'Textos, botones e imágenes, más pequeños o más grandes.',
+    storage_kit_sub: 'Compilador, CMake, Ninja y Python, compartidas por todos los juegos', storage_none: 'Aún no hay juegos instalados.',
     storage_free: '{size} libres en {drive}',
     manage: 'Más opciones', m_open_folder: 'Abrir la carpeta del juego', m_shortcut: 'Crear acceso directo', m_rename: 'Renombrar…',
     m_change_file: 'Cambiar el archivo del juego…', m_rebuild: 'Recompilar el juego', m_rebuild_sub: 'Lo vuelve a compilar desde el código', m_uninstall: 'Desinstalar…',
@@ -563,8 +563,6 @@ const STR = {
     get_title: 'Consigue el juego', get_text: '{name} se construye con tu propia copia de {game}. Se vende en {store}.',
     get_btn: 'Ver en {store}', get_note: 'El launcher nunca descarga el juego: lo compras allí y luego lo eliges aquí.',
     nav_home: 'Inicio', home_news: 'Últimas noticias', side_games: 'Colección',
-    xmas_greet: 'Feliz Navidad de parte de snicolast', season_title: 'Decoración de temporada',
-    season_help: 'Nieve, luces y un gorro de Papá Noel, hasta el {day}.', season_on: 'Sí', season_off: 'No',
     home_more: 'Noticias anteriores', home_video_watch: 'Ver en YouTube', home_video_play: 'Reproducir aquí',
     video_blocked: 'Este vídeo no se puede ver dentro del launcher.',
     home_empty: 'No se han podido cargar las noticias. Comprueba la conexión y pulsa Actualizar lista.',
@@ -1898,109 +1896,6 @@ function fitHome() {
 const homeObserver = new ResizeObserver(fitHome);
 for (const id of ['feature', 'view-home', 'home-feed', 'home-more']) homeObserver.observe($(id));
 
-// The registry's seasonal look (docs/registry.md): on its days, in the user's
-// own time, unless they turned it off in Settings
-function seasonNow() {
-  const s = snap && snap.season;
-  if (!s) return null;
-  const d = new Date();
-  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  return today >= s.from && today <= s.until ? s : null;
-}
-const decorated = () => (snap && !snap.season_off ? seasonNow() : null);
-
-// The game the season brings forward, when it is in the list
-function seasonGame() {
-  const f = decorated() && decorated().feature;
-  const p = f && snap.projects.find((x) => x.id === f.project && !x.hidden);
-  return p ? { p, f } : null;
-}
-const seasonTag = (p) => {
-  const g = seasonGame();
-  return g && g.p.id === p.id && g.f.tag ? el('span', { class: 'season-tag' }, g.f.tag) : null;
-};
-
-const HAT = '<svg viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="hat-red" x1="0" y1="0" x2="1" y2="1">' +
-  '<stop offset="0" stop-color="#f05a64"/><stop offset="1" stop-color="#b3202c"/></linearGradient></defs>' +
-  '<path d="M14 74C26 36 56 10 88 16c16 3 24 18 18 34-6-10-16-14-24-8 10 10 16 22 18 32Z" fill="url(#hat-red)"/>' +
-  '<path d="M60 22c12 8 22 22 28 38" stroke="#8e1822" stroke-width="3" fill="none" opacity=".35"/>' +
-  '<circle cx="108" cy="52" r="10" fill="#f4f8ff"/><circle cx="105" cy="49" r="4" fill="#fff"/>' +
-  '<rect x="6" y="68" width="100" height="20" rx="10" fill="#f4f8ff"/><rect x="10" y="71" width="92" height="5" rx="2.5" fill="#fff" opacity=".9"/></svg>';
-
-// A string of lights under the title bar: drawn once, wide enough for any
-// screen, and cut by the window. Each bulb has a dim body that stays and a
-// lit part (glow and bright body) whose opacity the patterns animate
-function lightsSvg() {
-  const step = 44, colours = ['#e0434f', '#36b36a', '#f5c451', '#5aa8ff'];
-  let wire = 'M0 2', bulbs = '';
-  const glows = colours.map((c, n) => `<radialGradient id="glow-${n}"><stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
-  for (let i = 0; i * step < 3840; i++) {
-    const x = i * step, g = i % 4, c = colours[g];
-    wire += ` Q${x + step / 2} 13 ${x + step} 2`;
-    bulbs += `<g style="--i:${i};--g:${g};--p:${i % 2};--r:${Math.random().toFixed(2)}" transform="translate(${x + step / 2} 7.5) rotate(${i % 2 ? 8 : -8})">` +
-      '<rect x="-2.2" y="-1" width="4.4" height="3.4" rx="1" fill="#3a4150"/>' +
-      `<ellipse cx="0" cy="7" rx="3.6" ry="5.4" fill="${c}" opacity=".3"/>` +
-      `<g class="lit"><circle cx="0" cy="7" r="11" fill="url(#glow-${g})"/><ellipse cx="0" cy="7" rx="3.6" ry="5.4" fill="${c}"/>` +
-      '<ellipse cx="-1.2" cy="5.2" rx="1" ry="1.8" fill="#fff" opacity=".55"/></g></g>';
-  }
-  return `<svg width="3840" height="30" aria-hidden="true"><defs>${glows}</defs><path d="${wire}" fill="none" stroke="#2b313c" stroke-width="1.4"/>${bulbs}</svg>`;
-}
-
-// The lights' patterns, like a tree's controller, each for a while in turn
-// (style.css: .season-lights[data-pattern])
-const LIGHT_PATTERNS = [['chase', 10], ['colours', 10], ['twinkle', 12], ['wave', 10], ['steady', 6], ['alternate', 8], ['flash', 4], ['steady', 4]];
-let lightStep = -1, lightTimer = 0;
-function nextLights() {
-  const box = $('season-lights');
-  if (!box) { lightTimer = 0; return; }
-  lightStep = (lightStep + 1) % LIGHT_PATTERNS.length;
-  const [pattern, seconds] = LIGHT_PATTERNS[lightStep];
-  box.dataset.pattern = pattern;
-  lightTimer = setTimeout(nextLights, seconds * 1000);
-}
-
-// Snowflakes: few, small, and only moved by the compositor. They stop with
-// the other animations when the window is behind a game (html.idle), and are
-// not drawn at all while a game is open
-function snowflakes() {
-  const box = el('div', { class: 'season-snow', id: 'season-snow', 'aria-hidden': 'true' });
-  for (let i = 0; i < 70; i++) {
-    const size = 1.6 + Math.random() * 3.4;
-    const fall = 9 + Math.random() * 12;
-    box.append(el('i', { style: `left:${(Math.random() * 100).toFixed(2)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;` +
-      `opacity:${(0.25 + Math.random() * 0.55).toFixed(2)};--drift:${(Math.random() * 80 - 40).toFixed(0)}px;` +
-      `animation-duration:${fall.toFixed(1)}s;animation-delay:${(-Math.random() * fall).toFixed(1)}s` + (size > 4 ? ';filter:blur(.6px)' : '') }));
-  }
-  return box;
-}
-
-const placeHat = () => {
-  const hat = $('season-hat'), logo = document.querySelector('.side .brand-logo');
-  if (!hat || !logo) return;
-  const w = logo.offsetWidth * 0.42;
-  Object.assign(hat.style, { width: w + 'px', left: logo.offsetLeft - logo.offsetWidth * 0.08 + 'px', top: logo.offsetTop - w * 0.4 + 'px' });
-};
-new ResizeObserver(placeHat).observe(document.querySelector('.side .brand-logo'));
-
-function renderSeason() {
-  const s = decorated();
-  const root = document.documentElement;
-  root.classList.toggle('xmas', !!s);
-  root.classList.toggle('game-open', snap.projects.some((p) => p.running));
-  if (!s) {
-    for (const id of ['season-lights', 'season-hat', 'season-snow']) if ($(id)) $(id).remove();
-    clearTimeout(lightTimer);
-    lightTimer = 0;
-  } else if (!$('season-lights')) {
-    document.querySelector('.titlebar').append(Object.assign(el('div', { class: 'season-lights', id: 'season-lights' }), { innerHTML: lightsSvg() }));
-    document.querySelector('.side .brand').append(Object.assign(el('span', { class: 'season-hat', id: 'season-hat' }), { innerHTML: HAT }));
-    document.body.append(snowflakes());
-    placeHat();
-    if (!lightTimer) nextLights();
-  }
-  $('xmas-greet').textContent = t('xmas_greet');
-}
-
 function gameIcon(p) {
   return el('span', { class: 'game-icon', style: iconClear(p) ? '' : 'background-image:' + gradient(p) }, iconPicture(p));
 }
@@ -2040,17 +1935,6 @@ function renderHome() {
   const games = listed();
   $('engine-story').replaceChildren(engineLogo(), el('span', {}, el('b', {}, 'Nico Engine'),
     el('small', {}, rendererStatus())), icon('chevr'));
-  // The season's game takes the engine's place while it lasts
-  const feature = seasonGame();
-  $('engine-story').hidden = !!feature;
-  $('season-feature').hidden = !feature;
-  if (feature) {
-    const { p, f } = feature;
-    $('season-feature').onclick = () => openGame(p);
-    $('season-feature').onkeydown = (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) openGame(p); };
-    $('season-feature').replaceChildren(gameIcon(p), el('span', {}, el('b', {}, f.title), el('small', {}, f.text)), primaryButton(p));
-  }
-  $('xmas-greet').hidden = !decorated();
 
   renderHomeVideo();
 
@@ -2183,7 +2067,6 @@ function sideRow(p, movable) {
       el('span', { class: 'side-name' }, p.name.replace(/ Native$/, '')),
       onEngine(p) ? el('span', { class: 'side-eng', title: engineTip(p) }, icon('nicoengine')) : null,
       previewFlag(p, 'side-soon'),
-      seasonTag(p),
       el('span', { class: 'dot ' + (snap.busy === p.id ? 'busy' : p.running ? 'playing' : hasUpdate(p) ? 'fresh' : p.state) })),
     more);
   if (movable) node.addEventListener('pointerdown', (e) => startSideDrag(e, node));
@@ -2611,8 +2494,9 @@ function fillCards(movable, nodes) {
 
 // Every game in sight without scrolling: three covers in a row, or as many
 // more as it takes for the last row to fit in the window. Covers are never
-// narrower than COVER_MIN: with more games than that leaves room for, the
-// page scrolls. A list only gets lower rows
+// narrower than COVER_MIN, as seen at 100% (a larger size in Settings makes
+// them as large with fewer of the page's pixels): with more games than that
+// leaves room for, the page scrolls. A list only gets lower rows
 const COVER_MIN = 170;
 function fitLibrary() {
   const page = $('view-library'), cards = $('cards');
@@ -2621,12 +2505,15 @@ function fitLibrary() {
   cards.classList.remove('tight');
   if (listMode) { cards.classList.toggle('tight', !fits()); return; }
   const gap = parseFloat(getComputedStyle(cards).columnGap) || 0;
-  const most = Math.max(1, Math.floor((cards.clientWidth + gap) / (COVER_MIN + gap)));
+  const least = COVER_MIN * Math.min(1, innerHeight / 720);
+  const most = Math.max(1, Math.floor((cards.clientWidth + gap) / (least + gap)));
   for (let cols = Math.min(3, most); cols <= most; cols++) {
     cards.style.setProperty('--cols', cols);
     cards.classList.toggle('tight', (cards.clientWidth + gap) / cols - gap < 200);
     if (fits()) break;
   }
+  // Still short of room (a task under way): names on one line at least
+  if (!fits()) cards.classList.add('tight');
 }
 new ResizeObserver(fitLibrary).observe($('view-library'));
 
@@ -3017,6 +2904,19 @@ function placeOverview() {
   $('p-col-more').hidden = $('p-get-block').hidden && $('p-latest-block').hidden;
   requestAnimationFrame(markProjectMore);
 }
+// The logo or the name in the header is drawn as large as what is under it
+// leaves: a state on its own line, a note or a larger interface size never
+// push it over the line with Back
+function fitHero() {
+  const logo = $('p-logo'), top = document.querySelector('.hero-top'), content = logo.parentElement;
+  logo.style.zoom = '';
+  const height = logo.offsetHeight;
+  const over = top.offsetTop + top.offsetHeight + 6 - content.offsetTop;
+  if (height && over > 0) logo.style.zoom = Math.max(0.3, (height - over) / height);
+}
+const heroObserver = new ResizeObserver(fitHero);
+for (const n of [$('p-hero'), $('p-logo').parentElement, $('p-logo')]) heroObserver.observe(n);
+
 // A column or panel with more below fades out at its foot, until scrolled
 // to the end
 function markProjectMore() { markMore('#view-project .body.one, #view-project .body > div'); }
@@ -3025,7 +2925,8 @@ function markMore(selector) {
 }
 const markFeedbackMore = () => markMore('#fb-side, #inline-form, #fb-sent');
 const markCreditsMore = () => markMore('#contributors, #c-repos');
-for (const [id, fn] of [['view-project', markProjectMore], ['view-feedback', markFeedbackMore], ['view-credits', markCreditsMore]]) {
+const markStorageMore = () => markMore('#s-storage');
+for (const [id, fn] of [['view-project', markProjectMore], ['view-feedback', markFeedbackMore], ['view-credits', markCreditsMore], ['view-settings', markStorageMore]]) {
   for (const type of ['scroll', 'toggle', 'input']) $(id).addEventListener(type, fn, true);
   addEventListener('resize', fn);
 }
@@ -3210,8 +3111,9 @@ function fillManageMenu(p) {
   placeManageMenu();
 }
 
-// Under the gear, or above it when there is more room there; in a window too
-// short for either, the menu scrolls. On big screens the page is zoomed, so
+// Under the gear, or above it when there is more room there. Too long for
+// either, it goes beside the gear, as high as it needs; in a window too short
+// for that too, the menu scrolls. On big screens the page is zoomed, so
 // the place is worked out in the window's pixels and then turned into the
 // menu's own
 function placeManageMenu() {
@@ -3222,10 +3124,12 @@ function placeManageMenu() {
   const roof = document.querySelector('.titlebar')?.getBoundingClientRect().bottom || 0;
   const room = { below: window.innerHeight - g.bottom - 16, above: g.top - roof - 16 };
   const below = m.height <= room.below || room.below >= room.above;
-  const height = Math.min(m.height, below ? room.below : room.above);
-  const left = Math.max(8, Math.min(g.left, window.innerWidth - m.width - 8));
+  const floor = window.innerHeight - 8;
+  const beside = m.height > Math.max(room.below, room.above) && g.right + 8 + m.width <= window.innerWidth - 8;
+  const height = Math.min(m.height, beside ? floor - roof - 8 : below ? room.below : room.above);
+  const left = beside ? g.right + 8 : Math.max(8, Math.min(g.left, window.innerWidth - m.width - 8));
   manageMenu.style.left = left / z + 'px';
-  manageMenu.style.top = (below ? g.bottom + 8 : g.top - 8 - height) / z + 'px';
+  manageMenu.style.top = (beside ? Math.max(roof + 8, Math.min(g.top, floor - height)) : below ? g.bottom + 8 : g.top - 8 - height) / z + 'px';
   if (height < m.height) manageMenu.style.maxHeight = height / z + 'px';
 }
 
@@ -3419,24 +3323,38 @@ function noticeAchievements() {
 function renderSettings() {
   $('s-root').textContent = snap.install_root || (snap.missing_root ? `${snap.missing_root} · ${t('not_found')}` : t('not_chosen'));
   for (const b of $('s-lang').children) b.classList.toggle('on', b.dataset.lang === lang);
-  const season = seasonNow();
-  $('s-season-row').hidden = !season;
-  if (season) {
-    $('s-season-help').textContent = t('season_help', { day: new Date(season.until + 'T12:00').toLocaleDateString(lang, { day: 'numeric', month: 'long' }) });
-    for (const b of $('s-season').children) b.classList.toggle('on', (b.dataset.on === '1') === !snap.season_off);
-  }
+  renderScales();
   renderStorage();
 }
 
-// Settings, Storage: each installed game, the build kit, and what is left
-// free on the drives they are on
+// Settings, Interface size: the window is zoomed at once (window_shape.rs)
+function renderScales() {
+  const seg = $('s-scale');
+  if (seg.children.length !== snap.ui_scales.length)
+    seg.replaceChildren(...snap.ui_scales.map((n) => el('button', { onclick: () => update('set_ui_scale', { scale: n }) }, n + '%')));
+  snap.ui_scales.forEach((n, i) => {
+    seg.children[i].classList.toggle('on', n === snap.ui_scale);
+    seg.children[i].setAttribute('aria-pressed', String(n === snap.ui_scale));
+  });
+}
+
+// Settings, Storage: what everything takes, and unfolded each installed game,
+// the build kit, and what is left free on the drives they are on. It is
+// folded each time the page opens
+let storageOpen = false;
+$('s-storage-head').onclick = () => { storageOpen = !storageOpen; renderStorage(); };
 function renderStorage() {
   const box = $('s-storage');
-  if (view === 'settings') measureDisk();
-  if (!disk) { box.replaceChildren(el('p', { class: 'dim' }, t('size_measuring'))); return; }
+  if (view !== 'settings') storageOpen = false;
+  else measureDisk();
+  box.hidden = !storageOpen || !disk;
+  $('s-storage-head').classList.toggle('open', storageOpen);
+  $('s-storage-btn').setAttribute('aria-expanded', String(storageOpen));
+  if (!disk) { $('s-storage-total').textContent = t('size_measuring'); return; }
   const games = snap.projects.map((p) => ({ p, d: diskOf(p.id) })).filter((x) => x.d && x.d.used != null)
     .sort((a, b) => b.d.used - a.d.used);
   const total = games.reduce((sum, x) => sum + x.d.used, 0) + disk.kit_used;
+  $('s-storage-total').textContent = total ? bytes(total) : '0 MB';
   const max = Math.max(1, ...games.map((x) => x.d.used), disk.kit_used);
   const line = (art, name, sub, size, cls) => el('div', { class: 'st-row ' + (cls || '') }, art,
     el('div', { class: 'st-name' }, el('b', {}, name), sub ? el('span', { class: 'dim small' }, sub) : null,
@@ -3454,8 +3372,8 @@ function renderStorage() {
   for (const { d } of games) if (d.drive && d.free != null) drives.set(d.drive, d.free);
   if (disk.kit_drive && disk.kit_free != null && disk.kit_used) drives.set(disk.kit_drive, disk.kit_free);
   box.replaceChildren(...rows,
-    el('div', { class: 'st-foot' }, el('span', { class: 'dim' }, [...drives].map(([drive, free]) => t('storage_free', { size: bytes(free), drive })).join(' · ')),
-      el('span', {}, t('storage_total'), ' ', el('b', {}, bytes(total)))));
+    el('p', { class: 'dim st-foot' }, [...drives].map(([drive, free]) => t('storage_free', { size: bytes(free), drive })).join(' · ')));
+  requestAnimationFrame(markStorageMore);
 }
 
 // Group contributors by name and translated role across the whole catalogue.
@@ -4438,7 +4356,6 @@ function render() {
   renderAnnounce();
   noticeLauncherUpdate();
   noticeFollow();
-  renderSeason();
   renderSide();
   renderHome();
   if (view === 'about') renderAbout();
@@ -4587,7 +4504,6 @@ if (win) {
 
 $('c-license').addEventListener('click', () => { if (closeAsk) closeAsk(); showLicense(false); });
 for (const b of $('s-lang').children) b.addEventListener('click', () => { lang = b.dataset.lang; update('set_language', { language: lang }); });
-for (const b of $('s-season').children) b.addEventListener('click', () => update('set_season', { on: b.dataset.on === '1' }));
 $('dock-toggle').addEventListener('click', () => { logOpen = !logOpen; renderDock(); const l = $('dock-log'); l.scrollTop = l.scrollHeight; });
 $('dock-cancel').addEventListener('click', () => { if (task) task.cancelled = true; call('cancel_task'); });
 $('dock-close').addEventListener('click', () => { task = null; clearInterval(timer); renderDock(); });

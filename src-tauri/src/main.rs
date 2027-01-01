@@ -110,10 +110,9 @@ struct Snapshot {
     pinned: Option<Vec<String>>,
     /// The parts of the sidebar the user folded.
     side_closed: Vec<String>,
-    /// The seasonal look of the registry, if any: the window shows it on
-    /// its days (in the user's time), unless the user turned it off.
-    season: Option<registry::Season>,
-    season_off: bool,
+    /// How large the window is drawn, in percent, and the sizes to pick from.
+    ui_scale: u32,
+    ui_scales: [u32; 4],
     /// The author's mailbox is known: ideas and messages can be sent.
     feedback_inbox: bool,
     /// Messages kept until the mailbox answers again.
@@ -424,8 +423,8 @@ fn snapshot_of(hub: &Hub) -> Snapshot {
         follow: config.follow.clone(),
         pinned: config.pinned.clone(),
         side_closed: config.side_closed.clone(),
-        season_off: registry.season.as_ref().is_some_and(|s| config.season_off.as_deref() == Some(s.key().as_str())),
-        season: registry.season.clone(),
+        ui_scale: config.ui_scale(),
+        ui_scales: config::UI_SCALES,
         feedback_inbox: registry.inbox().is_some(),
         feedback_outbox: feedback::waiting(&feedback::file_next_to(&hub.places.config)),
         feedback_sent: feedback::sent(&feedback::file_next_to(&hub.places.config)),
@@ -727,11 +726,12 @@ fn set_language(hub: tauri::State<Hub>, language: String) -> Result<Snapshot, St
     Ok(snapshot_of(&hub))
 }
 
-/// Seasonal decorations on or off, for the season the registry has now.
+/// The size everything is drawn at, in percent: it changes at once.
 #[tauri::command]
-fn set_season(hub: tauri::State<Hub>, on: bool) -> Result<Snapshot, String> {
-    let key = hub.registry.lock().unwrap().season.as_ref().map(registry::Season::key);
-    change_config(&hub, |c| c.season_off = if on { None } else { key })?;
+fn set_ui_scale(hub: tauri::State<Hub>, window: tauri::WebviewWindow, scale: u32) -> Result<Snapshot, String> {
+    change_config(&hub, |c| c.ui_scale = (scale != 100).then_some(scale))?;
+    let scale = hub.config.lock().unwrap().ui_scale();
+    window_shape::set_ui_scale(&window, scale);
     Ok(snapshot_of(&hub))
 }
 
@@ -1539,7 +1539,8 @@ fn main() {
                 }
                 let built = builder.build()?;
                 if built.label() == "main" {
-                    window_shape::keep(&built);
+                    let ui_scale = app.state::<Hub>().config.lock().unwrap().ui_scale();
+                    window_shape::keep(&built, ui_scale);
                 }
             }
             // Pictures left from a launcher closed while one was picked
@@ -1586,7 +1587,7 @@ fn main() {
             install_launcher_update,
             set_install_root,
             set_language,
-            set_season,
+            set_ui_scale,
             license_text,
             accept_license,
             mark_announcements_seen,
