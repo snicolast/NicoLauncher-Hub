@@ -1882,16 +1882,18 @@ function rendererStatus() {
     : t('engine_count', { n: games.length, total: snap.projects.length });
 }
 
-// Use natural content heights. Both layouts keep the same widths, so moving the
-// collection cannot change the measurement that selected the layout.
+// Use natural content heights. Both layouts keep the same widths, and the
+// video's picture, which shrinks to the room it has, counts as whole, so moving
+// the collection cannot change the measurement that selected the layout.
 function fitHome() {
   const page = $('view-home');
   if (page.hidden) return;
   const news = $('feed-scroll');
   const height = news.offsetTop + $('home-feed').offsetHeight +
     ($('home-more').hidden ? 0 : $('home-more').offsetHeight);
-  const intro = $('feature').offsetHeight;
-  page.classList.toggle('wide-collection', height <= intro && page.clientHeight >= intro + $('home-machines').closest('.collection').offsetHeight);
+  const art = $('home-video').querySelector('.video-art');
+  const intro = $('feature').offsetHeight + (art ? art.offsetWidth * 9 / 16 - art.offsetHeight : 0);
+  page.classList.toggle('wide-collection', height <= intro && page.clientHeight >= intro + 130);
 }
 const homeObserver = new ResizeObserver(fitHome);
 for (const id of ['feature', 'view-home', 'home-feed', 'home-more']) homeObserver.observe($(id));

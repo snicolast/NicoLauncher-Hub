@@ -123,7 +123,7 @@ pub enum Sort {
 }
 
 /// The sizes Settings offers, in percent of the window's own.
-pub const UI_SCALES: [u32; 4] = [90, 100, 110, 120];
+pub const UI_SCALES: [u32; 5] = [90, 100, 110, 120, 130];
 
 impl Sort {
     fn is_custom(&self) -> bool {
@@ -364,7 +364,7 @@ mod tests {
         let with = |v: Option<u32>| Config { ui_scale: v, ..Config::default() }.ui_scale();
         assert_eq!(with(None), 100);
         assert_eq!(with(Some(120)), 120);
-        assert_eq!((with(Some(300)), with(Some(0)), with(Some(112))), (120, 90, 110));
+        assert_eq!((with(Some(300)), with(Some(0)), with(Some(112))), (130, 90, 110));
         assert!(!serde_json::to_string(&Config::default()).unwrap().contains("ui_scale"));
         // Settings of a launcher that had seasonal decorations still load
         let old: Config = serde_json::from_str(r#"{"season_off":"christmas:2026-12-01"}"#).unwrap();

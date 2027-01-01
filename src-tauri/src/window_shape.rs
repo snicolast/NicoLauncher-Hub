@@ -1,20 +1,20 @@
 //! The launcher's window has the shape of a 16:9 screen. Dragging an edge or
 //! a corner resizes it in that shape (Windows), and the page inside is laid
-//! out for 1280 x 720 and zoomed to fill the window, so it looks the same at
+//! out for 1422 x 800 and zoomed to fill the window, so it looks the same at
 //! any size, the way a game does. A maximized or snapped window can have
 //! another shape: the page is then zoomed to fit its narrower side and uses
 //! the room left over. In Steam's Game Mode (Linux) the launcher is full
 //! screen, like the games.
 //!
-//! The size picked in Settings multiplies that zoom: at 120% the page has
-//! 1067 x 600 to be laid out in. launcher.css keeps every page inside it.
+//! The size picked in Settings multiplies that zoom: at 130% the page has
+//! 1094 x 615 to be laid out in. launcher.css keeps every page inside it.
 
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use tauri::{PhysicalPosition, PhysicalSize, WebviewWindow, WindowEvent};
 
 /// The size the page is laid out for, in CSS pixels
-pub const PAGE_WIDTH: f64 = 1280.0;
-pub const PAGE_HEIGHT: f64 = 720.0;
+pub const PAGE_WIDTH: f64 = PAGE_HEIGHT * 16.0 / 9.0;
+pub const PAGE_HEIGHT: f64 = 800.0;
 
 /// The size picked in Settings, in percent
 static UI_SCALE: AtomicU32 = AtomicU32::new(100);
@@ -30,7 +30,7 @@ pub fn set_ui_scale(window: &WebviewWindow, percent: u32) {
 /// Fits the window to the screen it opens on, keeps its shape and its zoom
 pub fn keep(window: &WebviewWindow, ui_scale: u32) {
     // Gamescope has no maximized windows, and stretches one smaller than the
-    // screen: a 1280 x 720 page is blurred on a 4K TV. A full screen window
+    // screen: a page drawn for 1280 x 720 is blurred on a 4K TV. A full screen window
     // is given the screen's own size
     #[cfg(target_os = "linux")]
     let full_screen = in_gamescope(|name| std::env::var(name).ok()) && window.set_fullscreen(true).is_ok();
@@ -263,26 +263,27 @@ mod tests {
 
     #[test]
     fn page_zoom_follows_the_window() {
-        assert_eq!(zoom_for(1280.0, 720.0, 100), 1.0);
-        assert_eq!(zoom_for(1920.0, 1080.0, 100), 1.5);
+        let near = |a: f64, b: f64| assert!((a - b).abs() < 1e-9, "{a} is not {b}");
+        near(zoom_for(1280.0, 720.0, 100), 0.9);
+        near(zoom_for(1920.0, 1080.0, 100), 1.35);
         // Maximized on a 16:10 screen: the narrower side decides
-        assert_eq!(zoom_for(1920.0, 1152.0, 100), 1.5);
-        assert!((zoom_for(1920.0, 1032.0, 100) - 1032.0 / 720.0).abs() < 1e-9);
+        near(zoom_for(1920.0, 1152.0, 100), 1.35);
+        near(zoom_for(1920.0, 1032.0, 100), 1032.0 / 800.0);
         assert_eq!(zoom_for(100.0, 100.0, 100), 0.25);
     }
 
     #[test]
     fn page_zoom_follows_the_size_picked() {
-        assert!((zoom_for(1280.0, 720.0, 120) - 1.2).abs() < 1e-9);
-        assert!((zoom_for(1920.0, 1080.0, 90) - 1.35).abs() < 1e-9);
+        assert!((zoom_for(1280.0, 720.0, 120) - 1.08).abs() < 1e-9);
+        assert!((zoom_for(1920.0, 1080.0, 90) - 1.215).abs() < 1e-9);
         // The room left is the same in the smallest window as in any other
-        assert!((960.0 / zoom_for(960.0, 540.0, 120) - 1280.0 / 1.2).abs() < 1e-6);
+        assert!((960.0 / zoom_for(960.0, 540.0, 120) - PAGE_WIDTH / 1.2).abs() < 1e-6);
     }
 
     #[test]
     fn page_keeps_its_room_with_large_text() {
         // A 1920 x 1080 window at 150%, alone and with the text size at 151%:
-        // the page has its 1280 x 720 either way
+        // the page has its 1422 x 800 either way
         for scale in [1.5, 1.5 * 1.51] {
             let z = zoom_for(1920.0 / scale, 1080.0 / scale, 100);
             assert!((1920.0 / (scale * z) - PAGE_WIDTH).abs() < 1e-6);

@@ -21,7 +21,8 @@
 # Newest entry at the top.
 
 [64] 2027-01-02
-- Launcher 0.4.34: new in Settings, Interface size: make text, buttons and pictures smaller or larger, from 90% to 120%
+- Launcher 0.4.34: text, buttons and pictures are a little smaller, so each page shows more and looks better in full screen
+- New in Settings, Interface size: make everything smaller or larger, from 90% to 130%
 - Settings: Storage now opens and closes. Closed, it shows what all your games take together; open, what each one takes
 - The Christmas decorations have been put away
 - A game's options menu no longer needs scrolling, and its logo no longer sits under the Back button

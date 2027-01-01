@@ -112,7 +112,7 @@ struct Snapshot {
     side_closed: Vec<String>,
     /// How large the window is drawn, in percent, and the sizes to pick from.
     ui_scale: u32,
-    ui_scales: [u32; 4],
+    ui_scales: [u32; 5],
     /// The author's mailbox is known: ideas and messages can be sent.
     feedback_inbox: bool,
     /// Messages kept until the mailbox answers again.
