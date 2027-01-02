@@ -860,7 +860,7 @@ function titleText(p, cls) {
 // A web page in the user's browser. A failure says so instead of leaving the
 // click without any effect
 function openLink(url) {
-  T.opener.openUrl(url).catch((e) => toast(t('link_failed', { url, error: e })));
+  invoke('open_link', { url }).catch((e) => toast(t('link_failed', { url, error: e })));
 }
 
 // The newest video plays first in a player over the launcher, from
