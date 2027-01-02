@@ -20,6 +20,10 @@
 # [Linux], after "Launcher X.Y.Z: " if it has it. It is shown as a tag.
 # Newest entry at the top.
 
+[65] 2027-01-02
+- Launcher 0.4.35: [Linux] Links (Buy me a coffee, GitHub, Discord...) and a game's folder now open properly. On some systems nothing happened when you clicked them
+- [Linux] If something cannot be opened, the launcher now tells you
+
 [64] 2027-01-02
 - Launcher 0.4.34: text, buttons and pictures are a little smaller, so each page shows more and looks better in full screen
 - New in Settings, Interface size: make everything smaller or larger, from 90% to 130%
