@@ -28,6 +28,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindowBuilder};
+#[cfg(not(target_os = "linux"))]
 use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::UpdaterExt;
 
@@ -1153,7 +1154,7 @@ fn system_info() -> SystemInfo {
     system::info()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn open_folder(hub: tauri::State<Hub>, id: String) -> Result<(), String> {
     #[cfg(target_os = "linux")]
     if !linux::supported(&id) { return Err("Game unavailable in the Linux beta.".into()); }
@@ -1163,8 +1164,33 @@ fn open_folder(hub: tauri::State<Hub>, id: String) -> Result<(), String> {
     if !dir.is_dir() {
         return Err("Not installed.".into());
     }
-    let opener = if cfg!(windows) { "explorer" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
-    std::process::Command::new(opener).arg(&dir).spawn().map(|_| ()).map_err(|e| e.to_string())
+    #[cfg(target_os = "linux")]
+    return linux::host::open(&dir);
+    #[cfg(not(target_os = "linux"))]
+    {
+        let opener = if cfg!(windows) { "explorer" } else { "open" };
+        std::process::Command::new(opener).arg(&dir).spawn().map(|_| ()).map_err(|e| e.to_string())
+    }
+}
+
+/// Opens a web page in the user's browser. The opener plugin would do on
+/// Windows, but on Linux it passes the AppImage's libraries on to the browser
+#[tauri::command(async)]
+fn open_link(app: AppHandle, url: String) -> Result<(), String> {
+    if !url.starts_with("https://") {
+        return Err("Only https links can be opened.".into());
+    }
+    web_page(&app, &url)
+}
+
+fn web_page(app: &AppHandle, url: &str) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        let _ = app;
+        linux::host::open(url)
+    }
+    #[cfg(not(target_os = "linux"))]
+    app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
 
 /// Deletes a project's folder (see `project::uninstall`) and forgets a folder
@@ -1530,7 +1556,8 @@ fn main() {
                 let mut builder = WebviewWindowBuilder::from_config(app.handle(), &window)?
                     .on_new_window(move |url, _| {
                         if matches!(url.scheme(), "https" | "http") {
-                            let _ = handle.opener().open_url(url.as_str(), None::<&str>);
+                            let handle = handle.clone();
+                            std::thread::spawn(move || web_page(&handle, url.as_str()));
                         }
                         NewWindowResponse::Deny
                     });
@@ -1609,6 +1636,7 @@ fn main() {
             discard_art,
             launch,
             open_folder,
+            open_link,
             system_info,
             send_feedback,
             collect_replies,

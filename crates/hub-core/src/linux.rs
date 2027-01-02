@@ -1,6 +1,7 @@
 //! Linux install, update and build path for supported games.
 mod cross;
 mod gog;
+pub mod host;
 pub mod proton;
 use crate::{
     build, config, err, project::State, registry::Registry, runner::Cancel, source, Result,
